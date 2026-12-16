@@ -33,11 +33,7 @@ pocket as push notifications.
 
 One owner. One VPS. Your domain, your keys, your data. No subscriptions to
 us, no telemetry, no lock-in — bring any provider and pay them directly.
-
-> **Status: 2.0.0-rc.5-public, release candidate.** It runs in production for
-> its author every day, but treat it like an RC: bring it up on your host,
-> verify login, queue and backup restore before trusting it with real data.
-> Single-owner by design — this is a personal platform, not a multi-user SaaS.
+Single-owner by design — this is a personal platform, not a multi-user SaaS.
 
 ## ⚡ Why ShawarmaAgent Cloud is different
 
@@ -63,6 +59,13 @@ us, no telemetry, no lock-in — bring any provider and pay them directly.
   goes through an authenticated egress proxy; the sandbox has no direct route
   to the internet and private/metadata networks are blocked. Let the agent
   install packages but nothing else — or open the gates when you trust the task.
+- **🌍 A live browser the agent actually drives.** A real Chromium (the
+  *pilot*) runs on your server: the agent opens pages, clicks, scrolls, fills
+  public fields, extracts text and screenshots its progress — and you can
+  **watch it live and take over at any moment**, steer the page yourself,
+  then hand control back to the agent mid-scenario. SSRF-guarded by design:
+  operator allowlist, public-address checks, no route into your private
+  network. Details below.
 - **🛂 Permissions with receipts.** Every powerful action passes a policy:
   **auto / approval / deny**, per tool and per chat, with approval cards in
   the app and a journal of every decision. The agent moves fast where you
@@ -153,12 +156,61 @@ offline queue that sends when you're back, Share Target from other apps,
 safe-area-correct layout on modern iPhones, and themes from minimal to full
 Retrowave. See [NOTIFICATIONS.md](NOTIFICATIONS.md).
 
-### Missions, automations, memory, MCP, browser
+### Live browser with human takeover
+The agent gets a real **Chromium pilot** on your server — not a text scraper.
+It opens pages, follows links, clicks, scrolls, switches tabs, fills public
+fields by CSS selector, waits for elements, extracts text and captures
+screenshots, as one-off runs or as saved, repeatable scenarios you can
+schedule like cron jobs. Every run keeps its journal and snapshots, and the
+result lands back in the chat.
+
+And you are never locked out of the loop: open **Watch browser** on a running
+scenario and hit **Take control** — the agent pauses between steps, the page
+is yours to click, scroll and steer, and **Return to agent** resumes the
+scenario from the next step in the same tab. Start a scenario paused when you
+want to drive the first move yourself.
+
+Safety is structural, not a prompt: Chromium runs unprivileged with **no
+network interface of its own**; a broker performs HTTPS GET requests only to
+hosts on your operator allowlist (`BROWSER_HOSTS`), verifies DNS resolves to
+public addresses and pins it for the request — no SSRF into your LAN, no
+cloud-metadata endpoints, no cookies or credentials attached. It is built
+for public pages: the pilot never logs into your accounts, so there are no
+passwords for it to leak. See [PILOT.md](PILOT.md) and [BROWSER.md](BROWSER.md).
+
+### Missions, automations, memory, MCP
 Planned missions with verification steps, cron-like automations, persistent
-memory and installable skills, MCP server support, files + OCR, and a live
-Chromium the agent can drive under an SSRF-aware policy.
+memory and installable skills, MCP server support, and files + OCR.
 See [MISSIONS-UI.md](MISSIONS-UI.md), [AUTOMATIONS.md](AUTOMATIONS.md),
-[BROWSER.md](BROWSER.md), [TOOLS.md](TOOLS.md).
+[TOOLS.md](TOOLS.md).
+
+## ✨ Small things, done right
+
+The details you feel every day:
+
+- **📤 Share into the agent** — Web Share Target: send links, text and files
+  from any app straight into a chat.
+- **📴 Offline queue** — write on the subway; messages send themselves when
+  you're back, deduplicated so nothing arrives twice.
+- **🔔 Web Push** — job done, approval needed, automation finished: your
+  pocket knows before you open the app.
+- **🎙 Voice mode** — talk to the agent and hear it back, hands-free.
+- **🔎 OCR built in** — photos and PDFs become searchable text locally
+  (Tesseract + Poppler), no third-party upload.
+- **🎯 Missions with verification** — plans that check their own steps
+  instead of declaring victory.
+- **🧠 Memory & skills** — long-term memory plus installable `SKILL.md`
+  skill packs the agent actually follows.
+- **🔌 MCP servers** — plug in Model Context Protocol tools and use them
+  from any chat.
+- **📦 Export & migrate** — your chats, files and settings export and move
+  to another host; no lock-in, ever.
+- **🎨 Themes** — from clean minimal to animated **Retrowave** synthwave,
+  reduced-motion aware.
+- **📏 Context ring** — always know exactly how full the model's context
+  is, with one-tap presets and toggles.
+- **🧾 Approval journal** — every permission decision recorded: who, what,
+  when, and what you allowed.
 
 ## 🏗 Architecture
 
@@ -233,12 +285,6 @@ your provider under **Settings → Models & costs**.
 - **Your URL is public even if your repo isn't.** Guard the password and
   TOTP, patch the host, keep encrypted backups and test restores:
   [RECOVERY.md](RECOVERY.md) · [SECURITY.md](SECURITY.md) · [AUTH.md](AUTH.md).
-
-## 🗺 Roadmap teaser
-
-The platform keeps growing: richer agent regressions, deeper workspace/Git
-integration, and a platform API so other tools can call your agent. Ideas and
-contributions welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## 📚 Documentation
 
