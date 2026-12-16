@@ -1,0 +1,118 @@
+.swarm,
+.swarm form,
+.swarm .sw-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.swarm {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.swarm .sw-line,
+.swarm .sw-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.swarm .sw-line button {
+  flex: none;
+}
+.swarm select {
+  margin: 0;
+}
+.swarm .sw-card,
+.swarm fieldset,
+.swarm details,
+.swarm .sw-cost {
+  padding: 12px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  min-width: 0;
+  margin: 0;
+  background: var(--card);
+}
+.swarm details {
+  padding: 8px 10px;
+}
+.swarm details details {
+  margin-top: 8px;
+}
+.swarm summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.swarm small,
+.swarm p,
+.swarm .sw-cost {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+}
+.swarm .sw-choice {
+  align-items: start;
+  justify-content: start;
+  padding: 8px 0;
+  font-size: 15px;
+  cursor: pointer;
+}
+.swarm .sw-choice small {
+  max-height: 8em;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+.swarm input[type="checkbox"] {
+  height: 18px;
+  width: 18px;
+  flex: none;
+  accent-color: var(--accent);
+  margin: 2px 0;
+}
+.swarm textarea {
+  resize: vertical;
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  padding: 10px;
+  margin: 4px 0 0;
+  min-height: 60px;
+  max-height: 32dvh;
+}
+.swarm textarea:focus {
+  outline: 2px solid var(--accent);
+}
+.swarm .sw-text {
+  white-space: pre-wrap;
+  max-height: 45dvh;
+  overflow: auto;
+}
+.swarm .sw-q {
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.swarm .sw-card form {
+  gap: 2px;
+}
+.swarm .sw-card form button {
+  justify-self: end;
+  color: var(--accent);
+}
+.swarm .sw-running,
+.swarm .sw-queued {
+  color: var(--accent);
+}
+.swarm .sw-done {
+  color: #9cdbb2;
+}
+.swarm .sw-failed,
+.swarm [role="alert"] {
+  color: #ffb69c;
+}
+.swarm .sw-cancelled {
+  color: var(--muted);
+}

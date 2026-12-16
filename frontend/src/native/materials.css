@@ -1,0 +1,405 @@
+/* Shawarma-Native-Kit: OLED theme, Solid (data-glass=off), Reduced Motion (data-motion=reduced),
+   Liquid Glass density weights, WebGL Orb container & smooth Native Screen choreography. */
+
+/* ---------- Pure OLED theme (true #000000 surfaces for iPhone OLED) ---------- */
+[data-theme="oled"] {
+  color-scheme: dark;
+  --ios-bg: #000000;
+  --ios-bg-deep: #000000;
+  --ios-surface: #0e0e11;
+  --ios-surface-2: #17171c;
+  --ios-surface-3: #222229;
+  --ios-glass: rgba(14, 14, 18, 0.72);
+  --ios-glass-strong: rgba(10, 10, 14, 0.86);
+  --ios-glass-border: rgba(255, 255, 255, 0.14);
+  --ios-glass-highlight: rgba(255, 255, 255, 0.22);
+  --ios-glass-rim-top: rgba(255, 255, 255, 0.30);
+  --ios-glass-rim-bottom: rgba(255, 255, 255, 0.08);
+  --ios-glass-sheen: linear-gradient(155deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.02) 45%, rgba(255, 255, 255, 0.04) 100%);
+  --ios-glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.72), 0 2px 8px rgba(0, 0, 0, 0.55);
+  --ios-ink: #ffffff;
+  --ios-ink-2: #c8c8d2;
+  --ios-ink-3: #8e8e9c;
+  --ios-sep: rgba(255, 255, 255, 0.12);
+  --ios-sep-opaque: #1c1c22;
+  --ios-blue: #40a7e3;
+  --ios-blue-soft: rgba(64, 167, 227, 0.20);
+  --ios-green: #32d74b;
+  --ios-green-soft: rgba(50, 215, 75, 0.18);
+  --ios-red: #ff453a;
+  --ios-red-soft: rgba(255, 69, 58, 0.20);
+  --ios-orange: #ff9f0a;
+  --ios-orange-soft: rgba(255, 159, 10, 0.18);
+  --ios-purple: #bf5af2;
+  --ios-purple-soft: rgba(191, 90, 242, 0.18);
+  --ios-teal: #64d2ff;
+  --ios-indigo: #5e5ce6;
+  --ios-bubble-user: linear-gradient(135deg, #2b7de9 0%, #1c62c4 100%);
+  --ios-bubble-user-ink: #ffffff;
+  --ios-bubble-bot: #101015;
+  --ios-bubble-bot-border: rgba(255, 255, 255, 0.09);
+  --ios-card-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+  --ios-shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.55);
+  --ios-shadow-md: 0 10px 28px rgba(0, 0, 0, 0.7);
+  --ios-shadow-pop: 0 22px 60px rgba(0, 0, 0, 0.85);
+  --tg-chat-bg:
+    radial-gradient(ellipse 65% 45% at 15% 15%, rgba(43, 125, 233, 0.09) 0%, transparent 65%),
+    radial-gradient(ellipse 55% 45% at 88% 85%, rgba(124, 58, 237, 0.08) 0%, transparent 65%),
+    #000000;
+  --tg-sidebar-bg: #07070a;
+  --tg-active-row: #1d6bc7;
+  --tg-hover-row: rgba(255, 255, 255, 0.05);
+}
+
+/* ---------- Solid Mode (data-glass="off") — 100% opaque high-contrast fallback ---------- */
+[data-glass="off"] .lg-glass,
+[data-glass="off"] .sa-glass {
+  background: var(--ios-surface) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border-color: var(--ios-sep) !important;
+  box-shadow: var(--ios-shadow-sm) !important;
+}
+[data-glass="off"] .lg-glass::before,
+[data-glass="off"] .lg-glass::after {
+  display: none !important;
+}
+
+/* ---------- Density weights (ios-liquid-glass skill) ---------- */
+.lg-glass[data-weight="thin"] {
+  background: color-mix(in srgb, var(--ios-surface) 64%, transparent);
+}
+.lg-glass[data-weight="thick"] {
+  background: color-mix(in srgb, var(--ios-surface) 90%, transparent);
+}
+
+/* ---------- Manual Reduced Motion toggle (data-motion="reduced") ---------- */
+[data-motion="reduced"] *,
+[data-motion="reduced"] *::before,
+[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* ---------- WebGL2 Orb Container ---------- */
+.sa-orb-wrap {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  pointer-events: none;
+  user-select: none;
+  flex-shrink: 0;
+}
+.sa-orb-fallback,
+.sa-orb-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+.sa-orb-fallback {
+  filter: blur(18px);
+  transform: scale(0.84);
+}
+.sa-orb-canvas {
+  display: block;
+}
+
+/* ---------- Native Screen & View Spring Transitions ---------- */
+@keyframes saScreenEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.988);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes saPushIn {
+  from {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes saMsgPop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes saBtnMorph {
+  from {
+    opacity: 0;
+    transform: scale(0.65) rotate(-22deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes saJumpPillIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.sa-screen-enter {
+  animation: saScreenEnter 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sa-push-enter {
+  animation: saPushIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sa-msg-pop {
+  animation: saMsgPop 260ms cubic-bezier(0.22, 1.15, 0.36, 1) both;
+}
+
+.sa-icon-morph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: saBtnMorph 200ms cubic-bezier(0.22, 1.24, 0.36, 1) both;
+}
+
+/* ---------- Sliding Liquid Glass Capsule Indicator (TabBar & Dock & Segmented) ---------- */
+.sa-sliding-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  background: var(--ios-blue-soft);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 2px 10px rgba(0, 122, 255, 0.14);
+  will-change: transform, width, height;
+}
+[data-theme="dark"] .sa-sliding-pill,
+[data-theme="oled"] .sa-sliding-pill {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- Swipe-to-Reply Telegram Message Physics ---------- */
+.sa-swipe-msg {
+  position: relative;
+  touch-action: pan-y pinch-zoom;
+  will-change: transform;
+}
+.sa-swipe-reply-badge {
+  position: absolute;
+  left: -42px;
+  top: 50%;
+  width: 34px;
+  height: 34px;
+  margin-top: -17px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--ios-blue);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(0, 122, 255, 0.36);
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 120ms ease, transform 140ms cubic-bezier(0.22, 1.3, 0.36, 1);
+}
+
+/* ---------- Floating "Jump to Bottom / New Messages" Liquid Glass Pill ---------- */
+.sa-jump-bottom {
+  position: absolute;
+  right: 18px;
+  bottom: 132px;
+  z-index: 16;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  min-height: 38px;
+  border-radius: 999px;
+  border: 1px solid var(--ios-glass-border);
+  background: var(--ios-glass-strong);
+  -webkit-backdrop-filter: saturate(190%) blur(24px);
+  backdrop-filter: saturate(190%) blur(24px);
+  color: var(--ios-ink);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: var(--ios-glass-shadow);
+  cursor: pointer;
+  animation: saJumpPillIn 240ms cubic-bezier(0.22, 1.24, 0.36, 1) both;
+  transition: transform 140ms ease;
+}
+.sa-jump-bottom:active {
+  transform: scale(0.94);
+}
+@media (max-width: 820px) {
+  .sa-jump-bottom {
+    bottom: calc(196px + env(safe-area-inset-bottom));
+    right: 14px;
+  }
+}
+
+/* ---------- Reply Quote Preview Bar in Composer ---------- */
+.sa-reply-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  margin: 0 2px 6px;
+  border-radius: 14px;
+  background: var(--ios-blue-soft);
+  border-left: 3px solid var(--ios-blue);
+  animation: saMsgPop 180ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
+.sa-reply-bar-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--ios-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sa-reply-bar-text strong {
+  color: var(--ios-blue);
+  margin-right: 6px;
+}
+.sa-reply-bar button {
+  background: transparent;
+  border: 0;
+  color: var(--ios-ink-2);
+  padding: 4px;
+  min-width: 28px;
+  min-height: 28px;
+  border-radius: 999px;
+}
+
+/* ---------- RC5: standalone shell height + Retrowave (legacy) ---------- */
+@media (display-mode: standalone) {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  .shell,
+  .gate {
+    /* 100dvh can under-report in standalone PWA; % of the exact
+       standalone viewport does not. Browser keeps 100dvh. */
+    height: 100%;
+  }
+}
+[data-theme="retrowave"] {
+  color-scheme: dark;
+  --ios-bg: #150329;
+  --ios-bg-deep: #0b0121;
+  --ios-surface: rgb(32 9 58 / 88%);
+  --ios-surface-2: rgb(42 12 74 / 90%);
+  --ios-surface-3: rgb(54 16 92 / 92%);
+  --ios-glass: rgb(26 6 48 / 78%);
+  --ios-glass-strong: rgb(26 6 48 / 92%);
+  --ios-glass-border: rgb(0 229 255 / 38%);
+  --ios-ink: #fff5ff;
+  --ios-ink-2: #e3d4ff;
+  --ios-ink-3: #bda8e8;
+  --ios-label: #fff5ff;
+  --ios-label-secondary: #d9c8ff;
+  --ios-sep: rgb(0 229 255 / 26%);
+  --ios-sep-opaque: #3a1166;
+  --ios-separator: rgb(0 229 255 / 26%);
+  --ios-blue: #00e5ff;
+  --ios-accent: #00e5ff;
+  --ios-blue-soft: rgb(255 41 117 / 22%);
+  --ios-green: #3dff9e;
+  --ios-red: #ff5c8a;
+  --ios-orange: #ffb35c;
+  --ios-purple: #c77dff;
+  --ios-teal: #00e5ff;
+  --tg-chat-bg: transparent;
+  --tg-sidebar-bg: rgb(21 3 41 / 72%);
+}
+[data-theme="retrowave"] body {
+  background: linear-gradient(#0b0121 0%, #2b0650 52%, #12042b 100%);
+}
+[data-theme="retrowave"] body::before,
+[data-theme="retrowave"] body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+}
+[data-theme="retrowave"] body::before {
+  inset: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 44% 22%, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 76% 20%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 88% 8%, #aef 50%, transparent 51%),
+    radial-gradient(1px 1px at 28% 9%, #aef 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 93% 32%, #fff 50%, transparent 51%);
+}
+[data-theme="retrowave"] body::after {
+  inset: auto -30% -16% -30%;
+  height: 58%;
+  background-image:
+    repeating-linear-gradient(to right, rgb(0 229 255 / 45%) 0 2px, transparent 2px 56px),
+    repeating-linear-gradient(to bottom, rgb(255 41 117 / 55%) 0 2px, transparent 2px 28px);
+  transform: perspective(320px) rotateX(63deg);
+  transform-origin: 50% 100%;
+  animation: rw-grid 1.6s linear infinite;
+  mask-image: linear-gradient(to bottom, transparent, black 22%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 22%);
+}
+@keyframes rw-grid {
+  from { transform: perspective(320px) rotateX(63deg) translateY(0); }
+  to { transform: perspective(320px) rotateX(63deg) translateY(28px); }
+}
+[data-theme="retrowave"] .shell::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  width: min(62vw, 360px);
+  aspect-ratio: 1;
+  left: 50%;
+  top: 7%;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: linear-gradient(#ffd319 0%, #ff7b39 38%, #ff2975 68%, #8c1eff 100%);
+  box-shadow: 0 0 90px rgb(255 41 117 / 55%);
+  mask-image: repeating-linear-gradient(to bottom, black 0 34px, transparent 34px 38px);
+  -webkit-mask-image: repeating-linear-gradient(to bottom, black 0 34px, transparent 34px 38px);
+  opacity: 0.72;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="retrowave"] body::after { animation: none; }
+}
+[data-theme="retrowave"][data-motion="reduced"] body::after { animation: none; }
+[data-theme="retrowave"][data-doc-hidden="true"] body::after {
+  animation-play-state: paused;
+}

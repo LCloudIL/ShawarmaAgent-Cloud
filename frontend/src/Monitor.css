@@ -1,0 +1,258 @@
+.mo {
+  container-type: inline-size;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.mo p,
+.mo small,
+.mo-line > span,
+.mo-stamps {
+  color: var(--muted);
+  font-size: 13px;
+}
+.mo small {
+  display: block;
+}
+.mo .mo-line,
+.mo h3,
+.mo-tile > span,
+.mo-state {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.mo .mo-line {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.mo-top {
+  margin-bottom: 14px;
+}
+.mo-top button {
+  color: var(--accent);
+  border: 1px solid var(--edge);
+}
+.mo svg {
+  width: 17px;
+  height: 17px;
+  color: var(--accent);
+}
+.mo-stale {
+  opacity: 0.75;
+}
+.mo-core,
+.mo-pair,
+.mo-services {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.mo-core {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.mo-panel,
+.mo-tile {
+  background: var(--card);
+  border: 1px solid var(--edge);
+  padding: 15px;
+  border-radius: 15px;
+  min-width: 0;
+}
+.mo-tile {
+  background: linear-gradient(125deg, #ff964f0a, transparent), var(--card);
+}
+.mo-tile > span:first-child {
+  font-weight: 600;
+  margin-bottom: 7px;
+}
+.mo-state {
+  font-size: 13px;
+}
+.mo-state:before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  border-radius: 50%;
+}
+.mo-done {
+  color: #99dfb4;
+}
+.mo-failed,
+.mo [role="alert"] {
+  color: #ffa196;
+}
+.mo-queued,
+.mo-running {
+  color: #ffc080;
+}
+.mo-cancelled {
+  color: var(--muted);
+}
+.mo-note {
+  margin: 8px 3px 0;
+}
+.mo-panel {
+  margin-top: 12px;
+}
+.mo h3 {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: -0.25px;
+}
+.mo-panel p {
+  margin-top: 9px;
+}
+.mo-filters {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding: 4px;
+  border-radius: 11px;
+  background: var(--bg);
+}
+.mo-filters button {
+  gap: 6px;
+  flex: 1 1 auto;
+  padding: 8px 4px;
+  font-size: 13px;
+}
+.mo-filters button[aria-pressed="true"] {
+  background: #ff964f20;
+  color: #ffb277;
+}
+.mo-filters span {
+  font-weight: 600;
+}
+.mo .mo-empty {
+  padding: 18px 5px 10px;
+  text-align: center;
+}
+.mo-feed {
+  max-height: 320px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.mo-feed details + details {
+  border-top: 1px solid var(--edge);
+}
+.mo-feed summary {
+  display: grid;
+  grid-template-columns: 1fr 115px 100px 12px;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 3px;
+  cursor: pointer;
+}
+.mo-feed summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.mo-feed summary::-webkit-details-marker {
+  display: none;
+}
+.mo-feed summary:after {
+  content: "›";
+  text-align: center;
+  font-size: 18px;
+  color: var(--muted);
+}
+.mo-feed details[open] summary:after {
+  transform: rotate(90deg);
+}
+.mo-kind {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.mo-time {
+  text-align: right;
+}
+.mo-stamps {
+  padding: 0 3px 10px;
+}
+.mo-pair h3 {
+  margin-bottom: 8px;
+}
+.mo-pair .mo-line,
+.mo-services .mo-line {
+  padding-block: 5px;
+}
+.mo progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin: 6px 0 12px;
+  accent-color: var(--accent);
+}
+.mo-services {
+  gap: 0 28px;
+  margin-top: 10px;
+}
+.mo-services .mo-line {
+  border-top: 1px solid var(--edge);
+  padding-block: 9px;
+}
+.mo-services .mo-on {
+  color: #ffbc87;
+}
+@container (max-width: 690px) {
+  .mo-core {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mo-pair,
+  .mo-services {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .mo-kind {
+    display: block;
+  }
+  .mo-core {
+    gap: 7px;
+  }
+  .mo-panel,
+  .mo-tile {
+    padding: 11px;
+    border-radius: 12px;
+  }
+  .mo-feed summary {
+    grid-template-columns: 1fr auto 10px;
+    gap: 3px 6px;
+  }
+  .mo-feed summary:after {
+    grid-area: 1 / 3 / 3 / 4;
+  }
+  .mo-kind {
+    grid-row: span 2;
+  }
+  .mo-feed .mo-state {
+    justify-self: end;
+  }
+  .mo-time {
+    grid-column: 2;
+    font-size: 13px;
+  }
+  .mo-filters button {
+    font-size: 12px;
+    gap: 4px;
+    padding: 10px 3px;
+  }
+}
+@container (max-width: 335px) {
+  .mo-tile > span:first-child {
+    font-size: 13px;
+  }
+  .mo-tile {
+    padding: 9px;
+  }
+  .mo-tile svg {
+    display: none;
+  }
+  .mo-top button {
+    width: 100%;
+  }
+}

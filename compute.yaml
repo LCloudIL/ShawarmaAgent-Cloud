@@ -1,0 +1,133 @@
+# Explicit opt-in. Requires gVisor registered as runsc. Never substitute runc.
+#
+# RC4 egress model: runner/sandbox have NO direct internet route. They sit
+# only on the internal egress_net network, whose single reachable service
+# is the egress forward-proxy. The proxy refuses every request without a
+# valid, unexpired Bearer token from the policy file (written by api/worker
+# per chat grant), so joining egress_net alone grants no connectivity:
+# with no token, or in "packages" mode outside the registry allowlist, the
+# proxy answers 407/403 and nothing leaves. This replaces the old
+# network_mode: none isolation for the runner -- the boundary is now
+# "internal network + authenticated proxy", not "no network at all".
+services:
+  egress:
+    build: ./egress
+    restart: unless-stopped
+    read_only: true
+    mem_limit: ${EGRESS_MEM:-256m}
+    pids_limit: ${EGRESS_PIDS:-64}
+    cpus: ${EGRESS_CPUS:-0.5}
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    ipc: private
+    tmpfs:
+      - /tmp:size=16m,mode=1777,nosuid,nodev,noexec
+    environment:
+      EGRESS_PORT: '8080'
+      EGRESS_POLICY: /policy/policy.json
+      EGRESS_LOG: /policy/egress.jsonl
+      EGRESS_MAX_BYTES: ${EGRESS_MAX_BYTES:-536870912}
+      EGRESS_MAX_CONN: ${EGRESS_MAX_CONN:-64}
+    networks: [egress_net, egress_out]
+    volumes: ['egress_policy:/policy']
+  sandbox:
+    runtime: runsc
+    build: ./sandbox
+    restart: unless-stopped
+    read_only: true
+    init: false # The supervisor must be PID 1 in its own sandbox.
+    mem_limit: ${SANDBOX_MEM:-1g}
+    pids_limit: ${SANDBOX_PIDS:-256}
+    cpus: ${SANDBOX_CPUS:-1.0}
+    group_add: ["10001"]
+    cap_drop: [ALL]
+    cap_add: [SETUID, SETGID, CHOWN, KILL]
+    security_opt: ['no-new-privileges:true']
+    ipc: private
+    tmpfs:
+      - /tmp:size=128m,mode=1777,nosuid,nodev,noexec
+    environment:
+      SANDBOX_IPC: /ipc-runtime
+      SANDBOX_HOME: /home/agent
+      SANDBOX_MAX_TASKS: ${SANDBOX_MAX_TASKS:-8}
+    # Internal network only: the sole reachable peer is the egress proxy.
+    networks: [egress_net]
+    volumes:
+      - runtime_ipc:/ipc-runtime
+      - runner_home:/home/agent
+  runner:
+    runtime: runsc
+    build: ./runner
+    environment:
+      OFFLINE_RUNNER: '1'
+    # No network_mode: none anymore (see header): internal egress_net only,
+    # and the proxy denies unauthenticated traffic, so a runner job without
+    # a token in its env still has no internet access.
+    networks: [egress_net]
+    read_only: true
+    restart: unless-stopped
+    mem_limit: ${RUNNER_MEM:-768m}
+    pids_limit: ${RUNNER_PIDS:-128}
+    cpus: 1.0
+    group_add: ["10001"]
+    cap_drop: [ALL]
+    cap_add: [SETUID, SETGID, CHOWN, KILL]
+    security_opt: ['no-new-privileges:true']
+    init: false # The supervisor must be PID 1 in its own sandbox.
+    ipc: private
+    tmpfs:
+      - /tmp:size=64m,mode=1777,nosuid,nodev,noexec
+      - /work:size=24m,mode=1777,nosuid,nodev,noexec
+    volumes:
+      - compute:/ipc
+      - runner_home:/home/agent
+  worker:
+    group_add: ["10001"]
+    environment:
+      ENABLE_COMPUTE: '1'
+      RUNTIME_IPC: /ipc-runtime
+      EGRESS_POLICY: /policy/policy.json
+      EGRESS_LOG: /policy/egress.jsonl
+      RUNNER_HOME: /home/agent
+    volumes:
+      - compute:/ipc
+      - runtime_ipc:/ipc-runtime
+      - egress_policy:/policy
+      - runner_home:/home/agent
+    # Start egress/sandbox first so the shared volumes are initialized
+    # with usable ownership (egress image seeds /policy; sandbox chowns
+    # the IPC and home volumes) before api/worker write into them.
+    depends_on:
+      egress:
+        condition: service_started
+      sandbox:
+        condition: service_started
+  api:
+    group_add: ["10001"]
+    environment:
+      ENABLE_COMPUTE: '1'
+      RUNTIME_IPC: /ipc-runtime
+      EGRESS_POLICY: /policy/policy.json
+      EGRESS_LOG: /policy/egress.jsonl
+      RUNNER_HOME: /home/agent
+    # api mounts the runtime/policy/home volumes only to manage packages,
+    # issue/revoke egress tokens and drive the sandbox IPC; it does not
+    # join egress_net.
+    volumes:
+      - runtime_ipc:/ipc-runtime
+      - egress_policy:/policy
+      - runner_home:/home/agent
+    depends_on:
+      egress:
+        condition: service_started
+      sandbox:
+        condition: service_started
+networks:
+  egress_net:
+    internal: true
+  egress_out:
+volumes:
+  compute:
+  runtime_ipc:
+  egress_policy:
+  runner_home:

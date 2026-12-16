@@ -1,0 +1,296 @@
+/* ============================================================================
+ * ShawarmaAgentCLOUD 2.0 · Telegram × Apple iOS 26 Liquid Glass Tokens
+ * Grounded in Apple HIG two-layer architecture (xenitV1/liquid-glass-skill):
+ *  - Content Layer: opaque, high-contrast surfaces + soft elevation shadows
+ *  - Functional / Chrome Layer: Liquid Glass with asymmetric specular rim light,
+ *    refraction support, scroll edge dissolve, and accessibility fallbacks.
+ * ========================================================================== */
+
+:root {
+  --ios-font:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+    "Inter", "Segoe UI Variable Text", "Helvetica Neue", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+
+  /* Apple iOS text-style ladder */
+  --ios-large-title: 2.125rem; /* 34px */
+  --ios-title1: 1.75rem;       /* 28px */
+  --ios-title2: 1.375rem;      /* 22px */
+  --ios-title3: 1.25rem;       /* 20px */
+  --ios-headline: 1.0625rem;   /* 17px */
+  --ios-body: 1.0625rem;       /* 17px */
+  --ios-callout: 1rem;         /* 16px */
+  --ios-subhead: 0.9375rem;    /* 15px */
+  --ios-footnote: 0.8125rem;   /* 13px */
+  --ios-caption1: 0.75rem;     /* 12px */
+  --ios-caption2: 0.6875rem;   /* 11px */
+
+  /* Concentric radii */
+  --ios-radius-row: 16px;
+  --ios-radius-btn: 14px;
+  --ios-radius-card: 18px;
+  --ios-radius-sheet: 24px;
+  --ios-radius-pill: 999px;
+
+  /* Motion (Apple spring curves) */
+  --ios-ease-push: cubic-bezier(0.32, 0.72, 0, 1);
+  --ios-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ios-dur-fast: 140ms;
+  --ios-dur-push: 300ms;
+  --ios-dur-sheet: 360ms;
+
+  /* Light Theme — Apple Grouped Ground + Telegram Atmospheric Canvas */
+  color-scheme: light dark;
+  --ios-bg: #f2f2f7;
+  --ios-bg-deep: #e8ecf4;
+  --ios-bg-secondary: #ffffff;
+  --ios-bg-tertiary: #f5f6fa;
+  --ios-bg-sidebar: #f4f6fa;
+  --ios-bg-bar: rgba(252, 252, 255, 0.74);
+
+  /* Telegram Wallpaper (Light) */
+  --tg-chat-bg:
+    radial-gradient(640px 460px at 14% 10%, rgba(0, 136, 255, 0.11), transparent 62%),
+    radial-gradient(560px 440px at 88% 18%, rgba(52, 199, 89, 0.09), transparent 62%),
+    radial-gradient(620px 500px at 50% 92%, rgba(97, 85, 245, 0.08), transparent 65%),
+    linear-gradient(180deg, #e9eff8 0%, #eef3f9 52%, #e6edf7 100%);
+
+  /* Four-level labels */
+  --ios-label: #1d1d1f;
+  --ios-label-secondary: #6e6e73;
+  --ios-label-tertiary: #8e8e93;
+
+  /* Hairlines & fills (0.5px separators, never heavy grey web borders) */
+  --ios-separator: rgba(60, 60, 67, 0.14);
+  --ios-separator-opaque: rgba(60, 60, 67, 0.16);
+  --ios-fill: rgba(120, 120, 128, 0.13);
+  --ios-fill-secondary: rgba(120, 120, 128, 0.08);
+
+  /* Rationed Brand Tint (Telegram / Apple Blue) */
+  --ios-accent: #0088ff;
+  --ios-accent-hover: #006fd6;
+  --ios-accent-soft: rgba(0, 136, 255, 0.12);
+  --ios-accent-text: #ffffff;
+
+  /* Categorical system colors */
+  --ios-green: #34c759;
+  --ios-red: #ff383c;
+  --ios-orange: #ff8d28;
+  --ios-purple: #6155f5;
+  --ios-teal: #00c3d0;
+
+  /* Telegram Message Bubbles (Light) */
+  --ios-bubble-out: linear-gradient(150deg, #1b96ff 0%, #007aff 100%);
+  --ios-bubble-out-solid: #0088ff;
+  --ios-bubble-out-text: #ffffff;
+  --ios-bubble-out-shadow: 0 3px 14px rgba(0, 122, 255, 0.24), 0 1px 2px rgba(0, 122, 255, 0.16);
+  --ios-bubble-in: #ffffff;
+  --ios-bubble-in-text: #1d1d1f;
+  --ios-bubble-in-shadow: 0 1px 3px rgba(15, 23, 42, 0.07), 0 6px 20px rgba(15, 23, 42, 0.045);
+
+  /* Liquid Glass — Functional Chrome Layer (Light) */
+  --lg-glass: rgba(252, 252, 255, 0.72);
+  --lg-glass-refract: rgba(252, 252, 255, 0.56);
+  --lg-glass-thick: rgba(252, 252, 255, 0.94);
+  --lg-glass-blur: saturate(190%) blur(28px);
+  --lg-rim-1: rgba(255, 255, 255, 0.94);
+  --lg-rim-2: rgba(255, 255, 255, 0.18);
+  --lg-rim-3: rgba(255, 255, 255, 0.62);
+  --lg-sheen: 0.34;
+  --lg-shadow: 0 10px 30px rgba(15, 23, 42, 0.10), 0 1px 4px rgba(15, 23, 42, 0.06);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 6px 20px rgba(0, 0, 0, 0.045);
+  --ios-shadow-pop: 0 14px 44px rgba(15, 23, 42, 0.16);
+
+  /* Legacy bridge */
+  --bg: var(--ios-bg);
+  --card: var(--ios-bg-secondary);
+  --edge: var(--ios-separator);
+  --muted: var(--ios-label-secondary);
+  --accent: var(--ios-accent);
+  --text: var(--ios-label);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --ios-bg: #111216;
+    --ios-bg-deep: #0a0b0e;
+    --ios-bg-secondary: #1c1d22;
+    --ios-bg-tertiary: #26272e;
+    --ios-bg-sidebar: #14151a;
+    --ios-bg-bar: rgba(28, 29, 34, 0.76);
+
+    /* Telegram Night Wallpaper (Dark) */
+    --tg-chat-bg:
+      radial-gradient(640px 480px at 14% 12%, rgba(10, 132, 255, 0.14), transparent 62%),
+      radial-gradient(560px 440px at 88% 20%, rgba(97, 85, 245, 0.12), transparent 64%),
+      radial-gradient(580px 460px at 45% 92%, rgba(48, 209, 88, 0.07), transparent 65%),
+      linear-gradient(180deg, #0d1017 0%, #10141e 55%, #0c0f16 100%);
+
+    --ios-label: #f5f5f7;
+    --ios-label-secondary: #9b9ba3;
+    --ios-label-tertiary: #72727a;
+    --ios-separator: rgba(255, 255, 255, 0.10);
+    --ios-separator-opaque: rgba(255, 255, 255, 0.13);
+    --ios-fill: rgba(120, 120, 128, 0.24);
+    --ios-fill-secondary: rgba(120, 120, 128, 0.15);
+
+    --ios-accent: #4da3ff;
+    --ios-accent-hover: #75b8ff;
+    --ios-accent-soft: rgba(77, 163, 255, 0.16);
+    --ios-accent-text: #ffffff;
+
+    --ios-green: #30d158;
+    --ios-red: #ff453a;
+    --ios-orange: #ff9f0a;
+    --ios-purple: #7d7aff;
+    --ios-teal: #40c8e0;
+
+    --ios-bubble-out: linear-gradient(150deg, #1d7fff 0%, #0a64df 100%);
+    --ios-bubble-out-solid: #1576f5;
+    --ios-bubble-out-text: #ffffff;
+    --ios-bubble-out-shadow: 0 4px 16px rgba(10, 100, 223, 0.34);
+    --ios-bubble-in: #1e2027;
+    --ios-bubble-in-text: #f5f5f7;
+    --ios-bubble-in-shadow: 0 2px 6px rgba(0, 0, 0, 0.38), 0 8px 22px rgba(0, 0, 0, 0.26);
+
+    --lg-glass: rgba(32, 33, 40, 0.74);
+    --lg-glass-refract: rgba(28, 29, 36, 0.56);
+    --lg-glass-thick: rgba(28, 29, 36, 0.94);
+    --lg-rim-1: rgba(255, 255, 255, 0.36);
+    --lg-rim-2: rgba(255, 255, 255, 0.06);
+    --lg-rim-3: rgba(255, 255, 255, 0.18);
+    --lg-sheen: 0.14;
+    --lg-shadow: 0 12px 36px rgba(0, 0, 0, 0.52), 0 1px 4px rgba(0, 0, 0, 0.36);
+    --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 8px 22px rgba(0, 0, 0, 0.28);
+    --ios-shadow-pop: 0 18px 50px rgba(0, 0, 0, 0.62);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ios-bg: #111216;
+  --ios-bg-deep: #0a0b0e;
+  --ios-bg-secondary: #1c1d22;
+  --ios-bg-tertiary: #26272e;
+  --ios-bg-sidebar: #14151a;
+  --ios-bg-bar: rgba(28, 29, 34, 0.76);
+  --tg-chat-bg:
+    radial-gradient(640px 480px at 14% 12%, rgba(10, 132, 255, 0.14), transparent 62%),
+    radial-gradient(560px 440px at 88% 20%, rgba(97, 85, 245, 0.12), transparent 64%),
+    radial-gradient(580px 460px at 45% 92%, rgba(48, 209, 88, 0.07), transparent 65%),
+    linear-gradient(180deg, #0d1017 0%, #10141e 55%, #0c0f16 100%);
+  --ios-label: #f5f5f7;
+  --ios-label-secondary: #9b9ba3;
+  --ios-label-tertiary: #72727a;
+  --ios-separator: rgba(255, 255, 255, 0.10);
+  --ios-separator-opaque: rgba(255, 255, 255, 0.13);
+  --ios-fill: rgba(120, 120, 128, 0.24);
+  --ios-fill-secondary: rgba(120, 120, 128, 0.15);
+  --ios-accent: #4da3ff;
+  --ios-accent-hover: #75b8ff;
+  --ios-accent-soft: rgba(77, 163, 255, 0.16);
+  --ios-accent-text: #ffffff;
+  --ios-green: #30d158;
+  --ios-red: #ff453a;
+  --ios-orange: #ff9f0a;
+  --ios-purple: #7d7aff;
+  --ios-teal: #40c8e0;
+  --ios-bubble-out: linear-gradient(150deg, #1d7fff 0%, #0a64df 100%);
+  --ios-bubble-out-solid: #1576f5;
+  --ios-bubble-out-text: #ffffff;
+  --ios-bubble-out-shadow: 0 4px 16px rgba(10, 100, 223, 0.34);
+  --ios-bubble-in: #1e2027;
+  --ios-bubble-in-text: #f5f5f7;
+  --ios-bubble-in-shadow: 0 2px 6px rgba(0, 0, 0, 0.38), 0 8px 22px rgba(0, 0, 0, 0.26);
+  --lg-glass: rgba(32, 33, 40, 0.74);
+  --lg-glass-refract: rgba(28, 29, 36, 0.56);
+  --lg-glass-thick: rgba(28, 29, 36, 0.94);
+  --lg-rim-1: rgba(255, 255, 255, 0.36);
+  --lg-rim-2: rgba(255, 255, 255, 0.06);
+  --lg-rim-3: rgba(255, 255, 255, 0.18);
+  --lg-sheen: 0.14;
+  --lg-shadow: 0 12px 36px rgba(0, 0, 0, 0.52), 0 1px 4px rgba(0, 0, 0, 0.36);
+  --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 8px 22px rgba(0, 0, 0, 0.28);
+  --ios-shadow-pop: 0 18px 50px rgba(0, 0, 0, 0.62);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+/* ============================================================================
+ * Liquid Glass Chrome Primitive (.lg-glass)
+ * Functional layer only (bars, floating pills, composers, popovers).
+ * ========================================================================== */
+.lg-glass {
+  position: relative;
+  isolation: isolate;
+  background: var(--lg-glass);
+  -webkit-backdrop-filter: var(--lg-glass-blur);
+  backdrop-filter: var(--lg-glass-blur);
+  box-shadow: var(--lg-shadow);
+}
+
+.lg-glass.is-refracting {
+  background: var(--lg-glass-refract);
+}
+
+/* Specular sheen */
+.lg-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, var(--lg-sheen)) 0%,
+    rgba(255, 255, 255, calc(var(--lg-sheen) * 0.18)) 36%,
+    transparent 65%
+  );
+}
+
+/* Asymmetric bevel rim light (brighter top-left, subtle sides, warm catch bottom-right) */
+.lg-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    var(--lg-rim-1) 0%,
+    var(--lg-rim-2) 45%,
+    var(--lg-rim-3) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* Browser fallback when backdrop-filter is unsupported */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .lg-glass {
+    background: var(--lg-glass-thick);
+  }
+}
+
+/* Accessibility fallbacks */
+@media (prefers-reduced-transparency: reduce) {
+  .lg-glass {
+    background: var(--lg-glass-thick) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

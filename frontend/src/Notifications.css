@@ -1,0 +1,79 @@
+.tn-notify {
+  display: grid;
+  gap: 12px;
+  color: var(--muted, #b8afa5);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.tn-notify button[role="switch"] {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--edge, #403932);
+  border-radius: 15px;
+  color: #fff7eb;
+  background: #ffffff04;
+  text-align: left;
+  font-weight: 600;
+}
+.tn-notify button[role="switch"]:enabled:hover {
+  background: #ffffff0b;
+}
+.tn-notify button[role="switch"] span {
+  flex: 1;
+}
+.tn-notify small {
+  display: block;
+  font-weight: 400;
+  color: var(--muted, #b8afa5);
+  font-size: 13px;
+}
+.tn-notify button[role="switch"] i {
+  flex: none;
+  width: 40px;
+  border-radius: 20px;
+  padding: 3px;
+  background: #72675d;
+}
+.tn-notify button[role="switch"] i::before {
+  content: "";
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff7eb;
+  transition: transform 0.15s;
+}
+.tn-notify button[aria-checked="true"] i {
+  background: var(--accent, #ff964f);
+}
+.tn-notify button[aria-checked="true"] i::before {
+  transform: translateX(18px);
+  background: #291608;
+}
+.tn-notify summary {
+  cursor: pointer;
+  padding-block: 6px;
+  color: #fff7eb;
+}
+.tn-notify .tn-record {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 12px;
+  padding-block: 7px;
+  border-bottom: 1px solid var(--edge, #403932);
+}
+.tn-notify .tn-clear,
+.tn-notify .tn-refresh {
+  justify-self: start;
+  font-size: 13px;
+  color: var(--accent, #ff964f);
+  padding: 4px;
+}
+.tn-notify [role="alert"] {
+  color: #ffbc99;
+}

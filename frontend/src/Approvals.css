@@ -1,0 +1,130 @@
+.seal {
+  overflow-wrap: anywhere;
+}
+.sealHeading,
+.sealHeading strong,
+.sealActions,
+.seal .sealCheck {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sealHeading,
+.sealActions {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.sealHeading {
+  color: var(--accent);
+  border-bottom: 1px solid var(--edge);
+  padding-bottom: 8px;
+}
+.sealColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  gap: 24px;
+}
+.seal h3 {
+  font-size: 17px;
+  margin: 16px 0 10px;
+}
+.seal p,
+.seal small {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+  margin: 8px 0;
+}
+.seal small {
+  font-size: 13px;
+}
+.seal [role="alert"] {
+  color: #ffc6a2;
+}
+.seal [role="status"] {
+  color: var(--accent);
+}
+.seal label {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+  min-width: 0;
+}
+.seal select,
+.seal textarea,
+.seal .sealMake,
+.sealReview {
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--card);
+  padding: 11px;
+  min-width: 0;
+  width: 100%;
+}
+.seal textarea {
+  margin: 0;
+  max-height: 36dvh;
+  resize: vertical;
+  line-height: 1.5;
+}
+.seal .sealMake {
+  color: var(--accent);
+  margin: 6px 0;
+}
+.sealReview {
+  margin-bottom: 12px;
+  padding: 14px;
+}
+.seal pre {
+  font:
+    15px/1.55 ui-monospace,
+    monospace;
+  background: #191613;
+  padding: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  unicode-bidi: plaintext;
+  margin: 10px 0;
+  border-radius: 9px;
+  max-height: 35dvh;
+  overflow: auto;
+  user-select: text;
+}
+.seal .sealCheck {
+  align-items: flex-start;
+  font-size: 14px;
+  cursor: pointer;
+}
+.sealCheck input {
+  accent-color: var(--accent);
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin: 2px 0;
+}
+.sealActions .primary {
+  padding: 10px 12px;
+}
+.sealHistory {
+  margin-top: 20px;
+}
+.sealHistory details {
+  border-top: 1px solid var(--edge);
+  padding: 10px 0;
+}
+.sealHistory summary {
+  cursor: pointer;
+  font-size: 14px;
+}
+@media (max-width: 730px) {
+  .sealColumns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .sealReview {
+    padding: 10px;
+  }
+  .sealActions {
+    gap: 4px;
+  }
+}

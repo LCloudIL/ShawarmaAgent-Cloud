@@ -1,0 +1,128 @@
+.bundles {
+  max-width: 740px;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.bundles [hidden] {
+  display: none;
+}
+.bundles fieldset,
+.bundles form,
+.bundles .bnFile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.bundles [role="status"]:not(:empty) {
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+.bundles h3 {
+  margin: 0;
+  font-size: 20px;
+}
+.bundles p,
+.bundles small {
+  font-size: 13px;
+}
+.bundles .bnItem,
+.bundles .bnFile {
+  border: 1px solid var(--edge);
+  background: var(--card);
+  border-radius: 14px;
+  padding: 14px;
+}
+.bundles .bnItem {
+  color: inherit;
+  text-align: left;
+}
+.bundles .bnItem:hover {
+  border-color: var(--accent);
+}
+.bundles .bnItem span,
+.bundles .bnBar input {
+  flex: 1;
+  min-width: 0;
+}
+.bundles small {
+  display: block;
+  margin-top: 4px;
+}
+.bundles b {
+  font-size: 13px;
+  font-weight: 500;
+}
+.bundles .bnBar,
+.bundles .bnUpload {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bundles .bnBar input {
+  min-width: 115px;
+  margin: 0;
+}
+.bundles .bnUpload {
+  position: relative;
+  padding: 9px;
+  border-radius: 10px;
+  overflow: hidden;
+  font-size: 15px;
+}
+.bundles .bnUpload:focus-within {
+  outline: 2px solid var(--accent);
+}
+.bundles .bnUpload input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+}
+.bundles textarea {
+  margin: 6px 0 0;
+  padding: 12px;
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  color: white;
+  resize: vertical;
+  max-height: 42dvh;
+}
+.bundles textarea:focus {
+  outline: 2px solid var(--accent);
+}
+.bundles pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 38dvh;
+  overflow: auto;
+  font:
+    14px/1.6 ui-monospace,
+    monospace;
+}
+@media (max-width: 530px) {
+  .bundles .bnItem {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px;
+  }
+  .bundles .bnItem svg:first-child {
+    display: none;
+  }
+  .bundles .bnItem b {
+    grid-row: 2;
+  }
+  .bundles button {
+    padding: 8px;
+    font-size: 14px;
+  }
+}

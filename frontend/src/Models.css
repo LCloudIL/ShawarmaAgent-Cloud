@@ -1,0 +1,313 @@
+/* Providers & Models — Native iOS Inset-Grouped Styling */
+
+.models {
+  display: grid;
+  gap: 16px;
+}
+
+.models .vault-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.models .vault-header h3 {
+  margin: 0;
+  font-size: var(--ios-title3);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.models .vault-header p {
+  margin: 4px 0 0;
+  color: var(--ios-label-secondary);
+  font-size: var(--ios-footnote);
+  line-height: 1.4;
+}
+
+.models .vault-list {
+  display: grid;
+  gap: 12px;
+}
+
+.models .vault-card {
+  border-radius: var(--ios-radius-card);
+  padding: 14px 16px;
+  background: var(--ios-bg-secondary);
+  border: 0.5px solid var(--ios-separator);
+  display: grid;
+  gap: 10px;
+}
+
+.models .vault-card.active-default {
+  border: 1.5px solid var(--ios-accent);
+}
+
+.models .vault-card-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.models .vault-card-top b {
+  font-size: var(--ios-headline);
+  color: var(--ios-label);
+}
+
+.models .vault-meta {
+  font-size: var(--ios-footnote);
+  color: var(--ios-label-secondary);
+  word-break: break-word;
+  line-height: 1.45;
+}
+
+.models .vault-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.models .vault-actions button {
+  padding: 7px 12px;
+  min-height: 36px;
+  font-size: var(--ios-footnote);
+  font-weight: 600;
+  border-radius: 10px;
+  background: var(--ios-fill-secondary);
+  color: var(--ios-accent);
+}
+
+.models .vault-actions button:hover {
+  background: var(--ios-fill);
+}
+
+.models .vault-actions button.danger {
+  color: var(--ios-red);
+  background: rgba(255, 59, 48, 0.1);
+}
+
+.models .vault-form {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--ios-radius-card);
+  background: var(--ios-bg-secondary);
+  border: 0.5px solid var(--ios-separator);
+}
+
+.models .vault-form h4 {
+  margin: 0;
+  font-size: var(--ios-headline);
+  color: var(--ios-label);
+}
+
+.models .vault-form label {
+  display: grid;
+  gap: 6px;
+  font-size: var(--ios-footnote);
+  color: var(--ios-label-secondary);
+}
+
+.models .vault-form input:not([type="checkbox"]),
+.models .vault-form select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 0.5px solid var(--ios-separator);
+  background: var(--ios-bg);
+  color: var(--ios-label);
+  font-size: var(--ios-callout);
+}
+
+.models .vault-check {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  color: var(--ios-label) !important;
+  font-size: var(--ios-subhead) !important;
+  min-height: 40px;
+  cursor: pointer;
+}
+
+.models .vault-check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--ios-accent);
+}
+
+.models .vault-test-ok {
+  font-size: var(--ios-footnote);
+  color: var(--ios-green);
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(52, 199, 89, 0.12);
+}
+
+.models .vault-test-err {
+  font-size: var(--ios-footnote);
+  color: var(--ios-red);
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(255, 59, 48, 0.12);
+}
+
+.models .vault-models-box {
+  border-top: 0.5px solid var(--ios-separator);
+  padding-top: 10px;
+  display: grid;
+  gap: 8px;
+}
+
+.models .vault-model-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--ios-bg);
+  min-height: 44px;
+}
+
+.models .vault-model-row button {
+  padding: 5px 10px;
+  min-height: 32px;
+  font-size: var(--ios-caption1);
+  border-radius: 8px;
+  background: var(--ios-fill-secondary);
+  color: var(--ios-accent);
+}
+
+.models .meter,
+.models .card {
+  border-radius: var(--ios-radius-card);
+  padding: 14px 16px;
+  background: var(--ios-bg-secondary);
+  border: 0.5px solid var(--ios-separator);
+  display: grid;
+  gap: 8px;
+}
+
+.models .meter > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.models .card {
+  gap: 10px;
+}
+
+.models .card label {
+  display: grid;
+  gap: 6px;
+  font-size: var(--ios-footnote);
+  color: var(--ios-label-secondary);
+}
+
+.models .card input,
+.models .card select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 0.5px solid var(--ios-separator);
+  background: var(--ios-bg);
+  color: var(--ios-label);
+}
+
+.models .rates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.models .actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.models .hint {
+  color: var(--ios-label-secondary);
+  font-size: var(--ios-footnote);
+  line-height: 1.45;
+}
+
+.models .error {
+  color: var(--ios-red);
+  font-size: var(--ios-footnote);
+}
+
+.models .subs-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.models .subs-head h3 {
+  margin: 0;
+  font-size: var(--ios-headline);
+}
+
+.models .sub {
+  border-top: 0.5px solid var(--ios-separator);
+  padding-top: 10px;
+  display: grid;
+  gap: 8px;
+}
+
+.models .sub-head,
+.models .sub-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.models .sub-head {
+  justify-content: space-between;
+}
+
+.models .sub-code {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: var(--ios-footnote);
+}
+
+.models .sub-code code {
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--ios-bg);
+  color: var(--ios-accent);
+}
+
+.models .template-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.models .key-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.models .key-row input {
+  flex: 1;
+}
+
+@media (max-width: 600px) {
+  .models .rates {
+    grid-template-columns: 1fr;
+  }
+}

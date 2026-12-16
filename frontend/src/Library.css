@@ -1,0 +1,118 @@
+.lib {
+  min-width: 0;
+  color: #fff7eb;
+  font-size: 14px;
+}
+.lib fieldset,
+.lib form {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.lib [hidden] {
+  display: none;
+}
+.lib h3 {
+  margin: 0;
+  font-size: 18px;
+}
+.lib p,
+.lib small,
+.lib .lib-item .lib-row {
+  color: var(--muted);
+  font-size: 13px;
+}
+.lib [role="status"]:not(:empty) {
+  color: var(--accent);
+  padding: 6px;
+}
+.lib .lib-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.lib .lib-row .primary,
+.lib .lib-item .lib-row span {
+  margin-right: auto;
+}
+.lib .lib-row .primary:last-child {
+  margin: 0 0 0 auto;
+}
+.lib button {
+  gap: 6px;
+  padding: 8px;
+}
+.lib button[aria-pressed="true"] {
+  background: #ff964f19;
+  color: var(--accent);
+}
+.lib svg {
+  width: 17px;
+  height: 17px;
+}
+.lib .lib-search {
+  display: grid;
+  grid-template-columns: 1fr min(43%, 145px);
+  gap: 8px;
+}
+.lib .lib-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  max-height: 40dvh;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.lib .lib-list > p {
+  padding: 24px 0;
+  text-align: center;
+}
+.lib .lib-item {
+  padding: 6px 9px;
+  border-radius: 14px;
+  background: var(--bg);
+  border: 1px solid var(--edge);
+}
+.lib .lib-item .lib-row {
+  padding-left: 7px;
+}
+.lib .lib-open {
+  display: block;
+  width: 100%;
+  overflow-wrap: anywhere;
+  text-align: left;
+  color: inherit;
+  font-weight: 600;
+}
+.lib .lib-open small {
+  margin-top: 4px;
+  font-weight: 400;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.lib input[type="checkbox"] {
+  margin: 0 5px 0 0;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+.lib textarea {
+  margin: 5px 0 0;
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  padding: 10px;
+  border-radius: 10px;
+  resize: vertical;
+  color: white;
+  max-height: 38dvh;
+}
+.lib textarea:focus {
+  outline: 2px solid var(--accent);
+}

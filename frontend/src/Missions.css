@@ -1,0 +1,355 @@
+.msn {
+  max-width: 720px;
+  margin: auto;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  --ok: #99dab7;
+}
+.msn,
+.msnView,
+.msn fieldset,
+.msnCard,
+.msnGoal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+}
+.msn fieldset,
+.msnSteps {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.msn small {
+  font-size: 13px;
+}
+.msn :is(button, summary, label) {
+  cursor: pointer;
+}
+.msn button {
+  gap: 6px;
+  min-width: 40px;
+  min-height: 40px;
+}
+.msn button:not(.primary) {
+  background: #ffffff07;
+  border: 1px solid var(--edge);
+  color: #e7d9cb;
+}
+.msn button:not(.primary):hover:enabled {
+  border-color: var(--accent);
+}
+.msn button:disabled {
+  opacity: 0.43;
+  cursor: default;
+}
+.msn button.msnStop {
+  color: #ffad99;
+}
+.msn :is(select, textarea) {
+  margin: 0;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-height: 48dvh;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: #171513;
+  border: 1px solid #53473d;
+  color: #fff6e8;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.msn textarea {
+  resize: vertical;
+}
+.msn textarea:focus {
+  outline: 2px solid var(--accent);
+}
+.msn select {
+  text-overflow: ellipsis;
+}
+.msn input,
+.msn progress {
+  accent-color: var(--accent);
+}
+.msn input {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  margin: 1px 0;
+}
+.msnBar,
+.msnLine,
+.msnActions,
+.msn span,
+.msnFiles label,
+.msnConsent,
+.msnOutput a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.msnBar {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--edge);
+}
+.msnLine,
+.msnActions {
+  flex-wrap: wrap;
+}
+.msnLine {
+  justify-content: space-between;
+}
+.msnLine span,
+.msnCard span {
+  font-weight: 550;
+}
+.msnLine small,
+.msnLine span:last-child {
+  font-variant-numeric: tabular-nums;
+}
+.msn svg {
+  width: 17px;
+  height: 17px;
+}
+.msnGoal,
+.msnTitle {
+  color: inherit;
+  font-weight: 600;
+  font-size: 17px;
+}
+.msnGoal textarea {
+  font-weight: 400;
+}
+.msnTitle {
+  white-space: pre-wrap;
+  max-height: 24dvh;
+  overflow: auto;
+}
+.msnCard,
+.msnText {
+  padding: 13px;
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: 13px;
+  gap: 7px;
+}
+.msnFiles {
+  max-height: 190px;
+  overflow: auto;
+}
+.msnFiles label {
+  min-height: 40px;
+  color: inherit;
+  padding: 6px 3px;
+}
+.msnFiles label:has(:disabled) {
+  opacity: 0.55;
+  cursor: default;
+}
+.msnConsent {
+  align-items: start;
+  color: #efe2d3;
+  padding: 4px;
+}
+.msnBudget {
+  background: #392b20;
+  border-color: #64452d;
+}
+.msnBudget p {
+  color: #efddce;
+}
+.msnBudget span,
+.msn summary,
+.msnLine svg {
+  color: var(--accent);
+}
+.msn [role="alert"] {
+  display: grid;
+  border-radius: 10px;
+  justify-content: stretch;
+}
+.msn [data-status="done"] b,
+.msnOutput,
+.msnOutput a {
+  color: var(--ok);
+}
+.msn [data-status="failed"] b {
+  color: #ffad99;
+}
+.msnOutput {
+  background: #202f28;
+  border-color: #334d40;
+}
+.msn progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  margin-top: 6px;
+}
+.msnProgress p {
+  margin-top: 8px;
+  color: inherit;
+}
+.msnSteps {
+  list-style: none;
+}
+.msnSteps:empty {
+  display: none;
+}
+.msnSteps li {
+  display: grid;
+  grid-template-columns: 27px minmax(0, 1fr);
+  gap: 9px;
+  position: relative;
+  padding: 4px 0 14px;
+}
+.msnSteps li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 31px;
+  bottom: -4px;
+  left: 13px;
+  border-left: 1px solid #594e44;
+}
+.msnSteps .msnNum {
+  justify-content: center;
+  height: 27px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid #55483c;
+  border-radius: 50%;
+  color: var(--muted);
+}
+.msnSteps [data-phase="done"] .msnNum {
+  background: #233c2c;
+  color: var(--ok);
+  border-color: #406047;
+}
+.msnSteps [data-phase="next"] .msnNum {
+  color: var(--accent);
+  border-color: currentColor;
+  background: #402d20;
+}
+.msnSteps fieldset {
+  gap: 4px;
+}
+.msnSteps .msnActions {
+  gap: 4px;
+}
+.msn summary {
+  padding: 8px 0;
+}
+.msnText {
+  white-space: pre-wrap;
+  max-height: 50dvh;
+  overflow: auto;
+  background: #191613;
+  color: #f3ebdf;
+}
+@media (min-width: 700px) {
+  .msnCard {
+    padding: 16px;
+  }
+  .msnFiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+  }
+  .msnSteps li {
+    gap: 15px;
+  }
+}
+.msnOptions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 8px;
+}
+.msnOptions label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  gap: 3px 10px;
+  padding: 11px;
+  background: #211e1b;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  color: #fff6e8;
+  font-size: 14px;
+}
+.msnOptions label:has(:disabled) {
+  cursor: default;
+  color: var(--muted);
+}
+.msnOptions label:has(:checked),
+.msnProposal {
+  border-color: #a9693a;
+  background: #35291f;
+}
+.msnOptions small {
+  grid-column: 2;
+}
+.msnOptions label:has(:checked) svg,
+.msnProposal time,
+.msn button.msnWatch {
+  color: var(--accent);
+}
+.msnProposal time {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.msnProposal p {
+  color: #efddce;
+}
+.msnProposal :is(pre, code) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 4;
+  font-size: 13px;
+  color: #fff2df;
+}
+.msnProposal pre,
+.msnBrowserSteps {
+  margin: 0;
+  padding: 12px;
+  border-radius: 9px;
+  background: #191613;
+}
+.msnProposal pre {
+  max-height: 45dvh;
+  overflow: auto;
+}
+.msnBrowserSteps {
+  padding-inline-start: 38px;
+}
+.msnBrowserSteps li::marker,
+.msnBrowserSteps li > code {
+  color: var(--accent);
+  font-weight: 600;
+}
+.msnBrowserSteps li + li,
+.msnRun {
+  border-top: 1px solid var(--edge);
+  padding-top: 7px;
+}
+.msnBrowserSteps li + li {
+  margin-top: 7px;
+}
+.msnProposal .msnConsent {
+  border-top: 1px solid #64452d;
+  padding: 10px 0 0;
+  font-size: 14px;
+}
+.msnProposal .msnActions button,
+.msnRun button {
+  min-height: 44px;
+}
+@media (max-width: 520px) {
+  .msnProposal .msnActions button,
+  .msnRun button {
+    width: 100%;
+  }
+}

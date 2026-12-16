@@ -1,0 +1,310 @@
+.d2s-login,
+.d2s-prefs,
+.d2s-voice,
+.d2s-config {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  accent-color: var(--accent);
+  font:
+    1rem/1.4 -apple-system,
+    BlinkMacSystemFont,
+    system-ui,
+    sans-serif;
+}
+:is(.d2s-login, .d2s-prefs, .d2s-voice, .d2s-config),
+:is(.d2s-login, .d2s-prefs, .d2s-voice, .d2s-config) * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+:is(.d2s-login, .d2s-prefs, .d2s-voice, .d2s-config) button,
+.d2s-tool {
+  border: 0;
+  cursor: pointer;
+  min-height: 44px;
+  font: inherit;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+:is(.d2s-login, .d2s-prefs, .d2s-voice, .d2s-config) :focus-visible,
+.d2s-tool:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+:is(.d2s-login, .d2s-prefs, .d2s-voice, .d2s-config)
+  button:is(:disabled, :active),
+.d2s-tool:disabled {
+  opacity: 0.6;
+}
+button.d2s-primary,
+button.d2s-action,
+button.d2s-tool {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  background: var(--panel);
+  color: var(--accent);
+  font-weight: 600;
+  border-radius: 1rem;
+  padding: 0.75rem;
+  min-height: 48px;
+}
+button.d2s-tool {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+}
+button.d2s-primary {
+  background: var(--accent);
+  color: white;
+}
+:is([data-theme="dark"], [data-theme="oled"], [data-theme="retrowave"]) button.d2s-primary {
+  color: #101217;
+}
+.d2s-error,
+button.d2s-error {
+  color: #b12232;
+}
+:is([data-theme="dark"], [data-theme="oled"], [data-theme="retrowave"]) .d2s-error {
+  color: #ff999f;
+}
+.d2s-login {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  padding: calc(env(safe-area-inset-top, 0px) + 24px) clamp(12px, 5vw, 40px)
+    calc(env(safe-area-inset-bottom, 0px) + 24px);
+}
+.d2s-form,
+.d2s-form fieldset {
+  display: grid;
+  gap: 1rem;
+  margin: auto;
+  width: min(100%, 25rem);
+  border: none;
+  padding: 0;
+}
+.d2s-login h1 {
+  font: 700 2rem/1.1875 system-ui;
+  letter-spacing: -0.035em;
+  margin: 1.5rem 0 0.5rem;
+}
+.d2s-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.d2s-brand i {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: var(--accent);
+  border-radius: 50%;
+  flex: none;
+}
+.d2s-brand i::after {
+  content: "";
+  display: block;
+  width: 4px;
+  height: 18px;
+  background: var(--bg);
+  color: var(--bg);
+  border-radius: 4px;
+  transform: skewX(-18deg);
+  box-shadow:
+    7px 0,
+    -7px 0;
+}
+.d2s-secret {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+.d2s-secret img {
+  width: min(100%, 12rem);
+  background: white;
+  padding: 8px;
+  border-radius: 12px;
+}
+.d2s-secret code {
+  font-size: 1rem;
+  user-select: all;
+  -webkit-user-select: all;
+}
+.d2s-form label {
+  display: grid;
+  gap: 0.375rem;
+  color: var(--sub);
+  font-size: 0.9375rem;
+}
+.d2s-form :is(input:not([type="checkbox"]), select) {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--ink);
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 1.0625rem;
+  width: 100%;
+  min-height: 48px;
+}
+.d2s-form input[name="code"] {
+  letter-spacing: 0.25em;
+  font-variant-numeric: tabular-nums;
+}
+.d2s-form label.d2s-check {
+  display: flex;
+  gap: 0.625rem;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+}
+.d2s-check input {
+  appearance: auto;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  flex: none;
+}
+.d2s-config,
+.d2s-voice,
+.d2s-prefs {
+  padding: 1rem clamp(12px, 4vw, 16px)
+    calc(2rem + env(safe-area-inset-bottom, 0px));
+  margin: auto;
+}
+.d2s-config legend {
+  font-size: 1.1875rem;
+  font-weight: 600;
+  padding: 0 0 0.75rem;
+}
+.d2s-config fieldset + fieldset {
+  margin-top: 0.75rem;
+}
+.d2s-prefs {
+  max-width: 42rem;
+  display: grid;
+  gap: 2rem;
+}
+.d2s-prefs h2,
+.d2s-voice h2 {
+  margin: 0;
+  font: 600 1.25rem/1.3 system-ui;
+  letter-spacing: -0.018em;
+}
+.d2s-prefs h2 {
+  margin-bottom: 0.5rem;
+}
+.d2s-prefs .d2s-row,
+.d2s-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 52px;
+  width: 100%;
+  text-align: left;
+  background: none;
+  padding: 0.75rem 0;
+  color: inherit;
+  border-bottom: 1px solid var(--line);
+}
+.d2s-row small {
+  margin-left: auto;
+  max-width: 46%;
+  text-align: right;
+  color: var(--sub);
+  font-size: 0.875rem;
+}
+.d2s-row svg {
+  flex: none;
+  color: var(--sub);
+}
+.d2s-preview {
+  display: flex;
+  justify-content: flex-end;
+  background: var(--bg);
+  padding: 1rem 0;
+}
+.d2s-preview span {
+  max-width: 82%;
+  padding: 0.625rem 1rem;
+  background: var(--soft);
+  color: var(--ink);
+  border-radius: 20px;
+  font: 400 1.0625rem/1.412 system-ui;
+}
+.d2s-choice {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.d2s-choice [role="tablist"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 100%;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+.d2s-choice button[role="tab"] {
+  flex: auto;
+  color: var(--sub);
+  background: transparent;
+  font-size: 0.875rem;
+  padding: 6px 9px;
+  border-radius: 12px;
+}
+.d2s-choice button[aria-selected="true"] {
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.d2s-voice {
+  display: grid;
+  gap: 0.875rem;
+  align-content: center;
+  text-align: center;
+  max-width: 24rem;
+  min-height: min(60dvh, 32rem);
+}
+.d2s-voice p {
+  margin: 0;
+  color: var(--sub);
+  font-size: 0.9375rem;
+}
+.d2s-meter {
+  display: grid;
+  place-items: center;
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  margin: 24px auto;
+  color: var(--accent);
+  background: var(--soft);
+}
+.d2s-meter[data-phase="record"] {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduced"]) .d2s-meter[data-phase="record"] {
+    box-shadow:
+      0 0 0 2px var(--accent),
+      0 0 0 var(--d2s-level, 0px) var(--soft);
+  }
+}
+@media (max-width: 430px) {
+  .d2s-choice [role="tablist"] {
+    width: 100%;
+  }
+  .d2s-choice button[role="tab"] {
+    padding-inline: 5px;
+  }
+}

@@ -1,0 +1,570 @@
+/* CyberAuth — Cyberpunk AI × Apple iOS 26 Liquid Glass Login & Setup Experience */
+
+.cyber-auth-root {
+  position: fixed;
+  inset: 0;
+  min-height: 100dvh;
+  overflow-y: auto;
+  display: grid;
+  place-items: center;
+  padding: max(20px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+  background:
+    radial-gradient(ellipse 80% 55% at 18% 12%, rgba(0, 240, 255, 0.16) 0%, transparent 62%),
+    radial-gradient(ellipse 75% 60% at 84% 85%, rgba(255, 42, 133, 0.16) 0%, transparent 62%),
+    radial-gradient(ellipse 65% 50% at 50% 45%, rgba(124, 58, 237, 0.14) 0%, transparent 70%),
+    linear-gradient(160deg, #03050c 0%, #070b1a 52%, #050712 100%);
+  color: #f4f7ff;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+  isolation: isolate;
+}
+
+/* Perspective cyberpunk neon floor grid */
+.cyber-grid-floor {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  perspective: 520px;
+}
+
+.cyber-grid-plane {
+  position: absolute;
+  left: -35%;
+  right: -35%;
+  bottom: -26%;
+  height: 68%;
+  transform: rotateX(68deg);
+  background-image:
+    linear-gradient(to right, rgba(0, 240, 255, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(124, 58, 237, 0.22) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.28) 58%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.28) 58%, transparent 100%);
+  animation: cyberGridDrift 16s linear infinite;
+}
+
+@keyframes cyberGridDrift {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 56px;
+  }
+}
+
+/* Ambient breathing neon aurora blobs */
+.cyber-aurora {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(88px);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.42;
+}
+.cyber-aurora.a1 {
+  width: 380px;
+  height: 380px;
+  top: -110px;
+  left: -90px;
+  background: radial-gradient(circle, #00f0ff 0%, #3b82f6 55%, transparent 75%);
+  animation: cyberFloatA 12s ease-in-out infinite alternate;
+}
+.cyber-aurora.a2 {
+  width: 420px;
+  height: 420px;
+  bottom: -140px;
+  right: -110px;
+  background: radial-gradient(circle, #ff2a85 0%, #7c3aed 55%, transparent 75%);
+  animation: cyberFloatB 15s ease-in-out infinite alternate;
+}
+
+@keyframes cyberFloatA {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(38px, 28px, 0) scale(1.12);
+  }
+}
+@keyframes cyberFloatB {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-34px, -24px, 0) scale(1.1);
+  }
+}
+
+/* Subtle HUD scanlines */
+.cyber-scanlines {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.018) 0px,
+    rgba(255, 255, 255, 0.018) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+/* Main Cyberpunk Liquid Glass Card */
+.cyber-card {
+  position: relative;
+  z-index: 2;
+  width: min(440px, 100%);
+  padding: 28px 26px 26px;
+  border-radius: 32px;
+  background: linear-gradient(
+    150deg,
+    rgba(16, 22, 46, 0.68) 0%,
+    rgba(10, 14, 30, 0.78) 55%,
+    rgba(18, 12, 36, 0.72) 100%
+  );
+  -webkit-backdrop-filter: saturate(185%) blur(32px);
+  backdrop-filter: saturate(185%) blur(32px);
+  box-shadow:
+    0 28px 80px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 0 42px rgba(0, 240, 255, 0.10),
+    0 0 56px rgba(124, 58, 237, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
+  transform-style: preserve-3d;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease;
+  animation: cyberCardEnter 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Prismatic Liquid Glass specular rim (cyan top-left -> violet -> magenta bottom-right) */
+.cyber-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(
+    135deg,
+    rgba(0, 240, 255, 0.85) 0%,
+    rgba(255, 255, 255, 0.35) 24%,
+    rgba(124, 58, 237, 0.32) 55%,
+    rgba(255, 42, 133, 0.72) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Top glass reflection sheen */
+.cyber-card::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: calc(32px - 1px);
+  background: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.02) 34%,
+    transparent 60%
+  );
+  pointer-events: none;
+}
+
+@keyframes cyberCardEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.cyber-card.shake {
+  animation: cyberShake 380ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+@keyframes cyberShake {
+  15%, 85% { transform: translate3d(-5px, 0, 0); }
+  30%, 70% { transform: translate3d(6px, 0, 0); }
+  45%, 55% { transform: translate3d(-6px, 0, 0); }
+}
+
+.cyber-card-inner {
+  position: relative;
+  z-index: 2;
+}
+
+/* Top HUD status chip */
+.cyber-hud-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.cyber-hud-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(0, 240, 255, 0.09);
+  border: 1px solid rgba(0, 240, 255, 0.28);
+  font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7df9ff;
+}
+
+.cyber-pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #00f0ff;
+  box-shadow: 0 0 10px #00f0ff, 0 0 18px #00f0ff;
+  animation: cyberPulse 2.2s ease-in-out infinite;
+}
+@keyframes cyberPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.78); }
+}
+
+.cyber-hud-ver {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(200, 214, 255, 0.62);
+  letter-spacing: 0.04em;
+}
+
+/* Orb + Brand Hero */
+.cyber-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin: 4px 0 22px;
+}
+
+.cyber-orb-stage {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 12px;
+}
+
+.cyber-orb-ring {
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  border: 1px dashed rgba(0, 240, 255, 0.36);
+  animation: cyberSpin 18s linear infinite;
+}
+.cyber-orb-ring.r2 {
+  inset: 10px;
+  border-style: solid;
+  border-color: rgba(255, 42, 133, 0.24) transparent rgba(0, 240, 255, 0.42) transparent;
+  animation: cyberSpin 11s linear infinite reverse;
+}
+
+@keyframes cyberSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.cyber-orb-emblem {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: rgba(8, 12, 26, 0.56);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  color: #7df9ff;
+}
+
+.cyber-title {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  background: linear-gradient(100deg, #ffffff 10%, #8bf8ff 52%, #d8b4fe 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.cyber-subtitle {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: rgba(210, 222, 255, 0.72);
+  max-width: 34ch;
+}
+
+/* Form controls */
+.cyber-form {
+  display: grid;
+  gap: 13px;
+}
+
+.cyber-field {
+  display: grid;
+  gap: 6px;
+}
+
+.cyber-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(188, 206, 255, 0.78);
+  padding-left: 4px;
+}
+
+.cyber-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.cyber-input-icon {
+  position: absolute;
+  left: 14px;
+  color: rgba(125, 249, 255, 0.72);
+  pointer-events: none;
+  display: flex;
+}
+
+.cyber-auth-root input[type="password"],
+.cyber-auth-root input[type="text"],
+.cyber-auth-root input:not([type="checkbox"]) {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px 12px 42px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(8, 12, 28, 0.62);
+  color: #f8fbff;
+  font-size: 16px;
+  outline: none;
+  transition:
+    border-color 180ms ease,
+    box-shadow 200ms ease,
+    background 180ms ease;
+}
+
+.cyber-auth-root input::placeholder {
+  color: rgba(176, 194, 238, 0.42);
+}
+
+.cyber-auth-root input:focus {
+  border-color: rgba(0, 240, 255, 0.78);
+  background: rgba(10, 16, 36, 0.82);
+  box-shadow:
+    0 0 0 3px rgba(0, 240, 255, 0.16),
+    0 0 22px rgba(0, 240, 255, 0.18);
+}
+
+.cyber-totp-input {
+  font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace !important;
+  letter-spacing: 0.24em;
+  font-weight: 700;
+  font-size: 18px !important;
+}
+
+.cyber-remember {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 2px;
+  font-size: 13.5px;
+  color: rgba(212, 224, 255, 0.84);
+  cursor: pointer;
+  user-select: none;
+}
+
+.cyber-remember input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  accent-color: #00f0ff;
+  cursor: pointer;
+}
+
+.cyber-error {
+  padding: 10px 13px;
+  border-radius: 14px;
+  background: rgba(255, 42, 109, 0.16);
+  border: 1px solid rgba(255, 69, 118, 0.48);
+  color: #ff9ab8;
+  font-size: 13px;
+  line-height: 1.4;
+  animation: saMsgPop 200ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
+
+/* Primary Neon Liquid CTA */
+.cyber-submit-btn {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-height: 50px;
+  border: 0;
+  border-radius: 18px;
+  background: linear-gradient(100deg, #00c6ff 0%, #5b5cff 52%, #d926a9 100%);
+  color: #ffffff;
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  cursor: pointer;
+  box-shadow:
+    0 10px 28px rgba(91, 92, 255, 0.42),
+    0 0 24px rgba(0, 198, 255, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition: transform 140ms cubic-bezier(0.22, 1.24, 0.36, 1), filter 180ms ease, box-shadow 200ms ease;
+}
+
+.cyber-submit-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 80%
+  );
+  transform: translateX(-110%);
+  transition: transform 650ms ease;
+}
+.cyber-submit-btn:hover::after {
+  transform: translateX(110%);
+}
+.cyber-submit-btn:hover:not(:disabled) {
+  filter: brightness(1.07);
+  box-shadow:
+    0 14px 34px rgba(91, 92, 255, 0.54),
+    0 0 32px rgba(0, 240, 255, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+.cyber-submit-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.cyber-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+/* Secondary Glass Passkey CTA */
+.cyber-passkey-btn {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  color: #e6f3ff;
+  font-size: 14.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition: transform 140ms ease, background 180ms ease, border-color 180ms ease;
+}
+.cyber-passkey-btn:hover:not(:disabled) {
+  background: rgba(0, 240, 255, 0.12);
+  border-color: rgba(0, 240, 255, 0.48);
+}
+.cyber-passkey-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Setup QR box */
+.cyber-qr-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(0, 240, 255, 0.24);
+  margin-bottom: 14px;
+}
+
+.cyber-qr-frame img {
+  display: block;
+  width: 176px;
+  height: 176px;
+  padding: 10px;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+.cyber-secret-code {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  color: #7df9ff;
+  word-break: break-all;
+}
+
+.cyber-footer-meta {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: rgba(186, 204, 248, 0.52);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Solid mode & Reduced Motion compliance */
+[data-glass="off"] .cyber-card {
+  background: #0d1224;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cyber-grid-plane,
+  .cyber-aurora,
+  .cyber-orb-ring,
+  .cyber-pulse-dot,
+  .cyber-card {
+    animation: none !important;
+  }
+}

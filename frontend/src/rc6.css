@@ -1,0 +1,390 @@
+/* RC6 Native iOS components: RichMarkdown, Thinking, ToolLive, AskCards, Voice, KPIs */
+
+.rc6-code-card,
+.rc6-diagram-card,
+.rc6-widget-card {
+  margin: 10px 0;
+  border-radius: var(--ios-r-md);
+  border: 0.5px solid var(--ios-separator);
+  background: var(--ios-bg-secondary);
+  overflow: hidden;
+}
+
+.rc6-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  color: var(--ios-label-secondary);
+  border-bottom: 0.5px solid var(--ios-separator);
+  background: var(--ios-fill-quaternary);
+}
+
+.rc6-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: var(--ios-r-pill);
+  font-size: 12px;
+  color: var(--ios-accent);
+  background: var(--ios-accent-soft);
+}
+
+.rc6-code-pre {
+  margin: 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+  font-size: 12.5px;
+  line-height: 1.45;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.rc6-inline-code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--ios-fill-tertiary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9em;
+}
+
+.rc6-block-math {
+  margin: 10px 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+  border-radius: var(--ios-r-sm);
+  background: var(--ios-bg-secondary);
+  text-align: center;
+}
+
+.rc6-mermaid-wrap {
+  padding: 12px;
+  overflow-x: auto;
+}
+
+.rc6-widget-frame {
+  width: 100%;
+  height: 240px;
+  border: 0;
+  display: block;
+  background: #ffffff;
+}
+
+/* Thinking block */
+.rc6-thinking {
+  margin: 4px 0 6px;
+  border-radius: var(--ios-r-md);
+  background: var(--ios-fill-quaternary);
+  border: 0.5px solid var(--ios-separator);
+  overflow: hidden;
+  max-width: min(92%, 680px);
+}
+
+.rc6-thinking-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ios-label-secondary);
+  text-align: left;
+}
+
+.rc6-thinking-body {
+  padding: 8px 12px 10px;
+  border-top: 0.5px solid var(--ios-separator);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ios-label-secondary);
+  white-space: pre-wrap;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+/* Tool live bar & sheet */
+.rc6-tool-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 6px;
+  padding: 5px 10px;
+  border-radius: var(--ios-r-pill);
+  background: var(--ios-accent-soft);
+  color: var(--ios-accent);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.rc6-tool-step {
+  padding: 10px 12px;
+  border-radius: var(--ios-r-md);
+  background: var(--ios-bg-secondary);
+  border: 0.5px solid var(--ios-separator);
+  display: grid;
+  gap: 6px;
+}
+
+.rc6-tool-preview {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--ios-r-sm);
+  background: var(--ios-fill-quaternary);
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+/* UserAskCard */
+.rc6-ask-card {
+  margin: 8px 0 4px;
+  padding: 12px 14px;
+  border-radius: var(--ios-r-lg);
+  background: var(--ios-bg-secondary);
+  border: 1px solid var(--ios-accent-soft);
+  box-shadow: var(--ios-shadow-card);
+  display: grid;
+  gap: 10px;
+  max-width: min(94%, 640px);
+}
+
+.rc6-ask-q {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14.5px;
+}
+
+.rc6-ask-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rc6-ask-opt {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  padding: 7px 12px;
+  border-radius: var(--ios-r-md);
+  background: var(--ios-fill-tertiary);
+  color: var(--ios-label);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.rc6-ask-opt.active {
+  background: var(--ios-accent);
+  color: #fff;
+}
+
+.rc6-ask-opt small {
+  font-size: 11.5px;
+  opacity: 0.78;
+}
+
+.rc6-ask-input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  border-radius: var(--ios-r-sm);
+  border: 0.5px solid var(--ios-separator);
+  background: var(--ios-bg-primary);
+  color: var(--ios-label);
+  font-size: 14px;
+}
+
+.rc6-ask-done {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ios-label-secondary);
+}
+
+/* MemoryWriteRevoker */
+.rc6-mem-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.rc6-mem-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: var(--ios-r-pill);
+  background: var(--ios-fill-tertiary);
+  font-size: 12px;
+  color: var(--ios-label-secondary);
+}
+
+.rc6-mem-chip button {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--ios-accent);
+  font-weight: 600;
+  font-size: 12px;
+}
+
+/* Share selection bar */
+.rc6-share-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  margin-bottom: 6px;
+  border-radius: var(--ios-r-md);
+  background: var(--ios-bg-secondary);
+  border: 0.5px solid var(--ios-separator);
+  box-shadow: var(--ios-shadow-card);
+  font-size: 13.5px;
+}
+
+/* Voice Mode */
+.rc6-voice-stage {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: 20px 10px 28px;
+}
+
+.rc6-waveform {
+  width: 100%;
+  max-width: 340px;
+  height: 96px;
+  border-radius: var(--ios-r-lg);
+  background: var(--ios-bg-secondary);
+  border: 0.5px solid var(--ios-separator);
+}
+
+.rc6-voice-status {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.rc6-voice-err {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ios-red);
+  text-align: center;
+}
+
+.rc6-mic-fab {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--ios-accent);
+  color: #fff;
+  box-shadow: 0 8px 22px rgba(0, 122, 255, 0.35);
+}
+
+.rc6-mic-fab.active {
+  background: var(--ios-red);
+  box-shadow: 0 8px 22px rgba(255, 59, 48, 0.4);
+}
+
+/* Forms & KPIs inside RC6 sheets */
+.rc6-form-pad {
+  padding: 12px 14px;
+  display: grid;
+  gap: 10px;
+}
+
+.rc6-field {
+  display: grid;
+  gap: 4px;
+  font-size: 12.5px;
+  color: var(--ios-label-secondary);
+}
+
+.rc6-field input,
+.rc6-field select,
+.rc6-field textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: var(--ios-r-sm);
+  border: 0.5px solid var(--ios-separator-opaque);
+  background: var(--ios-bg-primary);
+  color: var(--ios-label);
+  font-size: 14px;
+}
+
+.rc6-mcp-item {
+  border-bottom: 0.5px solid var(--ios-separator);
+}
+
+.rc6-mcp-actions {
+  display: flex;
+  gap: 6px;
+  padding: 0 14px 10px;
+}
+
+.rc6-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.rc6-kpi {
+  padding: 12px 14px;
+  border-radius: var(--ios-r-md);
+  background: var(--ios-bg-secondary);
+  display: grid;
+  gap: 4px;
+}
+
+.rc6-kpi span {
+  font-size: 12px;
+  color: var(--ios-label-secondary);
+}
+
+.rc6-kpi strong {
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+
+.rc6-kpi.green strong {
+  color: var(--ios-green);
+}
+
+.rc6-chart-box {
+  padding: 12px;
+}
+
+/* Thinking pill in composer / header */
+.rc6-think-select {
+  padding: 4px 8px;
+  border-radius: var(--ios-r-pill);
+  border: 0.5px solid var(--ios-separator);
+  background: var(--ios-fill-tertiary);
+  color: var(--ios-label);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.rc6-fallback-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--ios-r-pill);
+  background: rgba(255, 149, 0, 0.14);
+  color: var(--ios-orange);
+  font-size: 11.5px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}

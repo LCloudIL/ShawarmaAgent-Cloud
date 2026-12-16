@@ -1,0 +1,26 @@
+services:
+  copilot:
+    build: ./copilot
+    restart: unless-stopped
+    init: true
+    security_opt: ['no-new-privileges:true']
+    cap_drop: [ALL]
+    networks: [copilot_bridge]
+    volumes: ['copilot_state:/state']
+    mem_limit: 1536m
+    pids_limit: 128
+  api:
+    networks: [default, copilot_bridge]
+    environment:
+      ENABLE_COPILOT: '1'
+  worker:
+    networks: [default, copilot_bridge]
+    environment:
+      ENABLE_COPILOT: '1'
+  beat:
+    environment:
+      ENABLE_COPILOT: '1'
+networks:
+  copilot_bridge: {}
+volumes:
+  copilot_state: {}

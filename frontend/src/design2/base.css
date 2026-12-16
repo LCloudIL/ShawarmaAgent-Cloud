@@ -1,0 +1,1181 @@
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+:root {
+  color-scheme: light;
+  --bg: #f7f8fa;
+  --panel: #fff;
+  --ink: #161a22;
+  --sub: #566173;
+  --accent: #1457d4;
+  --soft: #e3eeff;
+  --line: #8a98b333;
+  --ios-green: #147545;
+  --ios-red: #ba2842;
+  --ios-orange: #a74b00;
+  --ios-purple: #8352d4;
+  --ios-teal: #0d7784;
+  --ios-accent: var(--accent);
+  --ios-blue: var(--accent);
+  --ios-accent-soft: var(--soft);
+  --ios-bg: var(--bg);
+  --ios-bg-secondary: var(--panel);
+  --ios-label: var(--ink);
+  --ios-label-secondary: var(--sub);
+  --ios-separator: var(--line);
+  --ios-separator-opaque: var(--line);
+  --edge: var(--line);
+  --sa-top: env(safe-area-inset-top, 0px);
+  --sa-bottom: env(safe-area-inset-bottom, 0px);
+  /* Floating chrome sits this far above the physical bottom edge:
+     the home-indicator inset is spent once, outside the surface,
+     minus the part the indicator itself does not need. */
+  --chrome-bottom: max(6px, calc(var(--sa-bottom) - 22px));
+  --ios-footnote: 0.8125rem;
+  --ios-subhead: 0.9375rem;
+}
+:root:is([data-theme="dark"], [data-theme="oled"]) {
+  color-scheme: dark;
+  --bg: #101217;
+  --panel: #1c2028;
+  --ink: #f4f6fa;
+  --sub: #afb9ca;
+  --accent: #88b6ff;
+  --soft: #20365a;
+  --ios-green: #59d18d;
+  --ios-red: #ff7d91;
+  --ios-orange: #ffac6e;
+  --ios-purple: #cdb6ff;
+  --ios-teal: #71cfdb;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --bg: #101217;
+    --panel: #1c2028;
+    --ink: #f4f6fa;
+    --sub: #afb9ca;
+    --accent: #88b6ff;
+    --soft: #20365a;
+    --ios-green: #59d18d;
+    --ios-red: #ff7d91;
+    --ios-orange: #ffac6e;
+    --ios-purple: #cdb6ff;
+    --ios-teal: #71cfdb;
+  }
+}
+:root[data-theme="oled"] {
+  --bg: #000;
+  --panel: #131419;
+}
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    1rem/1.43 -apple-system,
+    BlinkMacSystemFont,
+    system-ui,
+    sans-serif;
+}
+body {
+  overflow: hidden;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  accent-color: var(--accent);
+}
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+  display: inline-flex;
+  min-height: 44px;
+  min-width: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  -webkit-tap-highlight-color: transparent;
+}
+button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+button:active:not(:disabled) {
+  opacity: 0.68;
+}
+button > svg {
+  flex: none;
+}
+a {
+  color: var(--accent);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+input[type="text"],
+input[type="search"],
+textarea {
+  min-width: 0;
+}
+img {
+  max-width: 100%;
+}
+.d-root {
+  position: fixed;
+  /* RC5.1 radical: height is measured in JS (--app-h, physical screen
+     height in standalone) because iOS PWA under-reports the viewport
+     and left a dead zone under the tab bar. 100lvh is the pre-JS
+     fallback. Only .vv-kb-open (real keyboard) shrinks the shell. */
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: auto;
+  height: var(--app-h, 100lvh);
+  /* Safe top/bottom belong to each visible chrome region, not the shell.
+     This avoids charging the same inset to both shell and composer/tab bar. */
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+.d-root.vv-kb-open {
+  top: var(--vv-top, 0px);
+  bottom: auto;
+  height: var(--vv-h, 100dvh);
+}
+.d-root[data-wide="true"] {
+  grid-template-columns: clamp(320px, 30vw, 390px) minmax(0, 1fr);
+}
+.d-index,
+.d-stage {
+  min-width: 0;
+  min-height: 0;
+}
+.d-index {
+  overflow: hidden;
+}
+.d-root[data-wide="true"] .d-index {
+  border-right: 1px solid var(--line);
+}
+.d-stage {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.d-stage > header,
+.d-notices,
+.d-foot {
+  flex: none;
+}
+.d-thread {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior-y: contain;
+  overflow-anchor: none;
+}
+.d-page {
+  padding: 12px 16px 18px;
+  width: min(100%, 750px);
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.d-turn + .d-turn {
+  margin-top: 24px;
+}
+.d-question {
+  display: flex;
+  justify-content: flex-end;
+  touch-action: pan-y pinch-zoom;
+}
+.d-user {
+  background: var(--soft);
+  font-size: 1.0625rem;
+  line-height: 1.42;
+  white-space: pre-wrap;
+  border-radius: 21px 21px 6px 21px;
+  padding: 10px 15px;
+  max-width: 82%;
+  min-width: 0;
+}
+.d-user img {
+  max-height: 230px;
+  object-fit: contain;
+  border-radius: 14px;
+}
+.d-author,
+.d-phase,
+.d-pick {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.d-author {
+  margin: 22px 0 12px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.d-author time {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--sub);
+  margin-left: auto;
+}
+.d-mark {
+  color: #fff;
+  background: #1457d4;
+  border-radius: 32%;
+  width: 30px;
+  height: 30px;
+  flex: none;
+}
+.d-phase,
+.watch-link,
+.d-pick {
+  color: var(--accent);
+  font-size: 0.92rem;
+  min-height: 44px;
+}
+.d-actions {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  flex-wrap: wrap;
+  color: var(--sub);
+  margin-left: -11px;
+}
+.d-actions button svg {
+  width: 19px;
+  height: 19px;
+}
+.d-actions button {
+  border-radius: 18px;
+}
+.d-actions button:hover {
+  background: var(--panel);
+}
+.d-turn .md {
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+.md :is(p, ul, ol, blockquote) {
+  margin: 0.65em 0;
+}
+.md :is(h1, h2, h3) {
+  font-size: 1.2em;
+  line-height: 1.26;
+  margin: 1em 0 0.5em;
+  letter-spacing: -0.015em;
+}
+.md :is(ul, ol) {
+  padding-left: 1.5em;
+}
+.md li + li {
+  margin-top: 0.55em;
+}
+.md li::marker {
+  color: var(--accent);
+  font-weight: 600;
+}
+.md blockquote {
+  border-inline-start: 3px solid var(--accent);
+  padding-left: 12px;
+  color: var(--sub);
+}
+.md table,
+.md pre,
+.rc6-block-math,
+.rc6-mermaid-wrap {
+  display: block;
+  max-width: 100%;
+  overflow: auto;
+}
+.md :is(td, th) {
+  border-bottom: 1px solid var(--line);
+  padding: 0.5em;
+  min-width: 6rem;
+  text-align: left;
+}
+.md pre {
+  font-size: 0.88rem;
+  padding: 14px;
+  margin: 0;
+}
+.rc6-inline-code {
+  background: var(--soft);
+  border-radius: 5px;
+  font-size: 0.88em;
+  padding: 0.1em 0.28em;
+}
+.d-foot {
+  position: relative;
+  padding: 6px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg);
+  margin: 0 auto;
+  max-height: 52%;
+  display: flex;
+  flex-direction: column;
+}
+.vv-kb-open .d-foot {
+  /* Above the keyboard there is no home indicator to clear. */
+  padding-bottom: 7px;
+}
+.d-composer {
+  border-radius: 26px;
+  background: var(--panel);
+  padding: 5px;
+  box-shadow:
+    0 3px 22px #10214109,
+    0 0 0 1px var(--line);
+  overflow: auto;
+}
+.d-input {
+  display: flex;
+  align-items: end;
+  gap: 3px;
+}
+.d-input textarea {
+  color: var(--ink);
+  flex: 1;
+  height: 44px;
+  max-height: 140px;
+  border: 0;
+  padding: 10px 0;
+  font-size: 1.0625rem;
+  line-height: 24px;
+  background: transparent;
+  resize: none;
+  outline: none;
+}
+.d-input textarea::placeholder {
+  color: var(--sub);
+}
+.d-composer:focus-within {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 48%, transparent);
+}
+.d-primary {
+  background: #1457d4;
+  color: white;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+}
+.d-auto {
+  align-self: flex-start;
+  color: var(--accent);
+  font-size: 0.84rem;
+  padding: 0 10px;
+}
+.d-auto svg {
+  width: 16px;
+}
+.d-jump {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 16px;
+  background: var(--panel);
+  border-radius: 50%;
+  box-shadow: 0 2px 10px #0002;
+}
+.sa-reply-bar,
+.timing,
+.d-composer .attachlist {
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow: auto;
+  font-size: 0.9rem;
+}
+.sa-reply-bar-text {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  flex: 1;
+}
+.sa-reply-bar-text strong {
+  color: var(--accent);
+  margin-right: 6px;
+}
+.timing {
+  flex-wrap: wrap;
+}
+.timing label {
+  display: grid;
+  max-width: 100%;
+  padding: 6px;
+}
+.timing :is(select, input) {
+  border: none;
+  min-width: 0;
+  background: var(--bg);
+  min-height: 44px;
+}
+.d-menu {
+  color: var(--ink);
+  padding: 0;
+  background: var(--panel);
+  border: none;
+  border-radius: 27px;
+  width: min(460px, calc(100% - 20px));
+  margin: auto auto max(10px, env(safe-area-inset-bottom));
+  max-height: 80dvh;
+  box-shadow: 0 12px 60px #14234314;
+  overscroll-behavior: contain;
+}
+.d-menu::backdrop {
+  background: #101c334d;
+}
+.d-menu > div {
+  padding: 8px 16px 16px;
+}
+.d-menu-title,
+.d-menu > div > button,
+.d-tasks .line,
+.d-tasks b,
+.rc6-code-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.d-menu-title {
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+  padding: 3px 0 10px;
+}
+.d-menu-title button {
+  background: var(--bg);
+  border-radius: 50%;
+}
+.d-menu > div > button {
+  width: 100%;
+  justify-content: flex-start;
+  border-top: 1px solid var(--line);
+  min-height: 54px;
+  text-align: left;
+  padding: 0 4px;
+}
+.d-menu > div > button small {
+  margin-left: auto;
+  color: var(--sub);
+}
+.d-menu > div > button svg {
+  color: var(--accent);
+  width: 21px;
+}
+.d-menu button[aria-label="Документы чата"]:after {
+  content: "Документы чата";
+}
+.d-menu button:hover {
+  color: var(--accent);
+}
+.d-notices > div {
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  color: var(--sub);
+  background: var(--panel);
+}
+.d-notices button {
+  color: var(--accent);
+}
+.d-load,
+.d-empty {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  min-height: 55dvh;
+  gap: 10px;
+}
+.d-load {
+  min-height: 100%;
+}
+.d-empty .d-mark,
+.d-load .d-mark {
+  width: 52px;
+  height: 52px;
+}
+.d-empty h1 {
+  font-size: 1.7rem;
+  letter-spacing: -0.04em;
+  margin: 0.3em 0 0.6em;
+}
+.d-empty button,
+.d-tasks article {
+  background: var(--panel);
+  padding: 6px 16px;
+  width: 100%;
+  border-radius: 17px;
+  min-height: 54px;
+  gap: 14px;
+}
+.d-empty button svg {
+  width: 20px;
+  color: var(--accent);
+}
+.d-empty button svg:last-child {
+  margin-left: auto;
+  color: var(--sub);
+  width: 17px;
+}
+.d-tasks article {
+  margin-bottom: 12px;
+}
+.d-tasks .line {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.d-tasks button {
+  color: var(--accent);
+}
+.rc6-code-card,
+.rc6-diagram-card,
+.rc6-widget-card,
+.rc6-ask-card,
+.rc6-thinking-body,
+.rc6-mem-chip {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 17px;
+  margin-block: 10px;
+  overflow: hidden;
+}
+.rc6-code-head {
+  background: var(--soft);
+  padding: 2px 12px;
+  font-size: 0.84rem;
+  flex-wrap: wrap;
+}
+.rc6-code-head button:first-of-type {
+  margin-left: auto;
+}
+.rc6-widget-frame {
+  border: none;
+  width: 100%;
+  min-height: 300px;
+  background: white;
+}
+.rc6-ask-card,
+.rc6-thinking-body,
+.rc6-mem-chip {
+  padding: 14px;
+}
+.rc6-thinking-body,
+.rc6-tool-preview {
+  white-space: pre-wrap;
+  max-height: 35dvh;
+  overflow: auto;
+}
+.rc6-ask-opt,
+.rc6-tool-pill,
+.rc6-thinking-toggle,
+.rc6-mem-chip button {
+  color: var(--accent);
+  margin-right: 6px;
+}
+.rc6-ask-opt.active {
+  background: var(--soft);
+  border-radius: 14px;
+}
+.rc6-fallback-badge,
+.rc6-thinking-body {
+  color: var(--sub);
+  font-size: 0.9rem;
+}
+.rc6-share-bar button {
+  color: var(--accent);
+}
+.d-load button {
+  color: var(--accent);
+}
+@media (min-width: 880px) {
+  .d-menu {
+    margin: auto;
+    max-width: 440px;
+  }
+  .d-page {
+    padding-top: 22px;
+  }
+  .d-foot {
+    padding-bottom: 24px;
+  }
+}
+@media (max-width: 340px) {
+  .d-page {
+    padding-inline: 12px;
+  }
+}
+@supports (
+  (backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))
+) {
+  @media not (prefers-reduced-transparency: reduce) {
+    :root:not([data-glass="off"]) .d-menu {
+      background: color-mix(in srgb, var(--panel) 94%, transparent);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+  }
+}
+@keyframes d-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes d-chat {
+  from {
+    opacity: 0;
+    transform: translateX(22px);
+  }
+}
+@keyframes d-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.spin {
+  animation: d-spin 1s linear infinite;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .d-menu[open] {
+    animation: d-enter 0.26s ease-out;
+  }
+  .d-page {
+    animation: d-chat 0.26s ease-out;
+  }
+  .d-primary {
+    animation: d-enter 0.17s ease-out;
+  }
+  .d-primary:active,
+  .d-jump:active {
+    transform: scale(0.94);
+  }
+}
+:root[data-motion="reduced"] :is(*, *::before, *::after) {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.d-model {
+  display: grid;
+  gap: 12px;
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr);
+}
+.d-model > label,
+.d-model button {
+  display: flex;
+  gap: 9px;
+  min-height: 48px;
+  align-items: center;
+  font-size: 0.96rem;
+}
+.d-model section {
+  background: var(--panel);
+  border-radius: 20px;
+  padding: 14px 16px 5px;
+}
+.d-model h3 {
+  font-size: 0.86rem;
+  color: var(--sub);
+  margin: 0 0 8px;
+}
+.d-model button {
+  text-align: left;
+  width: 100%;
+  justify-content: start;
+}
+.d-model button svg:last-child,
+.d-model select {
+  margin-left: auto;
+  color: var(--accent);
+}
+.d-model section button {
+  border-top: 1px solid var(--line);
+  padding: 9px 0;
+}
+.d-model small {
+  display: block;
+  color: var(--sub);
+  font-size: 0.82rem;
+}
+.d-model select {
+  background: var(--panel);
+  min-height: 44px;
+  border: none;
+  border-radius: 12px;
+  padding: 4px 8px;
+}
+.d-model [role="alert"] {
+  color: var(--ios-red);
+}
+.d-menu > div > button[aria-label="Документы чата"]:after {
+  font: inherit;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) button.d2s-primary {
+    color: #101217;
+  }
+  :root:not([data-theme]) .d2s-error {
+    color: #ff999f;
+  }
+}
+@media (min-width: 880px) {
+  .d-menu[aria-label]:has([data-testid="header-context-btn"]) {
+    margin: calc(62px + env(safe-area-inset-top))
+      max(14px, env(safe-area-inset-right)) auto auto;
+    width: 345px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"]) .d-stage:not([hidden]) {
+    animation: d-chat 0.28s ease-out;
+  }
+}
+
+/* RC3 conversation surface: quiet editorial rhythm, soft glass composer. */
+.d-stage {
+  background:
+    radial-gradient(
+      ellipse at 52% 0%,
+      color-mix(in srgb, var(--accent) 4%, transparent),
+      transparent 52%
+    ),
+    var(--bg);
+}
+.d-thread {
+  scroll-padding-block: 20px;
+}
+.d-page {
+  width: min(100%, 820px);
+  padding: clamp(18px, 3vw, 30px) clamp(16px, 4vw, 30px) 24px;
+}
+.d-turn + .d-turn {
+  margin-top: clamp(26px, 4vw, 38px);
+}
+.d-user {
+  max-width: min(82%, 620px);
+  padding: 12px 16px;
+  border-radius: 22px 22px 7px 22px;
+  background: color-mix(in srgb, var(--accent) 11%, var(--panel));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.d-author {
+  margin: 24px 0 10px;
+  gap: 10px;
+  font-size: 0.92rem;
+}
+.d-mark {
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--accent) 82%, #fff),
+    var(--accent)
+  );
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.d-turn .md {
+  line-height: 1.62;
+  letter-spacing: 0.002em;
+}
+.d-turn .md > :first-child {
+  margin-top: 0;
+}
+.d-turn .md > :last-child {
+  margin-bottom: 0;
+}
+.d-actions {
+  margin-top: 8px;
+  opacity: 0.86;
+}
+.d-actions button {
+  border-radius: 14px;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+.d-actions button:hover {
+  background: color-mix(in srgb, var(--accent) 8%, var(--panel));
+  color: var(--accent);
+}
+.d-foot {
+  width: min(100%, 880px);
+  padding: 10px clamp(12px, 3vw, 24px) var(--chrome-bottom);
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--bg) 92%, transparent) 20%
+  );
+}
+.d-composer {
+  border-radius: 25px;
+  padding: 6px;
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  box-shadow:
+    0 8px 30px #10214112,
+    inset 0 0 0 1px var(--line);
+  backdrop-filter: blur(22px) saturate(1.3);
+  -webkit-backdrop-filter: blur(22px) saturate(1.3);
+  transition:
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+.d-composer:focus-within {
+  box-shadow:
+    0 8px 30px #10214112,
+    inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 48%, transparent);
+}
+.d-input {
+  gap: 5px;
+}
+.d-input textarea {
+  padding: 10px 4px;
+  line-height: 24px;
+}
+.d-primary {
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--accent) 84%, #fff),
+    var(--accent)
+  );
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.d-jump {
+  right: clamp(16px, 4vw, 30px);
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  box-shadow:
+    0 4px 18px #10214118,
+    inset 0 0 0 1px var(--line);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .d-composer,
+  .d-jump {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+@media (max-width: 480px) {
+  .d-page {
+    padding-top: 16px;
+  }
+  .d-user {
+    max-width: 90%;
+  }
+}
+
+/* Context indicator + quick menu */
+.d-ctx {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 4px 12px 4px 8px;
+  margin-bottom: 6px;
+  border-radius: 999px;
+  background: var(--panel);
+  box-shadow: 0 0 0 1px var(--line);
+  color: var(--sub);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+.d-ctx-track {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 3;
+}
+.d-ctx-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dashoffset: 0;
+  transform: rotate(-90deg);
+  transform-origin: center;
+  transition: stroke-dasharray 0.25s ease;
+}
+.d-ctx.warn .d-ctx-ring { stroke: #d97706; }
+.d-ctx.warn { color: #b45309; }
+.d-ctx.over .d-ctx-ring { stroke: #dc2626; }
+.d-ctx.over { color: #b91c1c; font-weight: 600; }
+.d-ctx-caps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.d-ctx-caps button {
+  min-height: 44px;
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.d-ctx-caps button.selected {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+.d-ctx-caps button:disabled { opacity: 0.35; }
+.d-ctx-effective { margin: 0; display: grid; gap: 8px; }
+.d-ctx-effective div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.d-ctx-effective dt { color: var(--sub); }
+.d-ctx-effective dd { margin: 0; text-align: right; }
+@media (prefers-reduced-motion: reduce) {
+  .d-ctx-ring { transition: none; }
+}
+/* Forced context caps + custom value (ContextSheet / DefaultsSheet) */
+.d-ctx.forced { font-weight: 600; }
+.d-ctx-caps button {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+}
+.d-ctx-caps button small {
+  font-size: 0.68rem;
+  line-height: 1.1;
+  color: #b45309;
+}
+.d-ctx-caps button.selected small { color: #fff; }
+.d-ctx-warning {
+  background: var(--soft);
+  border-radius: 12px;
+  padding: 10px 12px;
+  color: #b45309;
+}
+.d-ctx-custom { display: grid; gap: 8px; }
+.d-ctx-custom > label {
+  display: flex;
+  gap: 9px;
+  min-height: 48px;
+  align-items: center;
+  font-size: 0.96rem;
+}
+.d-ctx-custom input[type="text"] {
+  margin-left: auto;
+  min-height: 44px;
+  max-width: 55%;
+  border: none;
+  border-radius: 12px;
+  padding: 4px 10px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+}
+.d-ctx-custom p { margin: 0; }
+.d-ctx-scope { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.d-ctx-scope label {
+  display: flex;
+  gap: 9px;
+  min-height: 44px;
+  align-items: center;
+  font-size: 0.96rem;
+}
+
+/* ================= RC5 layout invariants =================
+   Safe-area is spent exactly once per chrome region, always outside
+   floating surfaces (margin / footer padding), never as padding
+   inside the tab pill or composer. */
+.d-root.vv-kb-open .d-foot {
+  padding-bottom: 7px;
+}
+@media (min-width: 880px) {
+  .d-foot {
+    padding-bottom: 20px;
+  }
+  .d-root.vv-kb-open .d-foot {
+    padding-bottom: 7px;
+  }
+}
+
+/* ================= Retrowave theme =================
+   Pure CSS synthwave scene: stars + sun (body/.d-root pseudos) and
+   an animated perspective grid horizon. Fixed layers sit behind
+   content (z-index:-1, pointer-events:none) and never participate
+   in layout, so safe-area / tab-bar geometry is unchanged. */
+:root[data-theme="retrowave"] {
+  color-scheme: dark;
+  --bg: #150329;
+  --panel: rgb(32 9 58 / 86%);
+  --ink: #fff5ff;
+  --sub: #d9c8ff;
+  --accent: #00e5ff;
+  --soft: rgb(255 41 117 / 20%);
+  --line: rgb(0 229 255 / 34%);
+  --ios-green: #3dff9e;
+  --ios-red: #ff5c8a;
+  --ios-orange: #ffb35c;
+  --ios-purple: #c77dff;
+  --ios-teal: #00e5ff;
+}
+:root[data-theme="retrowave"] body {
+  background: linear-gradient(#0b0121 0%, #2b0650 52%, #12042b 100%);
+}
+:root[data-theme="retrowave"] body::before,
+:root[data-theme="retrowave"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+/* Stars */
+:root[data-theme="retrowave"] body::before {
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 28% 9%, #aef 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 44% 22%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 61% 12%, #fcf 50%, transparent 51%),
+    radial-gradient(2px 2px at 76% 20%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 88% 8%, #aef 50%, transparent 51%),
+    radial-gradient(1px 1px at 6% 34%, #fcf 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 93% 32%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 35% 38%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 68% 36%, #aef 50%, transparent 51%);
+}
+/* Grid horizon, animated with transform only */
+:root[data-theme="retrowave"] body::after {
+  inset: auto -30% -16% -30%;
+  height: 58%;
+  background-image:
+    repeating-linear-gradient(
+      to right,
+      rgb(0 229 255 / 45%) 0 2px,
+      transparent 2px 56px
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      rgb(255 41 117 / 55%) 0 2px,
+      transparent 2px 28px
+    );
+  transform: perspective(320px) rotateX(63deg);
+  transform-origin: 50% 100%;
+  animation: rw-grid 1.6s linear infinite;
+  mask-image: linear-gradient(to bottom, transparent, black 22%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 22%);
+}
+@keyframes rw-grid {
+  from {
+    transform: perspective(320px) rotateX(63deg) translateY(0);
+  }
+  to {
+    transform: perspective(320px) rotateX(63deg) translateY(28px);
+  }
+}
+/* Striped sun */
+:root[data-theme="retrowave"] .d-root::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  width: min(62vw, 360px);
+  aspect-ratio: 1;
+  left: 50%;
+  top: 7%;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: linear-gradient(#ffd319 0%, #ff7b39 38%, #ff2975 68%, #8c1eff 100%);
+  box-shadow: 0 0 90px rgb(255 41 117 / 55%);
+  mask-image: repeating-linear-gradient(
+    to bottom,
+    black 0 34px,
+    transparent 34px 38px
+  );
+  -webkit-mask-image: repeating-linear-gradient(
+    to bottom,
+    black 0 34px,
+    transparent 34px 38px
+  );
+  opacity: 0.72;
+}
+/* Let the scene show through the main regions; panels stay readable. */
+:root[data-theme="retrowave"] .d-root :is(.d-stage, .d-index),
+:root[data-theme="retrowave"] :is(.d2c-inbox, .d2c-bar) {
+  /* Translucent veil keeps text readable over the sun. */
+  background: linear-gradient(rgb(21 3 41 / 52%), rgb(21 3 41 / 52%));
+}
+:root[data-theme="retrowave"] .d-foot {
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgb(21 3 41 / 78%) 34%
+  );
+}
+:root[data-theme="retrowave"]
+  :is(.d-composer, .d2c-sections, .d2c-find) {
+  background: rgb(26 6 48 / 88%);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 229 255 / 38%),
+    0 0 22px rgb(255 41 117 / 26%);
+}
+:root[data-theme="retrowave"] :is(.ios-sheet, .d-menu) {
+  background: rgb(24 5 44 / 97%);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 229 255 / 38%),
+    0 0 22px rgb(255 41 117 / 26%);
+}
+:root[data-theme="retrowave"] .d-user {
+  background: rgb(255 41 117 / 24%);
+  box-shadow: inset 0 0 0 1px rgb(255 41 117 / 45%);
+}
+:root[data-theme="retrowave"] :is(.d-primary, .d-mark) {
+  background: linear-gradient(145deg, #ff2975, #8c1eff);
+  color: #fff;
+}
+:root[data-theme="retrowave"] .d2c-top .d2c-add::before {
+  background: linear-gradient(145deg, #ff2975, #8c1eff);
+}
+:root[data-theme="retrowave"] :is(.d2c-top h1, .d-empty h1) {
+  text-shadow:
+    0 0 14px rgb(0 229 255 / 65%),
+    0 0 34px rgb(255 41 117 / 55%);
+}
+:root[data-theme="retrowave"] .d2s-login {
+  background: rgb(21 3 41 / 72%);
+}
+:root[data-theme="retrowave"] button.d2s-primary {
+  color: #0b0121;
+  background: linear-gradient(90deg, #00e5ff, #ff2975);
+}
+/* Motion: reduced-motion (system or in-app) and hidden document pause. */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="retrowave"] body::after {
+    animation: none;
+  }
+}
+:root[data-theme="retrowave"][data-motion="reduced"] body::after {
+  animation: none;
+}
+:root[data-theme="retrowave"][data-doc-hidden="true"] body::after {
+  animation-play-state: paused;
+}

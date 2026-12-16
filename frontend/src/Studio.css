@@ -1,0 +1,246 @@
+/* ============================================================================
+ * Studio / Tools Sheet — Telegram × Apple iOS 26 Liquid Glass Style
+ * ========================================================================== */
+
+.studio {
+  width: min(940px, 96vw);
+  max-width: 96vw;
+  height: min(840px, 92dvh);
+  max-height: 92dvh;
+  border: none;
+  border-radius: var(--ios-radius-sheet);
+  background: var(--ios-bg);
+  color: var(--ios-label);
+  padding: 0;
+  overflow: hidden;
+  box-shadow: var(--ios-shadow-pop);
+  animation: ios-sheet-up var(--ios-dur-sheet) var(--ios-ease-push);
+}
+
+.studio[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.studio::backdrop {
+  background: rgba(10, 12, 18, 0.42);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.stHead,
+.stGrid > button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+
+.stHead {
+  border-bottom: 0.5px solid var(--ios-separator);
+  background: var(--lg-glass);
+  backdrop-filter: var(--lg-glass-blur);
+  -webkit-backdrop-filter: var(--lg-glass-blur);
+  padding: 10px 14px;
+  min-height: 56px;
+}
+
+.stHead div,
+.stGrid span {
+  flex: 1;
+  min-width: 0;
+}
+
+.stHead strong {
+  font-size: var(--ios-headline);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ios-label);
+}
+
+.stHead small,
+.stGrid small {
+  display: block;
+  font-size: var(--ios-footnote);
+  color: var(--ios-label-secondary);
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stBackBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px 6px 4px;
+  min-height: 38px;
+  border-radius: 999px;
+  color: var(--ios-accent);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.stBackBtn:hover {
+  background: var(--ios-accent-soft);
+  color: var(--ios-accent);
+}
+
+.stBody {
+  flex: 1;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 16px;
+}
+
+.stFind {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 14px;
+  margin-bottom: 18px;
+  border-radius: 999px;
+  background: var(--ios-fill);
+  color: var(--ios-label);
+  font-size: 15px;
+  transition: background 150ms, box-shadow 150ms;
+}
+
+.stFind:focus {
+  outline: none;
+  background: var(--ios-bg-secondary);
+  box-shadow: 0 0 0 2px var(--ios-accent-soft), var(--card-shadow);
+}
+
+.stGroup {
+  margin-bottom: 22px;
+}
+
+.stGroupTitle {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ios-label-secondary);
+  padding: 0 12px 8px;
+}
+
+.stGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 10px;
+}
+
+.stGrid > button {
+  padding: 13px 14px;
+  min-height: 62px;
+  color: var(--ios-label);
+  background: var(--ios-bg-secondary);
+  font-size: 15.5px;
+  font-weight: 500;
+  border-radius: var(--ios-radius-card);
+  box-shadow: var(--card-shadow);
+  transition: transform 130ms var(--ios-ease-push), background 140ms ease;
+}
+
+.stGrid > button:hover {
+  background: var(--ios-bg-tertiary);
+}
+
+.stGrid > button:active {
+  transform: scale(0.975);
+}
+
+.stIconBadge {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  flex: none;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.35);
+}
+
+.stIconBadge svg {
+  width: 19px;
+  height: 19px;
+}
+
+.stGrid > button > svg:last-child {
+  color: var(--ios-label-tertiary);
+  width: 17px;
+  height: 17px;
+}
+
+.stForm {
+  display: grid;
+  gap: 16px;
+  max-width: 680px;
+  margin: 8px auto;
+}
+
+.stForm :is(input, textarea) {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  margin-top: 6px;
+  background: var(--ios-bg-secondary);
+  border: 0.5px solid var(--ios-separator);
+  border-radius: 12px;
+  color: var(--ios-label);
+}
+
+.stForm button:not(.primary) {
+  background: var(--ios-bg-secondary);
+  color: var(--ios-accent);
+  box-shadow: var(--card-shadow);
+}
+
+.history .md {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.md p {
+  color: inherit;
+  margin: 0.6em 0;
+}
+
+.md pre,
+.md table {
+  display: block;
+  overflow: auto;
+  max-width: 100%;
+  background: var(--ios-bg);
+  border: 0.5px solid var(--ios-separator);
+  padding: 12px;
+  border-radius: 12px;
+}
+
+.md td,
+.md th {
+  padding: 7px;
+  border: 0.5px solid var(--ios-separator);
+}
+
+.md code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+@media (max-width: 680px) {
+  .studio {
+    width: 100vw;
+    max-width: 100vw;
+    height: 94dvh;
+    max-height: 94dvh;
+    margin-bottom: 0;
+    border-radius: var(--ios-radius-sheet) var(--ios-radius-sheet) 0 0;
+  }
+
+  .stBody {
+    padding: 12px;
+  }
+}

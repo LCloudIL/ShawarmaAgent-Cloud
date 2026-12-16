@@ -1,0 +1,170 @@
+.z-spaces {
+  color: #fff4e5;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-height: 70dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 3px;
+  accent-color: #ff9955;
+}
+.z-spaces fieldset,
+.z-spaces .sp-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  border: none;
+  padding: 0;
+}
+.z-spaces .sp-card {
+  background: #2c2723;
+  border: 1px solid #494037;
+  border-radius: 14px;
+  padding: 12px;
+  gap: 8px;
+}
+.z-spaces .sp-current {
+  border-color: #ae6839;
+}
+.z-spaces .sp-line,
+.z-spaces a,
+.z-spaces button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.z-spaces .sp-line {
+  flex-wrap: wrap;
+}
+.z-spaces .sp-pages {
+  justify-content: space-between;
+}
+.z-spaces .sp-tabs {
+  background: #211e1b;
+  border-radius: 12px;
+  padding: 4px;
+  gap: 2px;
+}
+.z-spaces .sp-tabs button {
+  flex: 1 1 auto;
+}
+.z-spaces .sp-tabs [aria-pressed="true"] {
+  background: #4b3425;
+  color: #ffb57f;
+}
+.z-spaces button,
+.z-spaces a {
+  min-height: 40px;
+  padding: 7px 9px;
+  font-size: 14px;
+  border-radius: 9px;
+}
+.z-spaces a {
+  color: #ffaf76;
+  text-decoration: none;
+  justify-self: start;
+}
+.z-spaces a:hover {
+  background: #43372c;
+}
+.z-spaces svg {
+  width: 16px;
+  height: 16px;
+}
+.z-spaces .sp-action {
+  background: #ff9955;
+  color: #25170e;
+  font-weight: 600;
+}
+.z-spaces .sp-title {
+  justify-content: space-between;
+  text-align: left;
+  flex: 1 1 90px;
+  font-weight: 600;
+  color: #fff2e2;
+  padding-inline: 3px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.z-spaces select,
+.z-spaces input,
+.z-spaces textarea {
+  background: #211e1b;
+  color: #fff4e5;
+  border: 1px solid #54473d;
+  border-radius: 9px;
+  padding: 9px;
+  margin: 0;
+  min-width: 0;
+  width: 100%;
+  font-size: 16px;
+}
+.z-spaces .sp-line select,
+.z-spaces .sp-line input {
+  flex: 1 1 120px;
+  width: 0;
+}
+.z-spaces textarea {
+  max-height: 32dvh;
+  line-height: 1.5;
+  resize: vertical;
+}
+.z-spaces textarea[wrap="off"] {
+  white-space: pre;
+  overflow: auto;
+  font-family: ui-monospace, monospace;
+  tab-size: 8;
+}
+.z-spaces .sp-limits {
+  font-size: 13px;
+  color: #c3b5a7;
+}
+.z-spaces .sp-limits summary {
+  cursor: pointer;
+  color: #ffb57f;
+  padding-block: 5px;
+}
+.z-spaces .sp-limits p {
+  margin-top: 6px;
+}
+.z-spaces textarea:focus {
+  outline: 2px solid #ff9955;
+}
+.z-spaces input[hidden] {
+  display: none;
+}
+.z-spaces p {
+  white-space: pre-wrap;
+  line-height: 1.55;
+  margin: 0;
+}
+.z-spaces .sp-quote {
+  max-height: 9em;
+  overflow: auto;
+  border-left: 2px solid #db864f;
+  padding-left: 10px;
+  color: #e1c8ae;
+}
+.z-spaces small {
+  color: #c3b5a7;
+  font-size: 13px;
+}
+.z-spaces [role="alert"] {
+  color: #ffb29c;
+  flex-wrap: wrap;
+}
+@media (max-width: 440px) {
+  .z-spaces .sp-tabs svg {
+    display: none;
+  }
+  .z-spaces .sp-line select {
+    flex-basis: 100%;
+  }
+  .z-spaces button {
+    padding-inline: 7px;
+  }
+}

@@ -1,0 +1,144 @@
+.watch {
+  background: var(--bg);
+  color: inherit;
+  width: min(1100px, 97vw);
+  border: 1px solid var(--edge);
+  padding: 0;
+  max-width: 97vw;
+  max-height: 94dvh;
+  border-radius: 19px;
+  overflow: hidden;
+}
+.watch[open] {
+  display: flex;
+  flex-direction: column;
+}
+.watch::backdrop {
+  background: #000b;
+}
+.ww-top,
+.ww-bar {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  padding: 12px 0;
+  flex-wrap: wrap;
+}
+.ww-top {
+  padding: 12px 18px;
+  background: var(--card);
+  flex-wrap: nowrap;
+}
+.ww-top > div {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.ww-top small {
+  display: block;
+}
+.ww-top > svg {
+  color: var(--accent);
+}
+.ww-scroll {
+  overflow: auto;
+  padding: 0 16px 16px;
+  overscroll-behavior: contain;
+}
+.ww-scroll img {
+  display: block;
+  width: 100%;
+  max-height: 60dvh;
+  object-fit: contain;
+  background: #141110;
+  border-radius: 10px;
+}
+.ww-scroll img.ww-touch {
+  max-height: 50dvh;
+  cursor: crosshair;
+}
+.ww-scroll p {
+  margin: 10px 0;
+  font-size: 14px;
+}
+.ww-log {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 12px;
+}
+.ww-bar input {
+  min-width: 0;
+  padding: 10px;
+  background: var(--card);
+}
+.ww-bar button {
+  font-size: 14px;
+  padding: 10px;
+}
+.watch-link {
+  color: var(--accent);
+  background: #ff964f12;
+  margin: 7px 0;
+  padding: 10px 14px;
+}
+.status {
+  flex-wrap: wrap;
+}
+.watch summary {
+  cursor: pointer;
+}
+.ww-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #34c759;
+  background: rgba(52, 199, 89, 0.14);
+}
+.ww-stage {
+  outline: none;
+  border-radius: 10px;
+}
+.ww-stage.focusable:focus {
+  box-shadow: 0 0 0 2px var(--ios-accent, #007aff);
+}
+.ww-url-bar,
+.ww-kbd-bar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.ww-url-bar input,
+.ww-kbd-bar input {
+  flex: 1;
+  min-width: 160px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 0.5px solid var(--ios-separator-opaque, #ccc);
+  background: var(--ios-bg-secondary, var(--card));
+  color: inherit;
+  font-size: 14px;
+}
+.ww-url-bar button,
+.ww-kbd-bar button {
+  padding: 8px 11px;
+  border-radius: 10px;
+  font-size: 13.5px;
+}
+@media (max-width: 600px) {
+  .ww-bar {
+    gap: 4px;
+  }
+  .ww-bar button {
+    padding: 8px;
+    font-size: 13px;
+  }
+  .ww-scroll {
+    padding-inline: 9px;
+  }
+}

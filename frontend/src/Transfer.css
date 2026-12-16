@@ -1,0 +1,137 @@
+.z-transfer {
+  max-width: 640px;
+  margin: 0 auto;
+  font-size: 15px;
+  color: #fff5e8;
+  overflow-wrap: anywhere;
+}
+.z-transfer :is(fieldset, label, .tr-summary) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+.z-transfer label {
+  color: inherit;
+  font-size: 14px;
+  gap: 5px;
+}
+.z-transfer :is(select, input) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  font-size: 16px;
+  color: #fff4e8;
+  background: #191614;
+  border: 1px solid #57483e;
+  border-radius: 10px;
+}
+.z-transfer input[type="file"] {
+  font-size: 14px;
+}
+.z-transfer input::file-selector-button {
+  cursor: pointer;
+  border: none;
+  border-radius: 6px;
+  padding: 8px;
+  margin-right: 10px;
+  color: #ffb885;
+  background: #46352a;
+}
+.z-transfer .tr-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: #171514;
+  border-radius: 14px;
+  padding: 4px;
+}
+.z-transfer button {
+  min-height: 44px;
+  gap: 7px;
+}
+.z-transfer button[aria-pressed="true"] {
+  color: #ffc08f;
+  background: #4d3526;
+}
+.z-transfer svg {
+  width: 18px;
+  height: 18px;
+}
+.z-transfer .tr-main {
+  font-weight: 600;
+  color: #2b190e;
+  background: #ff9a54;
+}
+.z-transfer .tr-main:hover:not(:disabled) {
+  background: #ffaf77;
+}
+.z-transfer .tr-summary {
+  padding: 15px;
+  border-radius: 14px;
+  background: #302923;
+  border: 1px solid #664a35;
+}
+.z-transfer :is(h3, .tr-hint) {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin: 0;
+}
+.z-transfer .tr-hint {
+  align-items: flex-start;
+}
+.z-transfer :is(h3 svg, .tr-hint svg, strong) {
+  color: #ffb77d;
+}
+.z-transfer strong {
+  white-space: normal;
+}
+.z-transfer dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 136px), 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.z-transfer dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  padding: 8px;
+  background: #231f1b;
+  border-radius: 8px;
+}
+.z-transfer dt,
+.z-transfer small {
+  font-size: 13px;
+  color: #d0beae;
+}
+.z-transfer dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.z-transfer p {
+  margin: 0;
+  color: #decfc1;
+  line-height: 1.5;
+}
+.z-transfer [role="alert"] {
+  color: #ffb39c;
+}
+.z-transfer [role="status"] {
+  color: #bce2b1;
+}
+@media (max-width: 420px) {
+  .z-transfer .tr-tabs button {
+    font-size: 14px;
+    padding: 6px;
+  }
+  .z-transfer .tr-summary {
+    padding: 10px;
+  }
+}

@@ -1,0 +1,118 @@
+x-backend: &backend
+  build:
+    context: .
+    dockerfile: Dockerfile
+  restart: unless-stopped
+  init: true
+  environment:
+    DATABASE_URL: postgresql+psycopg://lavash:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/lavash
+    REDIS_URL: redis://redis:6379/0
+    APP_PASSWORD: ${APP_PASSWORD:?Set APP_PASSWORD in .env}
+    SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
+    AI_PROVIDER: ${AI_PROVIDER:-ui}
+    AI_STREAM: ${AI_STREAM:-}
+    MEMORY_EMBEDDING_KEY: ${MEMORY_EMBEDDING_KEY:-}
+    AI_PROFILE_ANTHROPIC_WORK_API_KEY: ${AI_PROFILE_ANTHROPIC_WORK_API_KEY:-}
+    AI_PROFILE_OPENAI_WORK_API_KEY: ${AI_PROFILE_OPENAI_WORK_API_KEY:-}
+    AI_PROFILE_GEMINI_WORK_API_KEY: ${AI_PROFILE_GEMINI_WORK_API_KEY:-}
+    VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+    VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+    TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+    TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+    PUBLIC_SOURCES: ${PUBLIC_SOURCES:-}
+    BROWSER_POLICY: ${BROWSER_POLICY:-public}
+    BROWSER_HOSTS: ${BROWSER_HOSTS:-}
+    BROWSER_MANUAL_TIMEOUT_SEC: ${BROWSER_MANUAL_TIMEOUT_SEC:-900}
+    BROWSER_MANUAL_IDLE_SEC: ${BROWSER_MANUAL_IDLE_SEC:-300}
+    ALLOW_LOCAL_MCP: ${ALLOW_LOCAL_MCP:-}
+    MCP_ENDPOINT: ${MCP_ENDPOINT:-}
+    MCP_READ_TOOLS: ${MCP_READ_TOOLS:-}
+    MCP_TOKEN: ${MCP_TOKEN:-}
+    AI_BASE_URL: ${AI_BASE_URL:-}
+    AI_API_KEY: ${AI_API_KEY:-}
+    MUSE_API_KEY: ${MUSE_API_KEY:-}
+    AI_MODEL: ${AI_MODEL:-}
+    DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+  depends_on: &dependencies
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: lavash
+      POSTGRES_DB: lavash
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U lavash -d lavash -h 127.0.0.1']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: [redis-server, --appendonly, 'yes']
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  api:
+    secrets: [owner_totp]
+    <<: *backend
+    command: [uvicorn, 'main:app', --host, 0.0.0.0, --port, '8000', --proxy-headers, --forwarded-allow-ips, '*']
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4).close()"]
+      start_period: 20s
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  worker:
+    <<: *backend
+    command: [celery, -A, 'main:celery', worker, --concurrency=2]
+    stop_grace_period: 9m
+    depends_on:
+      <<: *dependencies
+      api:
+        condition: service_healthy
+  beat:
+    <<: *backend
+    command: [celery, -A, 'main:celery', beat, --schedule=/tmp/celerybeat-schedule, --pidfile=]
+    depends_on:
+      <<: *dependencies
+      api:
+        condition: service_healthy
+  caddy:
+    build:
+      context: .
+      dockerfile: frontend.Dockerfile
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    ports:
+      - '443:443/tcp'
+      - '443:443/udp'
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  redis_data:
+  caddy_data:
+  caddy_config:
+
+secrets:
+  owner_totp:
+    file: ./secrets/owner_totp

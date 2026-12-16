@@ -1,0 +1,130 @@
+.inb {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 24px;
+  overflow-wrap: anywhere;
+}
+.inb section {
+  min-width: 0;
+}
+.inb fieldset,
+.inb label,
+.inbRow {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.inb fieldset {
+  padding: 0;
+  border: 0;
+  margin: 0;
+  gap: 16px;
+}
+.inb h3 {
+  margin: 12px 0;
+  font-size: 18px;
+}
+.inb p,
+.inb small {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+.inb small {
+  margin: 0;
+  font-size: 13px;
+}
+.inb select,
+.inb textarea,
+.inbRow {
+  padding: 11px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--card);
+  color: inherit;
+  width: 100%;
+  min-width: 0;
+}
+.inb textarea {
+  resize: vertical;
+}
+.inbFlow,
+.inbFlow span,
+.inbTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.inbFlow {
+  color: var(--accent);
+  border-bottom: 1px solid var(--edge);
+  padding-bottom: 16px;
+  font-size: 14px;
+}
+.inbPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.inb [aria-pressed] {
+  border: 1px solid var(--edge);
+}
+.inb [aria-pressed="true"] {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.inb .inbConsent {
+  display: flex;
+  align-items: start;
+  font-size: 14px;
+}
+.inb input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: var(--accent);
+}
+.inbRow {
+  margin-bottom: 12px;
+}
+.inbRow button {
+  justify-content: start;
+  color: var(--accent);
+  padding: 4px;
+  text-align: left;
+}
+.inb summary {
+  cursor: pointer;
+  color: var(--muted);
+  margin: 12px 0;
+}
+.inb [role="alert"] {
+  color: #ffb69c;
+}
+.inbFlow svg {
+  width: 17px;
+}
+@media (max-width: 730px) {
+  .inb {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .inbFlow span {
+    flex-direction: column;
+  }
+  .inbPair label {
+    font-size: 13px;
+  }
+  .inb select {
+    padding: 9px 4px;
+  }
+}
+
+.inbModes {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  font-size: 14px;
+}
+.inbModes button {
+  padding: 9px 2px;
+}

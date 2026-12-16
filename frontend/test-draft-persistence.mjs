@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import { decodeDrafts, encodeDrafts, loadDrafts, saveDrafts, removeDrafts, DRAFT_STORAGE_KEY } from "./src/design2/draftPersistence.ts";
+const q = { owner: "a", id: "m", text: "quoted" };
+const encoded = encodeDrafts({ c: { draft: "hello", replyQuote: q, later: true, when: "2030-01-01T10:00", photo: "data:image/x", pieces: [{ secret: "x" }], token: "secret" } });
+assert.deepEqual(JSON.parse(encoded), { version: 1, drafts: { c: { draft: "hello", replyQuote: q, later: true, when: "2030-01-01T10:00" } } });
+assert.deepEqual(decodeDrafts(encoded).c, { draft: "hello", replyQuote: q, later: true, when: "2030-01-01T10:00" });
+assert.deepEqual(decodeDrafts(null), {});
+assert.deepEqual(decodeDrafts("{"), {});
+assert.deepEqual(decodeDrafts('{"version":99,"drafts":{"c":{"draft":"bad"}}}'), {});
+const mem = new Map();
+const storage = { getItem: k => mem.get(k) ?? null, setItem: (k,v) => mem.set(k,v), removeItem: k => mem.delete(k) };
+assert.equal(saveDrafts({ c: { draft: "persist", when: "x" } }, storage), true);
+assert.equal(loadDrafts(storage).c.draft, "persist");
+removeDrafts(storage); assert.equal(storage.getItem(DRAFT_STORAGE_KEY), null);
+console.log("draft persistence helper tests passed");

@@ -1,0 +1,41 @@
+name: Verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r backend/requirements.txt pytest pyrage pgserver==0.1.4 redislite==6.2.912183
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-rus tesseract-ocr-eng tesseract-ocr-ukr fonts-dejavu-core poppler-utils
+      - run: python -m pytest -q backend
+      - run: python -m unittest discover -s ops -p test_cloud_cli.py
+      - run: python backend/check_recovery.py
+      - uses: actions/setup-node@v4
+        with: {node-version: "24"}
+      - run: cd frontend && npm ci && npm run build
+      - run: cd pilot && npm ci && npm test
+      - run: cd chatgpt && npm ci --ignore-scripts && npm test
+      - run: cd copilot && npm ci --omit=optional --ignore-scripts && npm run check && npm test
+      - run: UI_CASE=vault python backend/check_ui.py
+      - run: UI_CASE=muse python backend/check_ui.py
+      - run: UI_CASE=actions python backend/check_ui.py
+      - run: UI_CASE=cloud python backend/check_ui.py
+      - run: UI_CASE=workbench python backend/check_ui.py
+      - run: UI_CASE=scenario python backend/check_ui.py
+      - run: CHECK_CHROMIUM=1 python backend/check_runtime.py
+      - run: python backend/check_ui.py
+      - run: UI_CASE=persist python backend/check_ui.py
+      - run: UI_CASE=transfer python backend/check_ui.py
+      - name: Build containers and check proxy configuration
+        run: |
+          export DOMAIN=ci.example.org AI_MODEL=test AI_PROVIDER=openai
+          export AI_API_KEY=unused APP_PASSWORD=$(openssl rand -hex 20) SECRET_KEY=$(openssl rand -hex 32) POSTGRES_PASSWORD=$(openssl rand -hex 32)
+          mkdir -p secrets && touch secrets/owner_totp
+          docker compose -f compose.yaml -f browser.yaml -f compute.yaml -f chatgpt.yaml -f copilot.yaml config -q
+          docker compose -f compose.yaml -f browser.yaml -f compute.yaml -f chatgpt.yaml -f copilot.yaml build api caddy pilot runner chatgpt copilot
+          docker compose run --no-deps --rm caddy caddy validate --config /etc/caddy/Caddyfile

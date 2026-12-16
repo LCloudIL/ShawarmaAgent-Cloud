@@ -1,0 +1,1 @@
+{"name":"shawarma-browser","type":"module","private":true,"scripts":{"test":"node test.mjs"},"dependencies":{"playwright-core":"1.66.0"}}

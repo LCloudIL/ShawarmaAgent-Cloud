@@ -1,0 +1,108 @@
+.status:has(.reply-export-open) {
+  flex-wrap: wrap;
+}
+.reply-export {
+  width: min(460px, calc(100% - 28px));
+  max-width: none;
+  max-height: calc(
+    100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+  );
+  padding: 0;
+  color: #fff7eb;
+  background: var(--bg);
+  border: 1px solid #57483e;
+  box-shadow: 0 24px 70px #0006;
+  border-radius: 21px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+.reply-export::backdrop {
+  background: #100d0bb8;
+}
+.reply-export-body {
+  padding: 12px 20px 20px;
+}
+.reply-export-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.reply-export-head button {
+  min-width: 44px;
+  min-height: 44px;
+  margin-right: -10px;
+}
+.reply-export p,
+.reply-export [role="status"] {
+  font-size: 14px;
+}
+.reply-export h3 {
+  font-size: 16px;
+  margin: 18px 0 4px;
+}
+.reply-export select {
+  font-size: 16px;
+  height: 44px;
+  text-overflow: ellipsis;
+}
+.reply-export-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.reply-export-options button {
+  min-height: 64px;
+  padding: 10px;
+  background: var(--card);
+  border: 1px solid var(--edge);
+  color: inherit;
+  text-align: left;
+  gap: 8px;
+  justify-content: flex-start;
+  line-height: 1.3;
+  font-weight: 600;
+}
+.reply-export-options button:hover:not(:disabled) {
+  background: #403329;
+  border-color: #855938;
+}
+.reply-export-options svg,
+.reply-export a {
+  color: #ffb17c;
+}
+.reply-export-options small {
+  display: block;
+  font-size: 13px;
+  font-weight: normal;
+  margin-top: 3px;
+}
+.reply-export [role="status"]:not(:empty),
+.reply-export [role="alert"] {
+  margin-top: 12px;
+  border-radius: 10px;
+}
+.reply-print-frame {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (max-width: 540px) {
+  .reply-export-open {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .reply-export {
+    margin: auto 0 0;
+    width: 100%;
+    max-height: calc(100dvh - 12px - env(safe-area-inset-top));
+    border-radius: 20px 20px 0 0;
+  }
+  .reply-export-body {
+    padding: 8px 16px calc(18px + env(safe-area-inset-bottom));
+  }
+}

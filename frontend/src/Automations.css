@@ -1,0 +1,84 @@
+.auto-panel {
+  overflow-wrap: anywhere;
+  color: #fff7eb;
+}
+.auto-panel .au-row,
+.auto-panel .au-tabs,
+.auto-panel .au-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.auto-panel .au-row > :first-child {
+  margin-right: auto;
+}
+.auto-panel .au-tabs {
+  background: #201d1a;
+  border-radius: 12px;
+  padding: 4px;
+  margin: 14px 0 18px;
+  gap: 0;
+}
+.auto-panel .au-tabs button {
+  flex: 1;
+  padding: 9px 2px;
+  font-size: 14px;
+}
+.auto-panel .au-tabs [aria-pressed="true"] {
+  background: #41352c;
+  color: var(--accent);
+}
+.auto-panel form,
+.auto-panel .au-pair {
+  display: grid;
+  gap: 13px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.auto-panel .au-pair {
+  grid-template-columns: 1fr 1.25fr;
+}
+.auto-panel .au-check input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.auto-panel textarea {
+  margin: 5px 0 0;
+  padding: 10px;
+  border-radius: 9px;
+  background: #201d1a;
+  border: 1px solid var(--edge);
+  resize: vertical;
+}
+.auto-panel textarea:focus {
+  outline: 2px solid var(--accent);
+}
+.auto-panel small {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+}
+.auto-panel [role="alert"] {
+  color: #ffb49a;
+  margin-bottom: 14px;
+}
+.auto-panel .au-item {
+  margin-top: 12px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: #201d1a;
+  padding: 12px;
+}
+.auto-panel .au-item p {
+  margin-top: 6px;
+  white-space: pre-wrap;
+  max-height: 9em;
+  overflow: auto;
+}
+@media (max-width: 420px) {
+  .auto-panel .au-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
