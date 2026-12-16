@@ -1,16 +1,16 @@
-# Уведомления о завершении задач
+# Task completion notifications
 
-По умолчанию оба канала выключены. В настройках существующего чата владелец может включить Push на текущем устройстве и/или Telegram. На каждое завершение со статусом `done` или `failed` приходит только сообщение об успехе или ошибке. Ни текст, ни название чата, ни идентификаторы задач не отправляются. Нажатие Push открывает главную страницу, не обходя вход в приложение.
+By default both channels are off. In the settings of an existing chat, the owner can enable Push on the current device and/or Telegram. For each completion with status `done` or `failed`, only a success or error message arrives. Neither the text, the chat title, nor task identifiers are sent. Tapping Push opens the main page without bypassing app sign-in.
 
-## Настройка сервера
+## Server setup
 
-Задайте переменные **одинаково в API и воркере** через закрытое хранилище окружения и перезапустите их. Не указывайте их в сборке фронтенда. Ненужный канал оставьте без настроек.
+Set the variables **identically in the API and the worker** through a closed environment store and restart them. Do not specify them in the frontend build. Leave an unneeded channel unconfigured.
 
-- `VAPID_PRIVATE_KEY` — закрытый ключ P-256, 32 байта в base64url без дополнения. Публичная часть вычисляется автоматически. `VAPID_SUBJECT` — контакт администратора вида `mailto:admin@example.org`, видимый Push-сервису. Используется пакет `pywebpush` 2.x с `py-vapid` и `cryptography`.
-- `TELEGRAM_BOT_TOKEN` — токен бота, полученный у BotFather. `TELEGRAM_CHAT_ID` — числовой ID единственного получателя. Начните диалог с ботом или добавьте его в нужную группу с правом отправки сообщений. **Все включённые чаты используют одного получателя**; при смене адресата проверьте настройки всех чатов. Входящие команды и вебхуки не используются.
-- `SECRET_KEY` — уже существующий ключ приложения; от него зависит шифрование подписок в БД. После смены ключа отключите и включите подписки заново. При смене VAPID-ключа дополнительно сбросьте подписку в браузере.
+- `VAPID_PRIVATE_KEY` — a P-256 private key, 32 bytes in base64url without padding. The public part is computed automatically. `VAPID_SUBJECT` — an administrator contact like `mailto:admin@example.org`, visible to the Push service. The `pywebpush` 2.x package with `py-vapid` and `cryptography` is used.
+- `TELEGRAM_BOT_TOKEN` — the bot token obtained from BotFather. `TELEGRAM_CHAT_ID` — the numeric ID of the single recipient. Start a dialog with the bot or add it to the needed group with permission to send messages. **All enabled chats use one recipient**; when changing the addressee, check the settings of all chats. Incoming commands and webhooks are not used.
+- `SECRET_KEY` — the existing application key; subscription encryption in the DB depends on it. After changing the key, disable and re-enable subscriptions. When changing the VAPID key, additionally reset the subscription in the browser.
 
-Пример создания ключа один раз на доверенном сервере с установленными зависимостями (из закрытого каталога, файл не добавлять в Git):
+Example of creating a key once on a trusted server with dependencies installed (from a closed directory, do not add the file to Git):
 
 ```sh
 (umask 077; set -C; python - <<'PY' > vapid.env
@@ -22,10 +22,10 @@ PY
 )
 ```
 
-## Ограничения и журнал
+## Limits and log
 
-Push требует HTTPS, активного service worker с добавленным `frontend/push-worker.js` и явного согласия пользователя. На iOS 16.4+ откройте установленное через «На экран Домой» приложение. Поддерживаются только HTTPS на стандартном порту у `fcm.googleapis.com`, `updates.push.services.mozilla.com` и `web.push.apple.com`. Telegram отправляется только через `api.telegram.org`. Перенаправления не выполняются. Не включайте логирование тел запросов и подробную трассировку сетевого трафика.
+Push requires HTTPS, an active service worker with `frontend/push-worker.js` added, and explicit user consent. On iOS 16.4+, open the app installed via “Add to Home Screen”. Only HTTPS on the standard port at `fcm.googleapis.com`, `updates.push.services.mozilla.com` and `web.push.apple.com` is supported. Telegram is sent only via `api.telegram.org`. Redirects are not followed. Do not enable request-body logging or detailed network traffic tracing.
 
-Отключение Push убирает привязку устройства только к выбранному чату, не затрагивая другие чаты. Выход из аккаунта сам по себе подписку не снимает. Для потерянного устройства отключите Push на всех устройствах в каждом выбранном чате.
+Disabling Push removes the device binding only for the selected chat, without affecting other chats. Signing out by itself does not remove the subscription. For a lost device, disable Push on all devices in each selected chat.
 
-После фиксации результата воркер вызывает `notify.deliver(db, job_id, status)` вне транзакции. В `notification_deliveries` фиксируется одна попытка на задачу и получателя. В интерфейсе доступны последние пять записей: `sent` — принято сервисом, не гарантия прочтения; `failed` — ошибка; `expired` — Push вернул 404/410 и привязка удалена; `pending` — попытка начата, результат неизвестен. Автоповтора нет: при остановке воркера возможны пропуски или незавершённые записи. Отмена и задачи без вызова `deliver` не создают уведомлений.
+After the result is recorded, the worker calls `notify.deliver(db, job_id, status)` outside the transaction. One attempt per task and recipient is recorded in `notification_deliveries`. The last five records are available in the interface: `sent` — accepted by the service, not a guarantee of reading; `failed` — error; `expired` — Push returned 404/410 and the binding was removed; `pending` — attempt started, result unknown. There is no auto-retry: if the worker stops, misses or unfinished records are possible. Cancellation and tasks without a `deliver` call do not create notifications.

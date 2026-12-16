@@ -44,8 +44,8 @@ LEGACY_ALIASES = {
 
 KIND_META = {
     "openai": {
-        "label": "OpenAI / Совместимый API",
-        "subtitle": "Chat Completions и Responses API, любые OpenAI-совместимые серверы",
+        "label": "OpenAI / Compatible API",
+        "subtitle": "Chat Completions and Responses API, any OpenAI-compatible servers",
         "protocol": "openai_chat",
         "default_url": "https://api.openai.com/v1",
         "default_model": "gpt-4o-mini",
@@ -56,8 +56,8 @@ KIND_META = {
         "supports_responses_api": True,
     },
     "anthropic": {
-        "label": "Anthropic / Anthropic-совместимый",
-        "subtitle": "Claude Messages API с поддержкой Prompt Caching (cache_control)",
+        "label": "Anthropic / Anthropic-compatible",
+        "subtitle": "Claude Messages API with Prompt Caching support (cache_control)",
         "protocol": "anthropic",
         "default_url": "https://api.anthropic.com/v1",
         "default_model": "claude-sonnet-4-6",
@@ -69,7 +69,7 @@ KIND_META = {
     },
     "gemini": {
         "label": "Gemini API",
-        "subtitle": "Google AI Studio — generateContent и streamGenerateContent",
+        "subtitle": "Google AI Studio — generateContent and streamGenerateContent",
         "protocol": "gemini",
         "default_url": "https://generativelanguage.googleapis.com/v1beta",
         "default_model": "gemini-2.5-flash",
@@ -81,7 +81,7 @@ KIND_META = {
     },
     "openrouter": {
         "label": "OpenRouter",
-        "subtitle": "Единый шлюз к сотням моделей с роутингом и fallback",
+        "subtitle": "A single gateway to hundreds of models with routing and fallback",
         "protocol": "openai_chat",
         "default_url": "https://openrouter.ai/api/v1",
         "default_model": "openai/gpt-4o-mini",
@@ -93,7 +93,7 @@ KIND_META = {
     },
     "xai": {
         "label": "xAI Grok",
-        "subtitle": "Официальный API xAI Grok (OpenAI-совместимый)",
+        "subtitle": "Official xAI Grok API (OpenAI-compatible)",
         "protocol": "openai_chat",
         "default_url": "https://api.x.ai/v1",
         "default_model": "grok-3-mini",
@@ -105,7 +105,7 @@ KIND_META = {
     },
     "kimi": {
         "label": "Kimi Code",
-        "subtitle": "Moonshot / Kimi Coding Plan (API-ключ или Device OAuth)",
+        "subtitle": "Moonshot / Kimi Coding Plan (API key or Device OAuth)",
         "protocol": "openai_chat",
         "default_url": "https://api.kimi.com/coding/v1",
         "default_model": "kimi-for-coding",
@@ -117,7 +117,7 @@ KIND_META = {
     },
     "copilot": {
         "label": "GitHub Copilot",
-        "subtitle": "Вход через GitHub Device OAuth с автообновлением токена",
+        "subtitle": "Sign-in via GitHub Device OAuth with automatic token refresh",
         "protocol": "copilot",
         "default_url": "https://api.githubcopilot.com",
         "default_model": "gpt-4o",
@@ -128,8 +128,8 @@ KIND_META = {
         "supports_responses_api": False,
     },
     "muse": {
-        "label": "Muse от Meta (Meta Model API)",
-        "subtitle": "Официальный Meta Model API (muse-spark / wonder / ember)",
+        "label": "Muse by Meta (Meta Model API)",
+        "subtitle": "Official Meta Model API (muse-spark / wonder / ember)",
         "protocol": "muse",
         "default_url": "https://api.meta.ai/v1",
         "default_model": "muse-spark-1.3",
@@ -177,7 +177,7 @@ def decrypt_key(conn_id: str, blob: bytes) -> str:
         )
     except Exception:
         raise provider.ProviderError(
-            "Не удалось расшифровать сохранённый API-ключ. Проверьте SECRET_KEY."
+            "Failed to decrypt the saved API key. Check SECRET_KEY."
         ) from None
 
 
@@ -199,7 +199,7 @@ def decrypt_secret(token: str) -> str:
 
 def mask_key(key: str) -> str:
     if not key:
-        return "без ключа"
+        return "no key"
     if len(key) >= 10:
         return f"{key[:4]}…{key[-4:]}"
     return "••••"
@@ -217,10 +217,10 @@ def normalize_url(kind: str, raw_url: str, *, allow_local: bool = False) -> str:
     meta = KIND_META[canon]
     if not url:
         if legacy_custom or meta["url_required"]:
-            raise ValueError("Укажите Base URL для кастомного API.")
+            raise ValueError("Specify a Base URL for the custom API.")
         return ""
     if len(url) > 512 or any(ord(ch) < 33 for ch in url):
-        raise ValueError("Некорректный Base URL (пробелы внутри URL запрещены).")
+        raise ValueError("Invalid Base URL (spaces inside the URL are not allowed).")
     for suffix in ("/chat/completions", "/responses", "/messages", "/models", "/"):
         while url.endswith(suffix) and len(url) > len(suffix) + 8:
             url = url[: -len(suffix)]
@@ -234,7 +234,7 @@ def normalize_url(kind: str, raw_url: str, *, allow_local: bool = False) -> str:
         or parts.query
         or parts.fragment
     ):
-        raise ValueError("Base URL должен быть корректным HTTP(S)-адресом без параметров.")
+        raise ValueError("Base URL must be a valid HTTP(S) address without parameters.")
     return url
 
 
@@ -620,22 +620,22 @@ def _validate_key(key: str, *, required: bool) -> Optional[str]:
     k = key.strip()
     if not k:
         if required:
-            raise HTTPException(422, "Укажите API-ключ.")
+            raise HTTPException(422, "Specify an API key.")
         return None
     if not k.isascii() or not k.isprintable() or any(ch.isspace() for ch in k):
         raise HTTPException(
-            422, "API-ключ должен содержать только печатные ASCII-символы без пробелов."
+            422, "The API key must contain only printable ASCII characters without spaces."
         )
     return k
 
 
 def _validate_model(kind: str, model: str, base_url: str):
     if ".." in model or "//" in model:
-        raise HTTPException(422, "Некорректный идентификатор модели.")
+        raise HTTPException(422, "Invalid model identifier.")
     if kind == "muse" and not base_url and model not in provider.MUSE_MODELS:
         raise HTTPException(
             422,
-            "Для официального Muse выберите: " + ", ".join(provider.MUSE_MODELS),
+            "For official Muse, choose: " + ", ".join(provider.MUSE_MODELS),
         )
 
 
@@ -678,7 +678,7 @@ def install(app, db, owner):
         key = _validate_key(data.api_key, required=not local)
         chosen_model = (data.model or KIND_META[canon]["default_model"]).strip()
         if not chosen_model:
-            raise HTTPException(422, "Укажите ID модели.")
+            raise HTTPException(422, "Specify a model ID.")
         _validate_model(canon, chosen_model, url)
         cache_flag = bool(data.prompt_cache) and KIND_META[canon]["supports_cache"]
         api_format = (
@@ -692,7 +692,7 @@ def install(app, db, owner):
         with db.begin() as c:
             count = q(c, "SELECT count(*) FROM provider_connections").scalar()
             if count >= 40:
-                raise HTTPException(422, "Максимум 40 подключений провайдеров.")
+                raise HTTPException(422, "Maximum 40 provider connections.")
             make_default = data.is_default or (
                 not provider.env_default_ready()
                 and not q(
@@ -737,7 +737,7 @@ def install(app, db, owner):
     @app.put("/api/providers/{pid}")
     def update_connection(pid: str, data: ConnectionIn, auth=Depends(owner)):
         if not re.fullmatch(r"[a-f0-9]{32}", pid):
-            raise HTTPException(404, "Подключение не найдено")
+            raise HTTPException(404, "Connection not found")
         canon, legacy_custom = canonical_kind(data.kind)
         key = _validate_key(data.api_key, required=False)
         try:
@@ -746,7 +746,7 @@ def install(app, db, owner):
             raise HTTPException(422, str(e)) from None
         chosen_model = (data.model or KIND_META[canon]["default_model"]).strip()
         if not chosen_model:
-            raise HTTPException(422, "Укажите ID модели.")
+            raise HTTPException(422, "Specify a model ID.")
         _validate_model(canon, chosen_model, url)
         cache_flag = bool(data.prompt_cache) and KIND_META[canon]["supports_cache"]
         api_format = (
@@ -759,7 +759,7 @@ def install(app, db, owner):
                 c, "SELECT id FROM provider_connections WHERE id=:id", id=pid
             ).first()
             if not existing:
-                raise HTTPException(404, "Подключение не найдено")
+                raise HTTPException(404, "Connection not found")
             if data.is_default:
                 q(
                     c,
@@ -816,10 +816,10 @@ def install(app, db, owner):
     def switch_model_only(pid: str, body: dict, auth=Depends(owner)):
         """Safely switch a provider's active model (and default flag) without touching base_url/auth/settings."""
         if not re.fullmatch(r"[a-f0-9]{32}", pid):
-            raise HTTPException(404, "Подключение не найдено")
+            raise HTTPException(404, "Connection not found")
         model_id = str((body or {}).get("model") or "").strip()
         if not model_id or len(model_id) > 160:
-            raise HTTPException(422, "Укажите ID модели.")
+            raise HTTPException(422, "Specify a model ID.")
         make_default = bool((body or {}).get("is_default", True))
         chat_id = str((body or {}).get("chat_id") or "").strip()
         with db.begin() as c:
@@ -827,7 +827,7 @@ def install(app, db, owner):
                 c, "SELECT * FROM provider_connections WHERE id=:id", id=pid
             ).first()
             if not row:
-                raise HTTPException(404, "Подключение не найдено")
+                raise HTTPException(404, "Connection not found")
             _validate_model(row.kind, model_id, row.base_url or "")
             if make_default:
                 q(
@@ -855,12 +855,12 @@ def install(app, db, owner):
     @app.post("/api/providers/{pid}/default")
     def set_default(pid: str, auth=Depends(owner)):
         if not re.fullmatch(r"[a-f0-9]{32}", pid):
-            raise HTTPException(404, "Подключение не найдено")
+            raise HTTPException(404, "Connection not found")
         with db.begin() as c:
             if not q(
                 c, "SELECT 1 FROM provider_connections WHERE id=:id", id=pid
             ).first():
-                raise HTTPException(404, "Подключение не найдено")
+                raise HTTPException(404, "Connection not found")
             q(
                 c,
                 "UPDATE provider_connections SET is_default=false WHERE is_default=true",
@@ -875,11 +875,11 @@ def install(app, db, owner):
     @app.post("/api/providers/{pid}/test")
     def test_connection(pid: str, auth=Depends(owner)):
         if not re.fullmatch(r"[a-f0-9]{32}", pid):
-            raise HTTPException(404, "Подключение не найдено")
+            raise HTTPException(404, "Connection not found")
         with db.connect() as c:
             conn = get_decrypted(c, pid)
         if not conn:
-            raise HTTPException(404, "Подключение не найдено")
+            raise HTTPException(404, "Connection not found")
         started = time.monotonic()
         try:
             reply = provider.generate_connection(
@@ -921,7 +921,7 @@ def install(app, db, owner):
     @app.get("/api/providers/{pid}/models")
     def get_models(pid: str, auth=Depends(owner)):
         if not re.fullmatch(r"[a-f0-9]{32}", pid):
-            raise HTTPException(404, "Подключение не найдено")
+            raise HTTPException(404, "Connection not found")
         with db.connect() as c:
             row = q(
                 c,
@@ -929,7 +929,7 @@ def install(app, db, owner):
                 id=pid,
             ).first()
             if not row:
-                raise HTTPException(404, "Подключение не найдено")
+                raise HTTPException(404, "Connection not found")
             return {
                 "items": list_provider_models(c, pid),
                 "fetched_at": (
@@ -940,11 +940,11 @@ def install(app, db, owner):
     @app.post("/api/providers/{pid}/models/refresh")
     def refresh_models(pid: str, auth=Depends(owner)):
         if not re.fullmatch(r"[a-f0-9]{32}", pid):
-            raise HTTPException(404, "Подключение не найдено")
+            raise HTTPException(404, "Connection not found")
         with db.connect() as c:
             conn = get_decrypted(c, pid)
         if not conn:
-            raise HTTPException(404, "Подключение не найдено")
+            raise HTTPException(404, "Connection not found")
         try:
             discovered = provider.list_models(conn)
         except provider.ProviderError as exc:
@@ -952,7 +952,7 @@ def install(app, db, owner):
                 existing = list_provider_models(c, pid)
             return {
                 "ok": False,
-                "error": f"Провайдер не вернул список моделей — укажите ID вручную ({exc})",
+                "error": f"The provider did not return a model list — specify the ID manually ({exc})",
                 "items": existing,
             }
         if not discovered:
@@ -960,7 +960,7 @@ def install(app, db, owner):
                 existing = list_provider_models(c, pid)
             return {
                 "ok": False,
-                "error": "Провайдер не вернул список моделей — укажите ID вручную",
+                "error": "The provider did not return a model list — specify the ID manually",
                 "items": existing,
             }
         with db.begin() as c:
@@ -975,14 +975,14 @@ def install(app, db, owner):
     @app.post("/api/providers/{pid}/models")
     def add_manual_model(pid: str, data: ManualModelIn, auth=Depends(owner)):
         if not re.fullmatch(r"[a-f0-9]{32}", pid):
-            raise HTTPException(404, "Подключение не найдено")
+            raise HTTPException(404, "Connection not found")
         meta = provider.infer_model_meta(data.id)
         mid = uuid4().hex
         with db.begin() as c:
             if not q(
                 c, "SELECT 1 FROM provider_connections WHERE id=:id", id=pid
             ).first():
-                raise HTTPException(404, "Подключение не найдено")
+                raise HTTPException(404, "Connection not found")
             existing = q(
                 c,
                 "SELECT id FROM provider_models WHERE provider_id=:pid AND model_id=:mid",
@@ -1036,11 +1036,11 @@ def install(app, db, owner):
     @app.patch("/api/models/{model_id}")
     def patch_model(model_id: str, data: ModelPatchIn, auth=Depends(owner)):
         if not re.fullmatch(r"[a-f0-9]{32}", model_id):
-            raise HTTPException(404, "Модель не найдена")
+            raise HTTPException(404, "Model not found")
         with db.begin() as c:
             row = q(c, "SELECT * FROM provider_models WHERE id=:id", id=model_id).first()
             if not row:
-                raise HTTPException(404, "Модель не найдена")
+                raise HTTPException(404, "Model not found")
             if data.reset_defaults:
                 meta = provider.infer_model_meta(row.model_id)
                 q(
@@ -1078,16 +1078,16 @@ def install(app, db, owner):
     @app.delete("/api/models/{model_id}")
     def delete_manual_model(model_id: str, auth=Depends(owner)):
         if not re.fullmatch(r"[a-f0-9]{32}", model_id):
-            raise HTTPException(404, "Модель не найдена")
+            raise HTTPException(404, "Model not found")
         with db.begin() as c:
             row = q(
                 c, "SELECT id, source FROM provider_models WHERE id=:id", id=model_id
             ).first()
             if not row:
-                raise HTTPException(404, "Модель не найдена")
+                raise HTTPException(404, "Model not found")
             if row.source != "manual":
                 raise HTTPException(
-                    409, "Модели от провайдера нельзя удалить — можно скрыть."
+                    409, "Provider models cannot be deleted — they can be hidden."
                 )
             q(c, "DELETE FROM provider_models WHERE id=:id", id=model_id)
         return {"ok": True}
@@ -1095,11 +1095,11 @@ def install(app, db, owner):
     @app.delete("/api/providers/{pid}")
     def delete_connection(pid: str, auth=Depends(owner)):
         if not re.fullmatch(r"[a-f0-9]{32}", pid):
-            raise HTTPException(404, "Подключение не найдено")
+            raise HTTPException(404, "Connection not found")
         with db.begin() as c:
             deleted = q(
                 c, "DELETE FROM provider_connections WHERE id=:id RETURNING id", id=pid
             ).first()
             if not deleted:
-                raise HTTPException(404, "Подключение не найдено")
+                raise HTTPException(404, "Connection not found")
         return {"ok": True}

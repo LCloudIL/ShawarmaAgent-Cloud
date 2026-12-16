@@ -13,14 +13,14 @@ from test_ocr import page, encode
 @contextmanager
 def workbench(m, tmp, redis):
     Path(tmp, "scan.png").write_bytes(
-        encode(page("Invoice 425\nВітаю Україно\nПривет Москва"), "PNG")
+        encode(page("Invoice 425\n\u0412\u0456\u0442\u0430\u044e \u0423\u043a\u0440\u0430\u0457\u043d\u043e\n\u041f\u0440\u0438\u0432\u0435\u0442 \u041c\u043e\u0441\u043a\u0432\u0430"), "PNG")
     )
     Path(tmp, "report.pdf").write_bytes(
         encode(
             page("First page 425"),
             "PDF",
             save_all=True,
-            append_images=[page("Вітаю Україно")],
+            append_images=[page("\u0412\u0456\u0442\u0430\u044e \u0423\u043a\u0440\u0430\u0457\u043d\u043e")],
         )
     )
     m.celery.conf.broker_url = "redis+socket://" + redis.socket_file

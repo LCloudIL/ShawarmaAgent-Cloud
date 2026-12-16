@@ -249,7 +249,7 @@ def _check_profile_flags(rows, profiles):
         env_set = set(env_list)
         for prof, flag in required:
             if flag not in env_set:
-                raise Error(f'Контейнеры api/worker запущены без профиля {prof} ({flag}). Используйте ./cloud.sh up')
+                raise Error(f'The api/worker containers are running without the {prof} profile ({flag}). Use ./cloud.sh up')
 
 
 def report(compose, profiles, verify):
@@ -303,9 +303,9 @@ def health(profiles=None, env=None):
             if payload.get('ok') is True:
                 bpolicy = env.get('BROWSER_POLICY', 'public').strip().lower() or 'public'
                 if 'browser' in profiles and bpolicy != 'off' and 'browser' in payload and not payload['browser']:
-                    raise Error('Профиль browser включён, но API сообщает browser=false. Проверьте BROWSER_POLICY/BROWSER_HOSTS и перезапустите через ./cloud.sh up')
+                    raise Error('The browser profile is enabled, but the API reports browser=false. Check BROWSER_POLICY/BROWSER_HOSTS and restart via ./cloud.sh up')
                 if 'compute' in profiles and 'compute' in payload and not payload['compute']:
-                    raise Error('Профиль compute включён, но API сообщает compute=false. Перезапустите через ./cloud.sh up')
+                    raise Error('The compute profile is enabled, but the API reports compute=false. Restart via ./cloud.sh up')
                 return
     except Error:
         raise

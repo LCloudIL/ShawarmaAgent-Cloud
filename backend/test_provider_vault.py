@@ -158,7 +158,7 @@ class ProviderVaultTests(unittest.TestCase):
             "AI_BASE_URL": "",
         }
         with patch.dict(os.environ, env):
-            self.assertEqual(provider.defaults(), ("ui", "не настроено"))
+            self.assertEqual(provider.defaults(), ("ui", "not configured"))
             self.assertFalse(provider.env_default_ready())
 
             # 1. Create Anthropic-compatible with Prompt Cache -> auto becomes default
@@ -312,7 +312,7 @@ class ProviderVaultTests(unittest.TestCase):
                 },
             )
             self.assertEqual(ollama.status_code, 200)
-            self.assertEqual(ollama.json()["key_hint"], "без ключа")
+            self.assertEqual(ollama.json()["key_hint"], "no key")
 
             man = client.post(
                 f"/api/providers/{pid}/models",
@@ -360,7 +360,7 @@ class ProviderVaultTests(unittest.TestCase):
             ):
                 ref_err = client.post(f"/api/providers/{pid}/models/refresh").json()
             self.assertFalse(ref_err["ok"])
-            self.assertIn("укажите ID вручную", ref_err["error"])
+            self.assertIn("specify the ID manually", ref_err["error"])
             self.assertGreaterEqual(len(ref_err["items"]), 3)
 
             self.assertEqual(

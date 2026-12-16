@@ -13,22 +13,22 @@ import {
 import "./Monitor.css";
 
 const statuses = {
-  running: "В работе",
-  queued: "В очереди",
-  done: "Готово",
-  failed: "Ошибка",
-  cancelled: "Отменено",
+  running: "Running",
+  queued: "Queued",
+  done: "Done",
+  failed: "Error",
+  cancelled: "Cancelled",
 };
-const filters = { active: "Активные", recent: "Завершённые", failed: "Ошибки" };
+const filters = { active: "Active", recent: "Completed", failed: "Errors" };
 const services = {
-  model: "Основная модель",
+  model: "Main model",
   chatgpt: "ChatGPT",
   copilot: "GitHub Copilot",
-  browser: "Браузер",
-  compute: "Лаборатория",
-  sources: "Веб-источники",
-  mcp: "Сервер MCP",
-  embeddings: "Смысловой поиск",
+  browser: "Browser",
+  compute: "Lab",
+  sources: "Web sources",
+  mcp: "MCP server",
+  embeddings: "Semantic search",
   push: "Web Push",
   telegram: "Telegram",
 };
@@ -68,7 +68,7 @@ type Snapshot = {
 };
 const stamp = (s: string | null) =>
   s
-    ? new Date(s).toLocaleString("ru-RU", {
+    ? new Date(s).toLocaleString("en-US", {
         day: "2-digit",
         month: "2-digit",
         year: "2-digit",
@@ -79,15 +79,15 @@ const stamp = (s: string | null) =>
     : "—";
 function duration(n: number | null) {
   if (n === null || n < 0) return "—";
-  if (n < 1) return "< 1 с";
-  if (n < 60) return `${Math.floor(n)} с`;
-  if (n < 3600) return `${Math.floor(n / 60)} мин ${Math.floor(n % 60)} с`;
-  return `${Math.floor(n / 3600)} ч ${Math.floor((n / 60) % 60)} мин`;
+  if (n < 1) return "< 1 s";
+  if (n < 60) return `${Math.floor(n)} s`;
+  if (n < 3600) return `${Math.floor(n / 60)} min ${Math.floor(n % 60)} s`;
+  return `${Math.floor(n / 3600)} h ${Math.floor((n / 60) % 60)} min`;
 }
 function bytes(n?: number | null) {
   if (n == null) return "—";
   const k = n ? Math.min(4, Math.floor(Math.log2(n) / 10)) : 0;
-  return `${(n / 1024 ** k).toLocaleString("ru-RU", { maximumFractionDigits: 1 })} ${["Б", "КиБ", "МиБ", "ГиБ", "ТиБ"][k]}`;
+  return `${(n / 1024 ** k).toLocaleString("en-US", { maximumFractionDigits: 1 })} ${["B", "KiB", "MiB", "GiB", "TiB"][k]}`;
 }
 function QueueView({ jobs }: { jobs: Queue }) {
   const [filter, select] = useState<Filter>("active");
@@ -101,13 +101,13 @@ function QueueView({ jobs }: { jobs: Queue }) {
     <div className="mo-panel">
       <div className="mo-line">
         <h3>
-          <ListChecks /> Задачи
+          <ListChecks /> Tasks
         </h3>
         <span>
-          {running} в работе · {queued} в очереди
+          {running} running · {queued} queued
         </span>
       </div>
-      <div className="mo-filters" role="group" aria-label="Фильтр задач">
+      <div className="mo-filters" role="group" aria-label="Task filter">
         {(Object.keys(filters) as Filter[]).map((k) => (
           <button
             type="button"
@@ -135,26 +135,26 @@ function QueueView({ jobs }: { jobs: Queue }) {
                   <span className="mo-time">{duration(j.seconds)}</span>
                 </summary>
                 <div className="mo-stamps">
-                  Старт: {stamp(j.started)} · Завершение: {stamp(j.finished_at)}
+                  Start: {stamp(j.started)} · Finished: {stamp(j.finished_at)}
                 </div>
               </details>
             ))}
           </div>
           <p>
-            {totals[filter] > 20 && `Показано 20 из ${totals[filter]}. `}
+            {totals[filter] > 20 && `Showing 20 of ${totals[filter]}. `}
             {filter === "active"
-              ? "Сначала запущенные. Для очереди указано время ожидания."
-              : "Новые по дате создания сверху. Время работы без ожидания."}{" "}
-            Рядом с номером — дата создания. Прочерк — нет замера.
+              ? "Running first. For the queue, waiting time is shown."
+              : "Newest by creation date first. Running time excludes waiting."}{" "}
+            Next to the number is the creation date. A dash means no measurement.
           </p>
         </>
       ) : (
         <p className="mo-empty">
           {filter === "active"
-            ? "Очередь пуста. Сейчас ничего не выполняется."
+            ? "The queue is empty. Nothing is running now."
             : filter === "failed"
-              ? "В истории нет задач с ошибками."
-              : "В истории ещё нет завершённых задач."}
+              ? "No failed tasks in history."
+              : "No completed tasks in history yet."}
         </p>
       )}
     </div>
@@ -174,29 +174,29 @@ function Dashboard({ data }: { data: Snapshot }) {
       <div className="mo-core">
         {(
           [
-            [Server, "API", "Ответ получен", true],
+            [Server, "API", "Response received", true],
             [
               Database,
               "PostgreSQL",
-              database ? "Запрос выполнен" : "Сбой проверки",
+              database ? "Query succeeded" : "Check failed",
               database,
             ],
             [
               Layers,
               "Redis",
               redis === null
-                ? "Не задан"
+                ? "Not set"
                 : redis
-                  ? "Есть ответ PING"
-                  : "Сбой проверки",
+                  ? "PING response received"
+                  : "Check failed",
               redis,
             ],
             [
               Activity,
-              "Исполнитель",
+              "Worker",
               worker && worker.age >= 0
-                ? `${duration(worker.age)} назад`
-                : "Нет данных",
+                ? `${duration(worker.age)} ago`
+                : "No data",
               fresh ? true : null,
             ],
           ] as const
@@ -215,90 +215,90 @@ function Dashboard({ data }: { data: Snapshot }) {
         ))}
       </div>
       <p className="mo-note">
-        {worker && `Последний сигнал: ${stamp(worker.seen)}. `}
+        {worker && `Last heartbeat: ${stamp(worker.seen)}. `}
         {!database
-          ? "Без подключения к базе проверить исполнителя нельзя."
+          ? "The worker cannot be checked without a database connection."
           : fresh
-            ? "Исполнитель отмечается при запуске задачи или обработке очереди. Это не проверка всех процессов."
-            : "Свежий сигнал за 30 с не подтверждён. Исполнители могут быть заняты. Если очередь не движется, проверьте worker и beat."}
+            ? "The worker checks in when starting a task or processing the queue. This does not check all processes."
+            : "No fresh heartbeat in 30 s confirmed. Workers may be busy. If the queue is not moving, check worker and beat."}
       </p>
       {data.jobs ? (
         <QueueView jobs={data.jobs} />
       ) : (
         <p role="alert">
-          Не удалось прочитать историю задач. Проверьте подключение к базе и
-          обновление схемы.
+          Could not read task history. Check the database connection and
+          schema update.
         </p>
       )}
       <div className="mo-pair">
         <div className="mo-panel">
           <h3>
-            <Cpu /> Среда API
+            <Cpu /> API environment
           </h3>
           <div className="mo-line">
-            <span>CPU процесса{cpu && ` за ${duration(cpu.seconds)}`}</span>
-            {cpu ? `${cpu.percent.toLocaleString("ru-RU")} %` : "—"}
+            <span>Process CPU{cpu && ` over ${duration(cpu.seconds)}`}</span>
+            {cpu ? `${cpu.percent.toLocaleString("en-US")} %` : "—"}
           </div>
           <div className="mo-line">
-            <span>Память процесса · RSS</span>
+            <span>Process memory · RSS</span>
             {bytes(rss)}
           </div>
           <div className="mo-line">
-            <span>На диске свободно</span>
-            {disk ? `${bytes(disk.free)} из ${bytes(disk.total)}` : "—"}
+            <span>Free disk space</span>
+            {disk ? `${bytes(disk.free)} of ${bytes(disk.total)}` : "—"}
           </div>
           {disk && disk.total > 0 && (
             <progress
-              aria-label="Занято на диске API"
+              aria-label="API disk used"
               value={disk.used}
               max={disk.total}
             />
           )}
           <p>
-            100 % CPU — одно ядро. Для замера нужны два снимка. Диск виден из
-            API, не обязательно совпадает с диском базы.
+            100% CPU is one core. Two snapshots are needed for a measurement. The disk is as seen from the
+            API and may not match the database disk.
           </p>
         </div>
         <div className="mo-panel">
           <h3>
-            <HardDrive /> Хранилище
+            <HardDrive /> Storage
           </h3>
           <div className="mo-line">
-            <span>Вся база PostgreSQL</span>
+            <span>Entire PostgreSQL database</span>
             {bytes(storage?.total)}
           </div>
           <div className="mo-line">
-            <span>Задачи и вложенные фото</span>
+            <span>Tasks and attached photos</span>
             {bytes(storage?.jobs)}
           </div>
           <div className="mo-line">
-            <span>Файлы пространств</span>
+            <span>Space files</span>
             {bytes(storage?.files)}
           </div>
           <div className="mo-line">
-            <span>Снимки браузера</span>
+            <span>Browser snapshots</span>
             {bytes(storage?.photos)}
           </div>
           <p>
-            Выбранные таблицы с индексами уже учтены в размере базы. Прочерк —
-            нет данных.
+            The selected tables with indexes are already included in the database size. A dash means
+            no data.
           </p>
         </div>
       </div>
       <div className="mo-panel">
         <h3>
-          <Boxes /> Настройки сервисов
+          <Boxes /> Service settings
         </h3>
         <p>
-          По параметрам API. Доступность, вход в аккаунты и баланс не
-          проверяются. Внешние запросы не отправляются.
+          Based on API parameters. Availability, account sign-in, and balance are not
+          checked. No external requests are sent.
         </p>
         <div className="mo-services">
           {(Object.keys(services) as (keyof typeof services)[]).map((k) => (
             <div className="mo-line" key={k}>
               {services[k]}
               <span className={data.services[k] ? "mo-on" : ""}>
-                {data.services[k] ? "Параметры заданы" : "Не настроено"}
+                {data.services[k] ? "Parameters set" : "Not configured"}
               </span>
             </div>
           ))}
@@ -328,7 +328,7 @@ export default function Monitor() {
         if (request !== current) return;
         if (r.status === 401 || r.status === 403) {
           setData(undefined);
-          setError("Требуется повторный вход.");
+          setError("Sign-in required again.");
           return;
         }
         if (!r.ok) throw Error();
@@ -339,7 +339,7 @@ export default function Monitor() {
         }
       } catch {
         if (request === current)
-          setError("Нет свежих данных. Проверьте соединение, API и Redis.");
+          setError("No fresh data. Check the connection, API, and Redis.");
       } finally {
         clearTimeout(timeout);
         if (request === current) {
@@ -364,18 +364,18 @@ export default function Monitor() {
     };
   }, []);
   return (
-    <div className="mo" aria-label="Состояние сервера">
+    <div className="mo" aria-label="Server status">
       <div className="mo-line mo-top">
         <span>
           {data
-            ? `${error ? "Последний снимок" : "Снимок"} · ${stamp(data.at)}`
+            ? `${error ? "Last snapshot" : "Snapshot"} · ${stamp(data.at)}`
             : busy
-              ? "Получаем данные…"
-              : "Нет снимка"}
-          <small>Автообновление каждые 10 с</small>
+              ? "Loading data…"
+              : "No snapshot"}
+          <small>Auto-refresh every 10 s</small>
         </span>
         <button type="button" disabled={busy} onClick={() => refresh.current()}>
-          <RefreshCw /> Обновить
+          <RefreshCw /> Refresh
         </button>
       </div>
       {error && <div role="alert">{error}</div>}
@@ -401,7 +401,7 @@ export default function Monitor() {
           {data.events && data.events.length > 0 && (
             <div className="mo-panel" style={{ marginTop: 12 }}>
               <div className="mo-line">
-                <h3>События и предупреждения</h3>
+                <h3>Events and warnings</h3>
                 <span>{data.events.length}</span>
               </div>
               {data.events.slice(0, 10).map((ev) => (

@@ -36,7 +36,7 @@ class Invalid(Exception):
     """Only fixed, non-sensitive diagnostic messages may reach the terminal."""
 
 
-def require(ok, reason="Некорректная структура резервной копии."):
+def require(ok, reason="Invalid backup structure."):
     if not ok:
         raise Invalid(reason)
 
@@ -60,7 +60,7 @@ def uid(*parts):
 def unique(pairs):
     out = {}
     for key, val in pairs:
-        require(key not in out, "Дублирующийся ключ JSON.")
+        require(key not in out, "Duplicate JSON key.")
         out[key] = val
     return out
 
@@ -79,7 +79,7 @@ def path_parts(name):
         and name.isprintable()
         and not re.search(r"[\\:]", name)
         and all(x not in ("", ".", "..") for x in parts),
-        "Недопустимый путь в архиве.",
+        "Invalid path in the archive.",
     )
     return parts
 
@@ -89,7 +89,7 @@ def private(parts):
     return any(
         s.startswith(".")
         or re.search(
-            r"secret|credential|password|passphrase|api[-_ ]?key|private[-_ ]?key|token|cookie|env_vars|парол|секрет",
+            r"secret|credential|password|passphrase|api[-_ ]?key|private[-_ ]?key|token|cookie|env_vars|\u043f\u0430\u0440\u043e\u043b|\u0441\u0435\u043a\u0440\u0435\u0442",
             s,
             re.I,
         )
@@ -101,7 +101,7 @@ def preflight(src):
     # Bound the central directory BEFORE ZipFile allocates ZipInfo objects.
     src.seek(0, 2)
     size = src.tell()
-    require(22 <= size <= MAX_ZIP, "Размер ZIP вне лимитов.")
+    require(22 <= size <= MAX_ZIP, "ZIP size out of limits.")
     src.seek(-22, 2)
     sig, disk, start, count, total, length, offset, comment = struct.unpack(
         "<4s4H2IH", src.read(22)
@@ -112,7 +112,7 @@ def preflight(src):
         and 0 < count == total <= 10000
         and length <= 4 * MIB
         and offset + length == size - 22,
-        "Неподдерживаемая структура ZIP.",
+        "Unsupported ZIP structure.",
     )
     src.seek(offset)
     directory = src.read(length)
@@ -124,10 +124,10 @@ def preflight(src):
 
 
 def prompt_password():
-    require(sys.stdin.isatty(), "Для ввода пароля нужен локальный терминал (TTY).")
+    require(sys.stdin.isatty(), "A local terminal (TTY) is required to enter the password.")
     with warnings.catch_warnings():
         warnings.simplefilter("error", getpass.GetPassWarning)
-        return getpass.getpass("Пароль резервной копии: ")
+        return getpass.getpass("Backup password: ")
 
 
 def unlock(enc, raw, mac):
@@ -143,10 +143,10 @@ def unlock(enc, raw, mac):
         and kdf["alg"] == "pbkdf2-hmac-sha256"
         and len(salt) == 16
         and kdf.get("iterations", 600000) == 600000,
-        "Не поддерживается схема шифрования или параметры KDF.",
+        "Unsupported encryption scheme or KDF parameters.",
     )
     password = prompt_password()
-    require(password, "Пароль не введён.")
+    require(password, "Password not entered.")
     master = PBKDF2HMAC(
         algorithm=hashes.SHA256(), length=32, salt=salt, iterations=600000
     ).derive(password.encode())
@@ -163,7 +163,7 @@ def unlock(enc, raw, mac):
             hmac.digest(sub(b"mac"), raw, "sha256"),
             base64.b64decode(mac.strip(), validate=True),
         ),
-        "Пароль неверен или манифест повреждён.",
+        "Wrong password or damaged manifest.",
     )
     return AESGCM(sub(b"data"))
 
@@ -208,13 +208,13 @@ class Package:
                 and typ in (0, stat.S_IFDIR if entry.is_dir() else stat.S_IFREG)
                 and not entry.flag_bits & 1
                 and entry.compress_type in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED),
-                "Небезопасная или повторяющаяся запись ZIP.",
+                "Unsafe or duplicate ZIP entry.",
             )
             seen.add(key)
             total += entry.file_size
             require(
                 entry.file_size <= MAX_MEMBER and total <= MAX_ZIP,
-                "Превышен лимит распакованных данных.",
+                "Unpacked data limit exceeded.",
             )
             if not entry.is_dir():
                 self.members[name] = entry
@@ -224,13 +224,13 @@ class Package:
             manifest["format"] == "minisbak/1"
             and not manifest.get("handoff")
             and not manifest.get("min_reader"),
-            "Нужна обычная резервная копия minisbak/1 без handoff и min_reader.",
+            "A regular minisbak/1 backup without handoff and min_reader is required.",
         )
         enc = manifest.get("encryption")
         self.cipher = None
         self.suffix = ""
         if enc is not None:
-            require("manifest.mac" in self.members, "Нужна копия с manifest.mac.")
+            require("manifest.mac" in self.members, "A backup with manifest.mac is required.")
             self.cipher = unlock(enc, raw, self.read("manifest.mac", 256))
             self.suffix = ".enc"
         else:
@@ -238,7 +238,7 @@ class Package:
                 not manifest.get("manifest_mac")
                 and "manifest.mac" not in self.members
                 and not any(k.endswith(".enc") for k in self.members),
-                "Не согласованы признаки шифрования.",
+                "Encryption flags are inconsistent.",
             )
         self.integrity = manifest["integrity"]
         require(isinstance(self.integrity, dict))
@@ -247,13 +247,13 @@ class Package:
             path_parts(name)
             if name.startswith(("data/", "blobs/", "files.index.")):
                 require(
-                    name.endswith(self.suffix), "Не согласованы признаки шифрования."
+                    name.endswith(self.suffix), "Encryption flags are inconsistent."
                 )
                 self.names.add(name.removesuffix(self.suffix))
 
     def read(self, name, maximum):
         info = self.members[name]
-        require(info.file_size <= maximum, "Превышен размер компонента архива.")
+        require(info.file_size <= maximum, "Archive component size exceeded.")
         with self.z.open(info) as f:
             raw = f.read(maximum + 1)
         require(len(raw) == info.file_size)
@@ -263,12 +263,12 @@ class Package:
         name = path + self.suffix
         require(
             name in self.integrity and name in self.members,
-            "Отсутствует компонент или его SHA-256.",
+            "Component or its SHA-256 is missing.",
         )
         raw = self.read(name, maximum)
         require(
             self.integrity[name] == hashlib.sha256(raw).hexdigest(),
-            "Не совпадает SHA-256 компонента.",
+            "Component SHA-256 mismatch.",
         )
         return decrypt(self.cipher, name, raw) if self.cipher else raw
 
@@ -281,7 +281,7 @@ class Package:
             self.lines += 1
             require(
                 len(line) <= 2 * MIB and self.lines <= MAX_LINES,
-                "Превышен лимит JSONL.",
+                "JSONL limit exceeded.",
             )
             if line.strip():
                 yield obj(line)
@@ -293,14 +293,14 @@ class Package:
             if m:
                 shards.append((int(m[1] or 1), path))
         for i, (number, name) in enumerate(sorted(shards), 1):
-            require(number == i, "Нарушена нумерация частей JSONL.")
+            require(number == i, "JSONL part numbering is broken.")
             for row in self.rows(name):
                 require(
                     row["t"] == kind
                     and type(row["v"]) is int
                     and row["v"] == 1
                     and isinstance(row["d"], dict),
-                    "Неизвестный тип или версия записи JSONL.",
+                    "Unknown JSONL record type or version.",
                 )
                 yield row["d"]
 
@@ -337,13 +337,13 @@ class Plan:
             if not chunk.strip():
                 continue
             key = uid(kind, source, i)
-            require(key not in self.notes, "Повтор записи библиотеки.")
+            require(key not in self.notes, "Duplicate library entry.")
             label = (
                 title[:120] if len(body) <= 16000 else f"{title[:100]} · {1+i//16000}"
             )
             self.notes[key] = dict(id=key, kind=kind, title=label, body=chunk)
             require(
-                len(self.notes) <= 200, "Более 200 записей библиотеки. Сократите выбор."
+                len(self.notes) <= 200, "More than 200 library entries. Narrow the selection."
             )
 
     def counts(self):
@@ -385,7 +385,7 @@ def chats(pkg, plan):
         mid = identifier(msg["id"])
         require(
             cid in plan.chats and (cid, mid) not in seen,
-            "Дубль сообщения или отсутствует чат.",
+            "Duplicate message or missing chat.",
         )
         seen.add((cid, mid))
         role = msg["role"]
@@ -474,14 +474,14 @@ def indexed_files(pkg, plan, selected, skills):
         total += size
         require(
             total <= 100 * MIB and (kind == "skills" or len(plan.files) < 500),
-            "Превышен лимит файлов.",
+            "File limit exceeded.",
         )
         sha = row["sha256"]
         require(re.fullmatch("[0-9a-f]{64}", sha))
         blob = pkg.data(f"blobs/{sha[:2]}/{sha}", spaces.MAX_BYTES + 4096)
         require(
             len(blob) == size and hashlib.sha256(blob).hexdigest() == sha,
-            "Повреждено содержимое файла.",
+            "File contents are damaged.",
         )
         try:
             preview = spaces.extract(parts[-1], blob)
@@ -496,7 +496,7 @@ def indexed_files(pkg, plan, selected, skills):
                     cid,
                     dict(
                         id=cid,
-                        title=f"Minis · Общие файлы {1+shared//20}",
+                        title=f"Minis · Shared files {1+shared//20}",
                         updated=EPOCH,
                         space_id=None,
                     ),
@@ -582,7 +582,7 @@ def migrate(db, plan, apply=False):
         for table, rows in [("jobs", p.jobs), ("space_files", p.files)]:
             require(
                 len(new(table, {r["id"]: r for r in rows})) == len(rows),
-                "Конфликт идентификаторов в БД.",
+                "Identifier conflict in the database.",
             )
         counts = p.counts()
         current = c.execute(
@@ -590,12 +590,12 @@ def migrate(db, plan, apply=False):
         ).scalar_one()
         require(
             not p.notes or current + len(p.notes) <= 200,
-            "В глобальной библиотеке недостаточно места.",
+            "Not enough space in the global library.",
         )
         current = c.execute(text("SELECT count(*) FROM spaces")).scalar_one()
         require(
             not p.folders or current + len(p.folders) <= 100,
-            "Превышен лимит пространств.",
+            "Space limit exceeded.",
         )
         n, size = c.execute(
             text("SELECT count(*),coalesce(sum(octet_length(body)),0) FROM space_files")
@@ -604,7 +604,7 @@ def migrate(db, plan, apply=False):
             not p.files
             or n + len(p.files) <= 500
             and size + counts["file_bytes"] <= 100 * MIB,
-            "Недостаточно места для файлов.",
+            "Not enough space for files.",
         )
         if apply:
             for rows, sql in [
@@ -633,7 +633,7 @@ def migrate(db, plan, apply=False):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="Локальный перенос из minisbak/1; без флагов — просмотр без БД.",
+        description="Local transfer from minisbak/1; with no flags, preview without a database.",
         allow_abbrev=False,
     )
     parser.add_argument("archive")
@@ -641,21 +641,21 @@ def main(argv=None):
         "--only",
         choices=CATEGORIES,
         action="append",
-        help="Можно повторять. chats включает файлы чатов.",
+        help="May be repeated. chats includes chat files.",
     )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument(
-        "--apply", action="store_true", help="Записать в PostgreSQL без перезаписи."
+        "--apply", action="store_true", help="Write to PostgreSQL without overwriting."
     )
     mode.add_argument(
         "--check-db",
         action="store_true",
-        help="Проверить конфликты и квоты без записи.",
+        help="Check conflicts and quotas without writing.",
     )
     args = parser.parse_args(argv)
     try:
         with open(args.archive, "rb") as src:
-            require(stat.S_ISREG(os.fstat(src.fileno()).st_mode), "Нужен обычный файл.")
+            require(stat.S_ISREG(os.fstat(src.fileno()).st_mode), "A regular file is required.")
             plan = parse(src, args.only or CATEGORIES)
         report = {"preview": plan.counts()}
         if args.apply or args.check_db:
@@ -673,7 +673,7 @@ def main(argv=None):
                 url.drivername == "postgresql+psycopg"
                 and (unix or tcp)
                 and not any(os.environ.get(k) for k in ("PGHOSTADDR", "PGSERVICE")),
-                "Разрешена только локальная БД или db в Compose.",
+                "Only a local database or db in Compose is allowed.",
             )
             db = create_engine(url, hide_parameters=True)
             try:
@@ -689,7 +689,7 @@ def main(argv=None):
     except Exception:
         # Exceptions can contain a whole document, environment values or SQL parameters.
         print(
-            "Ошибка чтения, проверки архива или подключения к PostgreSQL. Проверьте копию и конфигурацию.",
+            "Error reading, verifying the archive, or connecting to PostgreSQL. Check the backup and configuration.",
             file=sys.stderr,
         )
     return 1

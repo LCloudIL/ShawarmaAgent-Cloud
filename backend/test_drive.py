@@ -58,7 +58,7 @@ class DriveTests(unittest.TestCase):
             q(c, "TRUNCATE chats CASCADE")
             q(c, "INSERT INTO chats(id,title) VALUES ('a','A'),('b','B')")
 
-    def create(self, name="note.txt", text="Привет"):
+    def create(self, name="note.txt", text="Hello"):
         return self.api.post(FILES, json=dict(name=name, text=text)).json()
 
     def index(self, cid="a"):
@@ -86,26 +86,26 @@ class DriveTests(unittest.TestCase):
             self.api.post(FILES, json=dict(name="a.json", text="bad")).status_code, 422
         )
         self.assertEqual(
-            self.api.post(FILES, json=dict(name="a.txt", text="я" * 60000)).status_code,
+            self.api.post(FILES, json=dict(name="a.txt", text="é" * 60000)).status_code,
             422,
         )
 
     def test_spaces_folders_and_transfer(self):
-        f = self.api.post(DOC, files={"file": ("scan.txt", "Привет 100%_")}).json()[
+        f = self.api.post(DOC, files={"file": ("scan.txt", "Hello 100%_")}).json()[
             "id"
         ]
-        self.api.put(DOC + "/" + f, json={"excerpt": "Привет"})
+        self.api.put(DOC + "/" + f, json={"excerpt": "Hello"})
         row = self.api.get(URL, params={"term": "100%_"}).json()["files"][0]
         self.assertTrue(row["matches"] and row["linked"])
         self.assertTrue(
-            self.api.get(URL, params={"term": "ПРИВЕТ"}).json()["files"][0]["matches"]
+            self.api.get(URL, params={"term": "HELLO"}).json()["files"][0]["matches"]
         )
         self.assertFalse(
             self.api.get(URL + "?term=nothing").json()["files"][0]["matches"]
         )
-        folder = self.api.post(URL + "/folders", json={"name": "Мои"}).json()["id"]
+        folder = self.api.post(URL + "/folders", json={"name": "Mine"}).json()["id"]
         self.assertEqual(
-            self.api.post(URL + "/folders", json={"name": "мои"}).status_code, 409
+            self.api.post(URL + "/folders", json={"name": "mine"}).status_code, 409
         )
         path = FILES + "/" + f
         dest = dict(name="letter.txt", folder=folder, chat="a", rev=row["rev"])
@@ -169,7 +169,7 @@ class DriveTests(unittest.TestCase):
     def test_trash(self):
         d = self.create()
         path = FILES + "/" + d["id"]
-        self.api.put(DOC + "/" + d["id"], json={"excerpt": "Привет"})
+        self.api.put(DOC + "/" + d["id"], json={"excerpt": "Hello"})
         with self.db.begin() as c:
             drive.trash(c, "a", d["id"])
             self.assertEqual(spaces.context(c, "a", "question"), "question")
@@ -220,7 +220,7 @@ class DriveTests(unittest.TestCase):
         )
 
     def test_lab(self):
-        f = self.create(text="я" * 45000)
+        f = self.create(text="é" * 45000)
         path = FILES + "/" + f["id"] + "/lab"
         args = dict(rev=f["rev"], version=0, name="file.txt")
         self.assertEqual(self.api.post(path, json=args).status_code, 422)
@@ -243,20 +243,20 @@ class DriveTests(unittest.TestCase):
             base64.b64decode(
                 self.api.get("/api/lab/a").json()["files"]["file.txt"]
             ).decode(),
-            "я" * 32768,
+            "é" * 32768,
         )
 
     def test_version_survives_trash_without_reattaching_excerpt(self):
-        created = self.create(name="Заметка.md", text="Начало")
+        created = self.create(name="Note.md", text="Start")
         fid = created["id"]
-        self.api.put(DOC + "/" + fid, json={"excerpt": "Начало"})
+        self.api.put(DOC + "/" + fid, json={"excerpt": "Start"})
         path = FILES + "/" + fid
         rev = self.api.get(path).json()["rev"]
         self.assertEqual(
-            self.api.put(path, json=dict(text="Далее", rev=created["rev"])).status_code,
+            self.api.put(path, json=dict(text="Next", rev=created["rev"])).status_code,
             409,
         )
-        updated = self.api.put(path, json=dict(text="Далее", rev=rev)).json()
+        updated = self.api.put(path, json=dict(text="Next", rev=rev)).json()
         self.assertFalse(self.index()["files"][0]["linked"])
         self.assertEqual(
             self.api.delete(path + "?rev=" + updated["rev"]).status_code, 200
@@ -270,11 +270,11 @@ class DriveTests(unittest.TestCase):
             200,
         )
         info = self.api.get(path).json()
-        self.assertEqual(info["text"], "Далее")
+        self.assertEqual(info["text"], "Next")
         self.assertEqual(len(info["history"]), 1)
         self.assertEqual(
             self.api.get(path + "?version=" + info["history"][0]["id"]).json()["text"],
-            "Начало",
+            "Start",
         )
 
     def test_lab_binary_validation_and_count_limit(self):

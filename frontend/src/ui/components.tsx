@@ -46,7 +46,7 @@ export function NavigationBar({
             }}
           >
             <ChevronLeft />
-            <span>{backLabel || "Назад"}</span>
+            <span>{backLabel || "Back"}</span>
           </button>
         )}
       </div>
@@ -243,7 +243,7 @@ export function SegmentedControl<T extends string>({
 export function SearchBar({
   value,
   onChange,
-  placeholder = "Поиск",
+  placeholder = "Search",
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -262,7 +262,7 @@ export function SearchBar({
       {value && (
         <button
           type="button"
-          aria-label="Очистить поиск"
+          aria-label="Clear search"
           style={{ padding: 2, minHeight: 24 }}
           onClick={() => onChange("")}
         >
@@ -387,7 +387,7 @@ export function Sheet({
           <div className="ios-sheet-grabber" />
           <NavigationBar
             title={title}
-            backLabel={backLabel || "Назад"}
+            backLabel={backLabel || "Back"}
             onBack={onClose}
             right={right}
           />
@@ -401,7 +401,7 @@ export function Sheet({
 }
 
 export function Spinner() {
-  return <span className="ios-spinner" aria-label="Загрузка" />;
+  return <span className="ios-spinner" aria-label="Loading" />;
 }
 
 export function Toast({ message }: { message: string }) {
@@ -474,7 +474,7 @@ export function TabBar<T extends string>({
           ? "tg-side-dock lg-glass"
           : "ios-tabbar lg-glass"
       }
-      aria-label="Основная навигация"
+      aria-label="Main navigation"
     >
       <span ref={pillRef} className="sa-sliding-pill" aria-hidden="true" />
       {tabs.map((t) => (

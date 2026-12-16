@@ -172,10 +172,10 @@ def call(name, args, allowed, *, db=None, chat_id=None):
             import platform_rc4
             decision = platform_rc4.check(db, chat_id, "mcp", name)
             if decision == "deny":
-                raise ValueError("MCP запрещён политикой разрешений")
+                raise ValueError("MCP is forbidden by the permissions policy")
             if decision == "approval":
                 aid = platform_rc4.request_approval(db, chat_id, "mcp", name)
-                raise ValueError(f"MCP требует подтверждения владельца, запрос {aid}")
+                raise ValueError(f"MCP requires owner approval, request {aid}")
         except ValueError:
             raise
         except Exception:
@@ -367,7 +367,7 @@ def run(db, job_id, messages, generate, *, chat_id=None, auto=False):
                     {"role": "assistant", "content": str(answer)},
                     {
                         "role": "user",
-                        "content": loop_reason + " Останови вызовы и дай итоговый ответ.",
+                        "content": loop_reason + " Stop the calls and give the final answer.",
                     },
                 ]
             )

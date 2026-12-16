@@ -219,12 +219,12 @@ class SessionTests(TestCase):
 
     def test_checkpoint_reconnect_restore_conflicts_and_isolation(self):
         path = BASE + "/checkpoints"
-        point = dict(version=1, name="Пример-1")
+        point = dict(version=1, name="Example-1")
         res = self.api.post(path, json=point)
         self.assertEqual(res.status_code, 201)
         key = res.json()[0]["id"]
         self.assertEqual(
-            self.api.post(path, json=dict(point, name="пример-1")).status_code, 409
+            self.api.post(path, json=dict(point, name="example-1")).status_code, 409
         )
         self.assertEqual(
             self.api.post(path, json=dict(point, name="../bad")).status_code, 422

@@ -10,7 +10,7 @@ from unittest.mock import patch
 def fixture(m):
     def public_site(url):
         assert url == "https://fixture.example/"
-        content = """<!DOCTYPE html><html lang="ru"><meta charset="UTF-8"><style>body{background:#faf5ee;font:22px Arial;color:#302118;margin:0}header{padding:40px 70px;border-bottom:1px solid #d2c0ae;font-weight:bold;letter-spacing:1px}section{padding:62px 70px}b{color:#8f481f}h1{font-size:62px;letter-spacing:-2px;margin:20px 0 52px}button{position:absolute;top:330px;left:70px;font:24px Arial;background:#9f4a1e;color:white;border:0;padding:20px 36px;border-radius:8px}article{margin:140px 0;font-size:32px}</style><header>MARKET / 01　 ·　 Тестовая страница</header><section><b>КОФЕ　/　ЗЕРНО</b><h1>Эфиопия, 250 г</h1><button onclick="document.querySelector('article').innerText='Цена: 425 грн'">Показать цену</button><article>Цена не выбрана</article></section></html>"""
+        content = """<!DOCTYPE html><html lang="en"><meta charset="UTF-8"><style>body{background:#faf5ee;font:22px Arial;color:#302118;margin:0}header{padding:40px 70px;border-bottom:1px solid #d2c0ae;font-weight:bold;letter-spacing:1px}section{padding:62px 70px}b{color:#8f481f}h1{font-size:62px;letter-spacing:-2px;margin:20px 0 52px}button{position:absolute;top:330px;left:70px;font:24px Arial;background:#9f4a1e;color:white;border:0;padding:20px 36px;border-radius:8px}article{margin:140px 0;font-size:32px}</style><header>MARKET / 01　 ·　 Test page</header><section><b>COFFEE　/　BEANS</b><h1>Ethiopia, 250 g</h1><button onclick="document.querySelector('article').innerText='Price: 425 UAH'">Show price</button><article>Price not selected</article></section></html>"""
         return dict(
             status=200,
             body=base64.b64encode(content.encode()).decode(),
@@ -19,7 +19,7 @@ def fixture(m):
 
     def model(messages):
         assert "sample-line" in messages[-1]["content"]
-        return "# Итог\n\n| Позиция | Сумма |\n|---|---|\n| Кофе | 425 |\n| Проверка | =1+2 |"
+        return "# Summary\n\n| Item | Amount |\n|---|---|\n| Coffee | 425 |\n| Check | =1+2 |"
 
     stop = threading.Event()
     errors = []

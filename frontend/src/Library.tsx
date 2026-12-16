@@ -19,8 +19,8 @@ type Entry = {
 };
 type Row = Entry & { id: string; updated: string };
 type Props = { chatId: string };
-const kinds = { memory: "Память", skill: "Навыки" };
-const scopes = { global: "Все чаты", chat: "Этот чат" };
+const kinds = { memory: "Memory", skill: "Skills" };
+const scopes = { global: "All chats", chat: "This chat" };
 
 async function request<T>(
   url: string,
@@ -38,7 +38,7 @@ async function request<T>(
     throw new Error(
       typeof data?.detail === "string"
         ? data.detail
-        : "Не удалось обработать запрос.",
+        : "Could not process the request.",
     );
   }
   return res.status === 204 ? (undefined as T) : res.json();
@@ -53,7 +53,7 @@ function skillTitle(body: string) {
       ?.trim()
       .replace(/^["']|["']$/g, "") ||
     body.match(/^#\s+(.+)$/m)?.[1] ||
-    "Новый навык"
+    "New skill"
   ).slice(0, 120);
 }
 
@@ -85,7 +85,7 @@ function Panel({ chatId }: Props) {
       .catch(() => {
         if (live)
           setError(
-            "Не удалось загрузить библиотеку. Проверьте подключение и вход.",
+            "Could not load the library. Check your connection and sign-in.",
           );
       })
       .finally(() => {
@@ -103,10 +103,10 @@ function Panel({ chatId }: Props) {
     try {
       await action();
     } catch (e) {
-      if (e instanceof SyntaxError) setError("Неверный формат JSON.");
+      if (e instanceof SyntaxError) setError("Invalid JSON format.");
       else if (e instanceof TypeError)
-        setError("Проверьте подключение и кодировку файла (UTF-8).");
-      else setError(e instanceof Error ? e.message : "Ошибка запроса");
+        setError("Check your connection and the file encoding (UTF-8).");
+      else setError(e instanceof Error ? e.message : "Request error");
     } finally {
       setBusy(false);
     }
@@ -150,15 +150,15 @@ function Panel({ chatId }: Props) {
       );
       reset();
       setKind(entry.kind);
-      setNotice("Сохранено");
+      setNotice("Saved");
     });
   }
   function remove(row: Row) {
-    if (confirm(`Удалить «${row.title}»? Область: ${scopes[row.scope]}.`))
+    if (confirm(`Delete “${row.title}”? Scope: ${scopes[row.scope]}.`))
       run(async () => {
         await request(url("/" + row.id), "DELETE");
         setRows((old) => old.filter((r) => r.id !== row.id));
-        setNotice("Запись удалена");
+        setNotice("Entry deleted");
       });
   }
   function download() {
@@ -179,7 +179,7 @@ function Panel({ chatId }: Props) {
     if (!file) return;
     run(async () => {
       if (file.size > (skill ? 65536 : 42000000))
-        throw new Error("Файл слишком большой.");
+        throw new Error("The file is too large.");
       const text = new TextDecoder("utf-8", { fatal: true })
         .decode(await file.arrayBuffer())
         .trim();
@@ -190,21 +190,21 @@ function Panel({ chatId }: Props) {
           text.includes("\0") ||
           [...text].length > 16000
         )
-          throw new Error("Выберите Markdown в UTF-8, от 1 до 16 000 знаков.");
+          throw new Error("Choose Markdown in UTF-8, from 1 to 16,000 characters.");
         start(undefined, text);
         return;
       }
       const archive = JSON.parse(text);
       if (archive?.version !== 1 || !Array.isArray(archive.entries))
-        throw new Error("Нужен архив библиотеки версии 1.");
+        throw new Error("A version 1 library archive is required.");
       const local = archive.entries.filter(
         (e: Entry) => e?.scope === "chat",
       ).length;
       if (local && !chatId)
-        throw new Error("Для импорта локальных записей откройте чат.");
+        throw new Error("Open a chat to import local entries.");
       if (
         !confirm(
-          `Добавить записи: общих — ${archive.entries.length - local}, в этот чат — ${local}? Копии не заменяют оригиналы. Включённые записи могут передаваться модели. Используйте только проверенные файлы.`,
+          `Add entries: shared — ${archive.entries.length - local}, to this chat — ${local}? Copies do not replace the originals. Enabled entries may be passed to the model. Use only trusted files.`,
         )
       )
         return;
@@ -214,7 +214,7 @@ function Panel({ chatId }: Props) {
         archive,
       );
       reset();
-      setNotice(`Добавлено записей: ${data.count}`);
+      setNotice(`Entries added: ${data.count}`);
       setRows(await request<Row[]>(root));
     });
   }
@@ -228,7 +228,7 @@ function Panel({ chatId }: Props) {
   return (
     <div className="lib" aria-busy={busy}>
       {error && <div role="alert">{error}</div>}
-      <div role="status">{busy ? "Подождите…" : notice}</div>
+      <div role="status">{busy ? "Please wait…" : notice}</div>
       <fieldset disabled={busy}>
         {draft ? (
           <form
@@ -237,9 +237,9 @@ function Panel({ chatId }: Props) {
               save(draft);
             }}
           >
-            <h3>{draft.kind === "skill" ? "Навык" : "Запись памяти"}</h3>
+            <h3>{draft.kind === "skill" ? "Skill" : "Memory entry"}</h3>
             <label>
-              Название
+              Title
               <input
                 autoFocus
                 required
@@ -249,7 +249,7 @@ function Panel({ chatId }: Props) {
               />
             </label>
             <label>
-              {draft.kind === "skill" ? "Инструкция" : "Что запомнить"} ·{" "}
+              {draft.kind === "skill" ? "Instruction" : "What to remember"} ·{" "}
               {[...draft.body].length} / 16 000
               <textarea
                 required
@@ -258,14 +258,14 @@ function Panel({ chatId }: Props) {
                 value={draft.body}
                 placeholder={
                   draft.kind === "skill"
-                    ? "Как готовить еженедельный отчёт…"
-                    : "Например: указывай цены в рублях."
+                    ? "How to prepare the weekly report…"
+                    : "For example: state prices in dollars."
                 }
                 onChange={(e) => setDraft({ ...draft, body: e.target.value })}
               />
             </label>
             <label>
-              Область действия
+              Scope
               <select
                 value={draft.scope}
                 onChange={(e) =>
@@ -275,9 +275,9 @@ function Panel({ chatId }: Props) {
                   })
                 }
               >
-                <option value="global">Во всех чатах</option>
+                <option value="global">In all chats</option>
                 <option disabled={!chatId} value="chat">
-                  Только в этом чате
+                  Only in this chat
                 </option>
               </select>
             </label>
@@ -289,7 +289,7 @@ function Panel({ chatId }: Props) {
                   setDraft({ ...draft, enabled: e.target.checked })
                 }
               />
-              Включить для ответов модели
+              Enable for model replies
             </label>
             <label className="lib-row">
               <input
@@ -299,11 +299,11 @@ function Panel({ chatId }: Props) {
                   setDraft({ ...draft, relevant: e.target.checked })
                 }
               />
-              Только при совпадении слов с запросом
+              Only when words match the request
             </label>
             <p>
-              Проверьте текст перед включением. Не храните секреты. Код из
-              записей не запускается.
+              Check the text before enabling. Do not store secrets. Code from
+              entries is not executed.
             </p>
             <div className="lib-row">
               <button
@@ -311,7 +311,7 @@ function Panel({ chatId }: Props) {
                 className="primary"
                 disabled={!draft.title.trim() || !draft.body.trim()}
               >
-                Сохранить
+                Save
               </button>
               <button
                 type="button"
@@ -320,7 +320,7 @@ function Panel({ chatId }: Props) {
                   setError("");
                 }}
               >
-                Отмена
+                Cancel
               </button>
             </div>
           </form>
@@ -342,15 +342,15 @@ function Panel({ chatId }: Props) {
               ))}
               <button className="primary" onClick={() => start()}>
                 <Plus />
-                Добавить
+                Add
               </button>
             </div>
             <p>
               {kind === "memory"
-                ? "Здесь только ваши записи. Чаты не запоминаются автоматически."
-                : "Навыки — текстовые инструкции. Импорт SKILL.md открывает черновик."}{" "}
-              Включённые записи могут передаваться модели в пределах лимита
-              контекста.
+                ? "Only your entries are here. Chats are not remembered automatically."
+                : "Skills are text instructions. Importing SKILL.md opens a draft."}{" "}
+              Enabled entries may be passed to the model within the context
+              limit.
             </p>
             {chatId && kind === "memory" && (
               <button
@@ -358,7 +358,7 @@ function Panel({ chatId }: Props) {
                 onClick={() => {
                   if (
                     confirm(
-                      "Отправить модели до 12 последних обычных запросов этого чата для извлечения одного предпочтения? Это отдельный платный вызов. Запись сохранится только с вашего согласия.",
+                      "Send the model up to 12 of this chat's latest regular requests to extract one preference? This is a separate paid call. The entry will be saved only with your consent.",
                     )
                   )
                     void run(async () => {
@@ -368,7 +368,7 @@ function Panel({ chatId }: Props) {
                       );
                       setEditing("");
                       setDraft({
-                        title: "Предпочтение",
+                        title: "Preference",
                         body: r.body,
                         scope: "chat",
                         enabled: true,
@@ -378,33 +378,33 @@ function Panel({ chatId }: Props) {
                     });
                 }}
               >
-                Предложить запись из диалога
+                Suggest an entry from the conversation
               </button>
             )}
             <div className="lib-search">
               <input
                 type="search"
-                aria-label="Поиск по названию и тексту"
-                placeholder="Поиск по названию и тексту"
+                aria-label="Search by title and text"
+                placeholder="Search by title and text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
               <select
-                aria-label="Область"
+                aria-label="Scope"
                 value={scope}
                 onChange={(e) => setScope(e.target.value)}
               >
-                <option value="">Все области</option>
-                <option value="global">Все чаты</option>
-                {chatId && <option value="chat">Этот чат</option>}
+                <option value="">All scopes</option>
+                <option value="global">All chats</option>
+                {chatId && <option value="chat">This chat</option>}
               </select>
             </div>
             <div className="lib-list">
               {!busy && !error && !shown.length && (
                 <p>
                   {query || scope
-                    ? "Ничего не найдено"
-                    : "Здесь пока нет записей"}
+                    ? "Nothing found"
+                    : "No entries here yet"}
                 </p>
               )}
               {shown.map((row) => (
@@ -412,11 +412,11 @@ function Panel({ chatId }: Props) {
                   <div className="lib-row">
                     <span>
                       {scopes[row.scope]} ·{" "}
-                      {row.relevant ? "По словам" : "Без фильтра"}
+                      {row.relevant ? "By words" : "No filter"}
                     </span>
                     <button
                       aria-pressed={row.enabled}
-                      aria-label={"Использовать: " + row.title}
+                      aria-label={"Use: " + row.title}
                       onClick={() =>
                         run(async () =>
                           upsert(
@@ -427,16 +427,16 @@ function Panel({ chatId }: Props) {
                         )
                       }
                     >
-                      {row.enabled ? "Вкл." : "Выкл."}
+                      {row.enabled ? "On" : "Off"}
                     </button>
                     <button
-                      aria-label={"Изменить: " + row.title}
+                      aria-label={"Edit: " + row.title}
                       onClick={() => start(row)}
                     >
                       <Pencil />
                     </button>
                     <button
-                      aria-label={"Удалить: " + row.title}
+                      aria-label={"Delete: " + row.title}
                       onClick={() => remove(row)}
                     >
                       <Trash2 />
@@ -470,16 +470,16 @@ function Panel({ chatId }: Props) {
               </button>
               <button onClick={() => json.current?.click()}>
                 <Upload />
-                Импорт JSON
+                Import JSON
               </button>
               <button onClick={download}>
                 <Download />
-                Экспорт JSON
+                Export JSON
               </button>
             </div>
             <p>
-              Экспорт: память и навыки, общие{chatId ? " и из этого чата" : ""},
-              без фильтров.
+              Export: memory and skills, shared{chatId ? " and from this chat" : ""},
+              without filters.
             </p>
           </>
         )}

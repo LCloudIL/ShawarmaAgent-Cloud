@@ -12,7 +12,7 @@ export async function execute(
     acceptDownloads: false,
     serviceWorkers: "block",
     viewport: { width: 1366, height: 840 },
-    locale: "ru-RU",
+    locale: "en-US",
   };
   if (flow.storage_state && typeof flow.storage_state === "object") {
     ctxOpts.storageState = flow.storage_state;
@@ -272,7 +272,7 @@ export async function execute(
     });
 
     await open(flow.url);
-    await report("Открыта страница · " + new URL(page.url()).hostname);
+    await report("Page opened · " + new URL(page.url()).hostname);
 
     let pending = [...flow.steps];
     const maxMs = (flow.max_seconds || (flow.monitor || flow.interactive ? 900 : 90)) * 1000;
@@ -329,13 +329,13 @@ export async function execute(
         if (cmd.action === "take") {
           manual = true;
           pausedUntil = Date.now() + idleMs;
-          await report("Управление у владельца");
+          await report("Owner has control");
           continue;
         }
         if (cmd.action === "extend") {
           pausedUntil = Date.now() + idleMs;
           until = Math.min(Date.now() + 1800_000, Math.max(until, Date.now() + idleMs));
-          await report("Ручное управление продлено");
+          await report("Manual control extended");
           continue;
         }
         if (cmd.action === "save_session") {
@@ -348,12 +348,12 @@ export async function execute(
               state: st,
             });
           }
-          await report("Сессия браузера сохранена (зашифровано)");
+          await report("Browser session saved (encrypted)");
           continue;
         }
         if (cmd.action === "resume") {
           manual = false;
-          await report("Автоматизация продолжена");
+          await report("Automation resumed");
           if (!pending.length) break;
           continue;
         }
@@ -408,7 +408,7 @@ export async function execute(
               state: st,
             });
           }
-          await report("Сессия браузера сохранена (зашифровано)");
+          await report("Browser session saved (encrypted)");
           continue;
         }
         override = command;
@@ -476,7 +476,7 @@ export async function execute(
       else throw Error("unknown");
       check();
       await report(
-        `${isUserAction ? "Вручную" : step} · ${action} · вкладка ${c.pages().indexOf(page)}`,
+        `${isUserAction ? "Manual" : step} · ${action} · tab ${c.pages().indexOf(page)}`,
       );
     }
 
@@ -494,8 +494,8 @@ export async function execute(
       log,
       images,
       error: step
-        ? `Не выполнен шаг ${step}. Проверьте CSS, доступность страницы и список разрешённых доменов.`
-        : "Не удалось открыть страницу. Проверьте доступность сайта и список разрешённых доменов.",
+        ? `Step not completed ${step}. Check the CSS, page availability, and the list of allowed domains.`
+        : "Could not open the page. Check the site's availability and the list of allowed domains.",
     };
   } finally {
     await stopScreencast();

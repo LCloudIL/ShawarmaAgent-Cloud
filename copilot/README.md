@@ -1,33 +1,33 @@
-# ShawarmaAgentPWA: личный адаптер GitHub Copilot
+# ShawarmaAgentPWA: personal GitHub Copilot adapter
 
-Необязательный сервис для **одного владельца и одной учётной записи**. Это не многопользовательский шлюз. Сообщения уходят в GitHub Copilot; действуют условия, квоты, возможная дополнительная тарификация и ограничения организации. Адаптер не использует сторонние ключи API и не переключается на другой сервис при ошибке.
+An optional service for **one owner and one account**. This is not a multi-user gateway. Messages go to GitHub Copilot; its terms, quotas, possible additional billing, and organization restrictions apply. The adapter does not use third-party API keys and does not switch to another service on error.
 
-## Подключение
+## Connecting
 
-1. Соберите образ из каталога `copilot/`. Подключите сервис только к доверенной сети API, без `ports`, внешнего прокси и прямого доступа из браузера. У HTTP-интерфейса нет собственной авторизации: **API обязан проверять права владельца** для всех трёх маршрутов. Для работы нужен исходящий HTTPS к GitHub/Copilot.
-2. Для `/state` используйте отдельный пустой защищённый том, доступный только пользователю `node` (UID/GID 1000:1000, каталог `0700`); `HOME=/state`. Не монтируйте репозиторий, домашний каталог хоста, сокет Docker или файлы входа пользователя. Не передавайте ключи, токены, `.env` и настройки провайдеров. Для корневой ФС только для чтения выделите временный `/tmp`. Не включайте том в резервные копии ShawarmaAgentPWA и диагностику.
-3. Только владелец в приватном терминале запускает в уже работающем контейнере официальный CLI. Если сервис Compose называется `copilot`:
+1. Build the image from the `copilot/` directory. Connect the service only to the trusted API network, with no `ports`, external proxy, or direct browser access. The HTTP interface has no authorization of its own: **the API must check owner rights** for all three routes. Outbound HTTPS to GitHub/Copilot is required.
+2. For `/state`, use a separate empty protected volume accessible only to the `node` user (UID/GID 1000:1000, directory `0700`); `HOME=/state`. Do not mount the repository, the host home directory, the Docker socket, or user sign-in files. Do not pass keys, tokens, `.env`, or provider settings. For a read-only root filesystem, provide a temporary `/tmp`. Do not include the volume in ShawarmaAgentPWA backups or diagnostics.
+3. Only the owner, in a private terminal, runs the official CLI in the already running container. If the Compose service is named `copilot`:
 
    ```sh
    docker compose -f compose.yaml -f copilot.yaml exec copilot copilot login --device-code
    ```
 
-   Следуйте подсказкам GitHub в своём браузере. Не пересылайте код устройства и не вводите его в ShawarmaAgentPWA. В контейнере обычно нет системной связки ключей: CLI может предложить незашифрованное хранение в томе. SDK в режиме `empty` отключает системное хранилище ключей. Если хранение на защищённом томе недопустимо, отмените вход и оставьте интеграцию выключенной. Не копируйте вручную данные входа.
-4. Проверьте подключение через API ShawarmaAgentPWA. `connected: true` означает, что SDK видит вход пользователя, но не гарантирует доступ к модели или наличие квоты. Для отключения выполните выход через API, затем остановите сервис. Если SDK не подтвердил выход, используйте официальный CLI (`/logout` в интерактивном режиме) и проверьте статус. Остановка контейнера сама по себе не стирает состояние тома.
+   Follow the GitHub prompts in your browser. Do not forward the device code or enter it into ShawarmaAgentPWA. The container usually has no system keychain: the CLI may offer unencrypted storage in the volume. The SDK in `empty` mode disables the system key store. If storage on the protected volume is unacceptable, cancel sign-in and leave the integration disabled. Do not copy sign-in data manually.
+4. Check the connection through the ShawarmaAgentPWA API. `connected: true` means the SDK sees the user's sign-in, but does not guarantee model access or available quota. To disconnect, sign out through the API, then stop the service. If the SDK did not confirm sign-out, use the official CLI (`/logout` in interactive mode) and check the status. Stopping the container alone does not erase the volume state.
 
-## Внутренний HTTP, порт 8787
+## Internal HTTP, port 8787
 
-- `GET /status` → `{"connected":true,"plan":null}`. Проверяется `getAuthStatus()` без генерации; тип тарифа этот метод не сообщает. Имя и другие сведения аккаунта не возвращаются.
-- `POST /generate`, `Content-Type: application/json` → `{"text":"…"}`. Пример тела: `{"model":"auto","messages":[{"role":"user","content":"Привет!"}]}`. `auto` оставляет выбор по умолчанию за SDK. Для явной модели нужен её идентификатор из каталога Copilot. Допустимы только строки с ролями `system`, `user`, `assistant`, обязательно хотя бы одно сообщение пользователя. Максимум 128 сообщений и 256 КиБ тела. Диалог передаётся одной текстовой JSON-расшифровкой, без вложений.
-- `POST /logout` без тела или с JSON `{}` → `{"connected":false,"plan":null}`. Используется команда выхода активного аккаунта `session.rpc.accounts.set` без чтения учётных данных. Это локальный выход, а не отзыв разрешений приложения на сайте GitHub.
-- При ошибке — HTTP не 2xx и общее сообщение. Не повторяйте генерацию автоматически после тайм-аута: запрос мог быть учтён. Максимум одна генерация или выход одновременно; превышение — 429. Предельное ожидание генерации — 110 с.
+- `GET /status` → `{"connected":true,"plan":null}`. `getAuthStatus()` is checked without generation; this method does not report the plan type. The account name and other details are not returned.
+- `POST /generate`, `Content-Type: application/json` → `{"text":"…"}`. Example body: `{"model":"auto","messages":[{"role":"user","content":"Hello!"}]}`. `auto` leaves the default choice to the SDK. An explicit model needs its identifier from the Copilot catalog. Only strings with the `system`, `user`, and `assistant` roles are allowed, with at least one user message required. Maximum 128 messages and a 256 KiB body. The dialog is passed as one textual JSON transcript, without attachments.
+- `POST /logout` with no body or with JSON `{}` → `{"connected":false,"plan":null}`. The active account sign-out command `session.rpc.accounts.set` is used without reading credentials. This is a local sign-out, not a revocation of the app's permissions on the GitHub website.
+- On error, a non-2xx HTTP status and a generic message. Do not retry generation automatically after a timeout: the request may have been billed. At most one generation or sign-out at a time; exceeding this gives 429. The maximum generation wait is 110 s.
 
-## Ограничения и проверка
+## Restrictions and verification
 
-Режим `empty`, локальный stdio, изолированное окружение процесса, только тип входа `user`. Отключены инструменты, MCP, загрузка конфигурации, навыки, агенты, доступ модели к shell и запросы разрешений. Перед отправкой текста проверяются ручной режим разрешений, источник модели и **инициализированный пустой** список инструментов. Если SDK не подтвердил ограничения, текст не отправляется. Не ослабляйте проверки для обхода отказа. Сервис не пишет запросы и ошибки в журнал; потоки вывода процесса отключены в контейнере. Сессия удаляется через SDK в конце запроса. При аварии состояние SDK, включая фрагменты диалога, может остаться в `/state`.
+`empty` mode, local stdio, an isolated process environment, and only the `user` sign-in type. Tools, MCP, configuration loading, skills, agents, model shell access, and permission requests are disabled. Before sending text, the manual permission mode, the model source, and the **initialized empty** tool list are checked. If the SDK did not confirm the restrictions, the text is not sent. Do not weaken the checks to bypass a refusal. The service does not log requests or errors; the process output streams are disabled in the container. The session is deleted via the SDK at the end of the request. On a crash, SDK state, including dialog fragments, may remain in `/state`.
 
-Закреплены `@github/copilot-sdk` 1.0.34 и соответствующий CLI 1.0.112. В npm пакет `@github/copilot-sdk` помечен устаревшим в пользу `@microsoft/copilot-sdk`; автоматической миграции нет. Перед обновлением заново проверьте ограничения и RPC, особенно экспериментальные методы проверки инструментов и выхода.
+`@github/copilot-sdk` 1.0.34 and the corresponding CLI 1.0.112 are pinned. On npm, the `@github/copilot-sdk` package is marked deprecated in favor of `@microsoft/copilot-sdk`; there is no automatic migration. Before updating, re-check the restrictions and RPC, especially the experimental tool-check and sign-out methods.
 
-Тесты с имитацией SDK и HTTP на loopback не запускают CLI и не обращаются к GitHub. Для `npm test` достаточно Node.js 24. Проверка типов после установки зависимостей: `npm ci --omit=optional --ignore-scripts && npm run check`. Для образа, в отличие от тестов, обязательны платформенные пакеты из `optionalDependencies`.
+Tests with a simulated SDK and loopback HTTP do not run the CLI or contact GitHub. Node.js 24 is enough for `npm test`. Type checking after installing dependencies: `npm ci --omit=optional --ignore-scripts && npm run check`. For the image, unlike the tests, the platform packages from `optionalDependencies` are required.
 
-Ссылки: [вход пользователя в SDK](https://docs.github.com/en/copilot/how-tos/copilot-sdk/auth/authenticate), [команда входа CLI](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference), [закреплённая версия SDK](https://www.npmjs.com/package/@github/copilot-sdk/v/1.0.34).
+Links: [user sign-in in the SDK](https://docs.github.com/en/copilot/how-tos/copilot-sdk/auth/authenticate), [CLI sign-in command](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference), [pinned SDK version](https://www.npmjs.com/package/@github/copilot-sdk/v/1.0.34).

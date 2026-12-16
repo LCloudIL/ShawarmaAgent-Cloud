@@ -1,31 +1,31 @@
-# Согласование исходящего сообщения
+# Approving an outgoing message
 
-**Только владелец, только один личный чат Telegram.** На сервере API используются существующие `TELEGRAM_BOT_TOKEN` и `TELEGRAM_CHAT_ID`. Укажите положительный числовой ID личного чата владельца, самостоятельно проверьте его и начните диалог с ботом. При отсутствии настроек, отрицательном ID группы или канала отправка отключена. Сервер не проверяет личность получателя через Telegram. Настройки [уведомлений о статусе](NOTIFICATIONS.md) не являются согласием на передачу текста.
+**Owner only, one personal Telegram chat only.** The API server uses the existing `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`. Specify the positive numeric ID of the owner's personal chat, verify it yourself, and start a conversation with the bot. If the settings are missing, or the ID is a negative group or channel ID, sending is disabled. The server does not verify the recipient's identity through Telegram. The [status notification](NOTIFICATIONS.md) settings are not consent to transfer text.
 
-1. В текущем чате выберите готовый ответ из последних 30, оставьте нужный фрагмент или введите свой текст (1–4096 знаков). Отредактированный текст, который не является точным фрагментом ответа, сохраняется как самостоятельный черновик.
-2. Нажмите «Создать запрос без отправки». В разделе «На проверке» прочитайте весь текст, включая прокручиваемую часть, и сверьте ID адресата. Не передавайте пароли, токены и чужие персональные данные. Просмотр и создание запроса не обращаются к Telegram.
-3. Для отправки отметьте согласие именно у нужного запроса и нажмите «Отправить». Либо отклоните запрос. Через 15 минут без решения он истечёт. Для исправления отклоните исходный запрос и создайте новый: изменять сохранённый текст нельзя. До 20 активных запросов на чат.
+1. In the current chat, choose a finished reply from the last 30, keep the fragment you need, or enter your own text (1–4096 characters). Edited text that is not an exact fragment of the reply is saved as a standalone draft.
+2. Click "Create request without sending". In the "Under review" section, read the entire text, including the scrollable part, and check the recipient ID. Do not transfer passwords, tokens, or other people's personal data. Viewing and creating a request do not contact Telegram.
+3. To send, check the consent box for exactly the request you want and click "Send". Or reject the request. After 15 minutes without a decision, it expires. To fix it, reject the original request and create a new one: saved text cannot be edited. Up to 20 active requests per chat.
 
-Передаётся ровно показанный текст, без заголовка, истории, разметки, файлов или предпросмотра ссылок. Используется один HTTPS POST к `api.telegram.org` (`sendMessage`), без перенаправлений. Сам Telegram может изменить отображение текста, например выделить ссылки. Произвольных команд, адресов и фоновой отправки нет.
+Exactly the text shown is transferred, with no title, history, markup, files, or link preview. A single HTTPS POST to `api.telegram.org` (`sendMessage`) is used, with no redirects. Telegram itself may change how the text is displayed, for example by highlighting links. There are no arbitrary commands, addresses, or background sending.
 
-## Решения и сбои
+## Decisions and failures
 
-Журнал показывает до 50 записей вместе с активными запросами. PostgreSQL хранит снимок текста и адресата, источник, время создания и истечения, время решения, результат и время завершения попытки. Активные записи идут первыми. Истечение вычисляется по часам PostgreSQL; фонового обработчика нет. Журнал не является защищённым от администратора БД хранилищем. Записи и текст сохраняются до удаления чата, могут попасть в резервную копию. Защитите БД и резервные копии, не включайте журналирование HTTP-тел, параметров SQL или отладку TLS-клиента. Модуль не записывает токен, URL с токеном, сетевые исключения или ответы Telegram в журнал.
+The log shows up to 50 records together with active requests. PostgreSQL stores a snapshot of the text and recipient, the source, creation and expiry times, decision time, result, and attempt completion time. Active records come first. Expiry is computed from the PostgreSQL clock; there is no background handler. The log is not storage protected from a database administrator. Records and text are kept until the chat is deleted and may end up in a backup. Protect the database and backups; do not enable logging of HTTP bodies, SQL parameters, or TLS client debugging. The module does not write the token, the URL with the token, network exceptions, or Telegram responses to the log.
 
-- `pending` — решение ещё не принято; `expired` — срок истёк; `rejected` — отклонено владельцем.
-- `sent` — Telegram подтвердил приём для указанного чата, не прочтение. `failed` — Telegram явно отказал.
-- `unknown` — решение уже зафиксировано, подтверждения нет. Попытка могла ещё выполняться, прерваться до отправки или завершиться без ответа. **Проверьте Telegram и обновите журнал. Не повторяйте отправку.**
+- `pending` — no decision yet; `expired` — the deadline has passed; `rejected` — rejected by the owner.
+- `sent` — Telegram confirmed receipt for the specified chat, not that it was read. `failed` — Telegram explicitly refused.
+- `unknown` — the decision is already recorded, but there is no confirmation. The attempt may still have been running, may have been interrupted before sending, or may have finished without a response. **Check Telegram and refresh the log. Do not resend.**
 
-Сервер блокирует строку запроса, проверяет срок и HMAC, связывающий запрос с чатом, источником, текстом, сроком, ботом и получателем. После смены бота или адресата старое согласие использовать нельзя. До сетевого вызова сервер фиксирует `unknown` отдельной транзакцией. Ни повторный клик, ни параллельный запрос, ни перезапуск не повторят попытку. Это не гарантия доставки. В том же чате приложения нельзя создать идентичный запрос для того же получателя, пока есть запись `pending` или `unknown` с таким текстом. Дедупликация не распространяется на другой текст, другой чат приложения или восстановление из старой резервной копии.
+The server locks the request row and checks the deadline and the HMAC binding the request to the chat, source, text, deadline, bot, and recipient. After the bot or recipient changes, old consent cannot be used. Before the network call, the server records `unknown` in a separate transaction. Neither a repeated click, nor a parallel request, nor a restart will repeat the attempt. This is not a delivery guarantee. In the same app chat, you cannot create an identical request for the same recipient while a `pending` or `unknown` record with that text exists. Deduplication does not extend to different text, a different app chat, or restoration from an old backup.
 
-## Подключение и API
+## Integration and API
 
-`approvals.init(c)` создаёт таблицу и индекс; `approvals.install(app, db, owner)` добавляет маршруты с единой проверкой владельца. Интерфейс — `<Approvals chatId={chatId} />`. Вызов `approvals.create_draft(c, cid, body) -> str` сохраняет только запрос в транзакции вызывающего кода, возвращает его ID; при недоступной конфигурации выбрасывает `HTTPException(409)`.
+`approvals.init(c)` creates the table and index; `approvals.install(app, db, owner)` adds routes with a single owner check. The UI is `<Approvals chatId={chatId} />`. The call `approvals.create_draft(c, cid, body) -> str` saves only the request in the caller's transaction and returns its ID; if the configuration is unavailable, it raises `HTTPException(409)`.
 
-Относительно `/api/approvals/{cid}`:
+Relative to `/api/approvals/{cid}`:
 
-- `GET` → `{destination, jobs, records}`. У активного запроса есть `seal` и `can_send`. `GET /jobs/{jid}` → `{body}` только для `done` текущего чата.
-- `POST` с `{body, job_id?}` → `201 {id}`. При передаче `job_id` текст должен быть точным фрагментом результата.
-- `POST /{id}/confirm` с `{seal, consent: true}` или `POST /{id}/reject` с `{seal, consent: false}` → `{status}`. Неизвестные поля и подмена типа согласия не допускаются. Не повторяйте POST при потере ответа.
+- `GET` → `{destination, jobs, records}`. An active request has `seal` and `can_send`. `GET /jobs/{jid}` → `{body}` only for a `done` job in the current chat.
+- `POST` with `{body, job_id?}` → `201 {id}`. When `job_id` is passed, the text must be an exact fragment of the result.
+- `POST /{id}/confirm` with `{seal, consent: true}` or `POST /{id}/reject` with `{seal, consent: false}` → `{status}`. Unknown fields and consent type substitution are not allowed. Do not repeat the POST if the response is lost.
 
-Проверка из каталога `backend`: `python -m unittest -v test_approvals` (локальный `pgserver`, HTTPS полностью подменён).
+Check from the `backend` directory: `python -m unittest -v test_approvals` (local `pgserver`, HTTPS fully mocked).

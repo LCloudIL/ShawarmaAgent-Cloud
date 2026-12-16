@@ -54,7 +54,7 @@ try {
     { action: "type", value: "secret123" },
     { action: "key", value: "Enter" },
     { action: "extend", value: "" },
-    { action: "save_session", value: "Мой логин" },
+    { action: "save_session", value: "My login" },
     { action: "finish", value: "" },
   ];
   let idx = 0;

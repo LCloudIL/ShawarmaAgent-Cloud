@@ -317,7 +317,7 @@ TEMPLATES: list[dict] = [
         "allow_http": True,
         "key_url": "https://ollama.com/",
         "endpoints": [
-            {"kind": "chat", "protocol": "openai", "base_url": "http://localhost:11434/v1", "append_v1": True, "region": None, "plan": "local", "plan_label": "Локальный сервер"},
+            {"kind": "chat", "protocol": "openai", "base_url": "http://localhost:11434/v1", "append_v1": True, "region": None, "plan": "local", "plan_label": "Local server"},
         ],
     },
     {
@@ -329,7 +329,7 @@ TEMPLATES: list[dict] = [
         "allow_http": True,
         "key_url": "https://lmstudio.ai/",
         "endpoints": [
-            {"kind": "chat", "protocol": "openai", "base_url": "http://localhost:1234/v1", "append_v1": True, "region": None, "plan": "local", "plan_label": "Локальный сервер"},
+            {"kind": "chat", "protocol": "openai", "base_url": "http://localhost:1234/v1", "append_v1": True, "region": None, "plan": "local", "plan_label": "Local server"},
         ],
     },
 ]

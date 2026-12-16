@@ -59,16 +59,16 @@ export default function UsageStatsSheet({
   );
 
   return (
-    <Sheet open={open} onClose={onClose} title="Аналитика расходов" backLabel={backLabel} fullscreen>
+    <Sheet open={open} onClose={onClose} title="Spending analytics" backLabel={backLabel} fullscreen>
       <div style={{ display: "grid", gap: 12 }} data-testid="usage-stats-sheet">
         <SegmentedControl<"7" | "30" | "90">
-          label="Период"
+          label="Period"
           value={days}
           onChange={setDays}
           options={[
-            { value: "7", label: "7 дней" },
-            { value: "30", label: "30 дней" },
-            { value: "90", label: "90 дней" },
+            { value: "7", label: "7 days" },
+            { value: "30", label: "30 days" },
+            { value: "90", label: "90 days" },
           ]}
         />
 
@@ -82,30 +82,30 @@ export default function UsageStatsSheet({
           <>
             <div className="rc6-kpi-grid">
               <div className="rc6-kpi">
-                <span>Запросов</span>
+                <span>Requests</span>
                 <strong>{data.summary.calls}</strong>
               </div>
               <div className="rc6-kpi">
-                <span>Расход</span>
+                <span>Spending</span>
                 <strong>${data.summary.cost_usd.toFixed(4)}</strong>
               </div>
               <div className="rc6-kpi">
-                <span>Токены</span>
+                <span>Tokens</span>
                 <strong>
                   {fmtTok(data.summary.input_tokens + data.summary.output_tokens)}
                 </strong>
               </div>
               <div className="rc6-kpi green">
-                <span>Экономия кеша</span>
+                <span>Cache savings</span>
                 <strong>${data.summary.cache_saved_usd.toFixed(4)}</strong>
               </div>
             </div>
 
-            <Section title="Динамика по дням">
+            <Section title="Daily trend">
               <div className="rc6-chart-box">
                 {data.daily.length === 0 ? (
                   <p style={{ color: "var(--ios-label-secondary)", fontSize: 13, margin: 0 }}>
-                    За выбранный период запросов ещё не было.
+                    No requests in the selected period yet.
                   </p>
                 ) : (
                   <svg
@@ -148,16 +148,16 @@ export default function UsageStatsSheet({
                 <Row
                   icon={<Sparkles />}
                   iconBg="#34c759"
-                  title="Прочитано из кеша"
-                  subtitle={`Записано: ${fmtTok(data.summary.cache_creation_tokens)} · Сэкономлено ≈ $${data.summary.cache_saved_usd.toFixed(4)}`}
+                  title="Read from cache"
+                  subtitle={`Written: ${fmtTok(data.summary.cache_creation_tokens)} · Saved ≈ $${data.summary.cache_saved_usd.toFixed(4)}`}
                   value={fmtTok(data.summary.cache_read_tokens)}
                 />
               </Section>
             )}
 
-            <Section title="По моделям">
+            <Section title="By model">
               {data.by_model.length === 0 ? (
-                <Row title="Нет данных" />
+                <Row title="No data" />
               ) : (
                 data.by_model.map((m) => (
                   <Row
@@ -165,21 +165,21 @@ export default function UsageStatsSheet({
                     icon={<Cpu />}
                     iconBg="#5856d6"
                     title={m.model}
-                    subtitle={`${m.provider} · ${m.calls} вызов. · ${fmtTok(m.input_tokens + m.output_tokens)} ток.`}
+                    subtitle={`${m.provider} · ${m.calls} calls · ${fmtTok(m.input_tokens + m.output_tokens)} tok.`}
                     value={`$${m.cost.toFixed(4)}`}
                   />
                 ))
               )}
             </Section>
 
-            <Section title="По провайдерам">
+            <Section title="By provider">
               {data.by_provider.map((p) => (
                 <Row
                   key={p.provider}
                   icon={<Layers />}
                   iconBg="#007aff"
                   title={p.provider}
-                  subtitle={`${p.calls} запросов`}
+                  subtitle={`${p.calls} requests`}
                   value={`$${p.cost.toFixed(4)}`}
                 />
               ))}

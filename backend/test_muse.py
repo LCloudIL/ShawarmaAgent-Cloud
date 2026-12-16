@@ -27,13 +27,13 @@ class Muse(unittest.TestCase):
         fake = patch.object(provider.httpx, "post", autospec=True)
         self.post = fake.start()
         self.addCleanup(fake.stop)
-        self.msg = [{"role": "user", "content": "Привет"}]
+        self.msg = [{"role": "user", "content": "Hello"}]
         self.reply = {
             "choices": [
                 {
                     "finish_reason": "stop",
                     "message": {
-                        "content": "Ответ",
+                        "content": "Reply",
                         "reasoning_content": "not for chat",
                     },
                 }
@@ -50,7 +50,7 @@ class Muse(unittest.TestCase):
         self.assertEqual(provider.sources()["muse_api"], "muse")
         for model in provider.MUSE_MODELS:
             result = provider.generate(self.msg, source="muse_api", model=model)
-            self.assertEqual(result, "Ответ")
+            self.assertEqual(result, "Reply")
             self.assertEqual(result.tokens, (6, 10))
             args, kw = self.post.call_args
             self.assertEqual(args, ("https://api.meta.ai/v1/chat/completions",))
@@ -66,7 +66,7 @@ class Muse(unittest.TestCase):
         )
         self.assertEqual(provider.defaults(), ("muse", "muse-spark-1.3"))
         self.assertTrue(monitor._services()["model"])
-        self.assertEqual(provider.generate(self.msg), "Ответ")
+        self.assertEqual(provider.generate(self.msg), "Reply")
         self.assertNotIn("muse_api", provider.sources())
 
     def test_no_fallback(self):
@@ -142,7 +142,7 @@ class Muse(unittest.TestCase):
                         422,
                     )
                     self.assertEqual(api.put(path, json=payload).status_code, 200)
-                    self.assertEqual(models_ui.generate(db, "a", self.msg), "Ответ")
+                    self.assertEqual(models_ui.generate(db, "a", self.msg), "Reply")
                     state = api.get(path).json()
                     self.assertEqual(state["last"]["model"], "muse-wonder-1.0")
                     self.assertAlmostEqual(float(state["totals"]["spent"]), 0.000026)

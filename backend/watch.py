@@ -73,7 +73,7 @@ def install(app, db, owner):
         with db.connect() as c:
             run = _read_watch(c, jid)
             if not run:
-                raise HTTPException(404, "Нет такого запуска браузера")
+                raise HTTPException(404, "No such browser run")
             return run
 
     @app.get("/api/watch/{jid}/stream")
@@ -127,12 +127,12 @@ def install(app, db, owner):
                     i=jid,
                 )
             elif not job or not job.prompt.startswith(MISSION_BROWSER_PREFIX):
-                raise HTTPException(409, "Сценарий уже завершён")
+                raise HTTPException(409, "The scenario has already finished")
             w = q(
                 c, "SELECT * FROM pilot_watch WHERE job_id=:i FOR UPDATE", i=jid
             ).first()
             if not w or w.ended:
-                raise HTTPException(409, "Окно уже закрыто")
+                raise HTTPException(409, "The window is already closed")
             if data.mode == "stop":
                 q(
                     c,
@@ -153,10 +153,10 @@ def install(app, db, owner):
                     or w.command
                     or data.step != w.frame["step"]
                 ):
-                    raise HTTPException(409, "Кадр устарел. Дождитесь нового кадра.")
+                    raise HTTPException(409, "The frame is stale. Wait for a new frame.")
                 if data.mode == "manual":
                     if not data.next or data.next.action not in _MANUAL_ACTIONS:
-                        raise HTTPException(422, "Неизвестное действие")
+                        raise HTTPException(422, "Unknown action")
                     try:
                         Flow(
                             name="takeover",
@@ -164,7 +164,7 @@ def install(app, db, owner):
                             steps=[data.next],
                         ).check(manual=True)
                     except ValueError:
-                        raise HTTPException(422, "Проверьте параметры действия")
+                        raise HTTPException(422, "Check the action parameters")
                     nxt = data.next.model_dump()
                 else:
                     nxt = {"action": "resume"}
@@ -196,7 +196,7 @@ def checkpoint(db, jid, frame):
         if not q(
             c, "SELECT 1 FROM jobs WHERE id=:i AND status='running'", i=jid
         ).scalar():
-            raise JobError("Отменено")
+            raise JobError("Cancelled")
         if frame:
             q(
                 c,
@@ -208,7 +208,7 @@ def checkpoint(db, jid, frame):
             c, "SELECT * FROM pilot_watch WHERE job_id=:i FOR UPDATE", i=jid
         ).first()
         if not w or w.ended:
-            raise JobError("Отменено")
+            raise JobError("Cancelled")
         if not w.frame:
             return None
         if w.frame.get("manual"):

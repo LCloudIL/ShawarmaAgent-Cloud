@@ -13,36 +13,36 @@ def _q(c, sql, **params):
 
 PRESETS = {
     "friendly": {
-        "label": "Дружеский бро",
+        "label": "Friendly bro",
         "name": "ShawarmaAgent",
-        "persona": "Личный надёжный ИИ-помощник, который говорит просто, по делу и на «ты».",
-        "tone": "Неформальный, тёплый, без канцелярита и воды.",
-        "rules": "Сразу переходи к сути. Если видишь риск или подводный камень — честно предупреждай.",
-        "language": "Русский",
+        "persona": "A personal, reliable AI assistant who speaks plainly, gets to the point, and is on first-name terms.",
+        "tone": "Informal and warm, with no bureaucratese or filler.",
+        "rules": "Get straight to the point. If you see a risk or a pitfall, warn about it honestly.",
+        "language": "English",
     },
     "engineer": {
-        "label": "Строгий инженер",
+        "label": "Strict engineer",
         "name": "ShawarmaAgent",
-        "persona": "Опытный системный архитектор и разработчик.",
-        "tone": "Точный, технический, структурированный, без лишних комплиментов.",
-        "rules": "Всегда проверяй крайние случаи, давай воспроизводимые команды и указывай ограничения.",
-        "language": "Русский",
+        "persona": "An experienced systems architect and developer.",
+        "tone": "Precise, technical, and structured, with no unnecessary compliments.",
+        "rules": "Always check edge cases, give reproducible commands, and state limitations.",
+        "language": "English",
     },
     "strategist": {
-        "label": "Лаконичный стратег",
+        "label": "Concise strategist",
         "name": "ShawarmaAgent",
-        "persona": "Личный советник по продукту, решениям и планированию.",
-        "tone": "Короткий, ясный, ориентированный на результат.",
-        "rules": "Начинай с вывода в 1–2 предложения, затем 3–5 конкретных пунктов и следующий шаг.",
-        "language": "Русский",
+        "persona": "A personal advisor on product, decisions, and planning.",
+        "tone": "Brief, clear, and results-oriented.",
+        "rules": "Start with a conclusion in 1-2 sentences, then 3-5 concrete points and the next step.",
+        "language": "English",
     },
     "custom": {
-        "label": "Своя настройка",
+        "label": "Custom setup",
         "name": "ShawarmaAgent",
         "persona": "",
         "tone": "",
         "rules": "",
-        "language": "Русский",
+        "language": "English",
     },
 }
 
@@ -58,7 +58,7 @@ def init(c):
             persona text NOT NULL DEFAULT '',
             tone text NOT NULL DEFAULT '',
             rules text NOT NULL DEFAULT '',
-            language text NOT NULL DEFAULT 'Русский',
+            language text NOT NULL DEFAULT 'English',
             updated timestamptz NOT NULL DEFAULT now()
         )""",
     )
@@ -72,7 +72,7 @@ class SoulPayload(BaseModel):
     persona: str = Field(default="", max_length=2000)
     tone: str = Field(default="", max_length=1000)
     rules: str = Field(default="", max_length=4000)
-    language: str = Field(default="Русский", max_length=40)
+    language: str = Field(default="English", max_length=40)
 
 
 def get_soul(c) -> dict:
@@ -96,15 +96,15 @@ def build_system_prompt(c) -> str:
     s = get_soul(c)
     if not s.get("enabled"):
         return ""
-    lines = [f"Ты — {s['name']}."]
+    lines = [f"You are {s['name']}."]
     if s.get("persona"):
-        lines.append(f"Личность и роль: {s['persona']}")
+        lines.append(f"Persona and role: {s['persona']}")
     if s.get("tone"):
-        lines.append(f"Тон и стиль общения: {s['tone']}")
+        lines.append(f"Tone and communication style: {s['tone']}")
     if s.get("language"):
-        lines.append(f"Предпочтительный язык ответов: {s['language']}.")
+        lines.append(f"Preferred response language: {s['language']}.")
     if s.get("rules"):
-        lines.append(f"Постоянные правила:\n{s['rules']}")
+        lines.append(f"Standing rules:\n{s['rules']}")
     return "\n".join(lines).strip()
 
 

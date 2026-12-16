@@ -65,7 +65,7 @@ class Settings(BaseModel):
     # Empty id creates a new profile. Existing connections/models are immutable.
     id: str = Field(pattern=r"^(default|[a-f0-9]{32})?$")
     name: str = Field(
-        default="Профиль", min_length=1, max_length=48, pattern=r"^[^\x00-\x1f]+$"
+        default="Profile", min_length=1, max_length=48, pattern=r"^[^\x00-\x1f]+$"
     )
     source: str = Field(default="default", max_length=64)
     model: str = Field(
@@ -97,7 +97,7 @@ def _active_default_model(c):
 
 def _lock(c, cid):
     if not q(c, "SELECT 1 FROM chats WHERE id=:cid", cid=cid).scalar():
-        raise HTTPException(404, "Чат не найден")
+        raise HTTPException(404, "Chat not found")
     q(
         c,
         "INSERT INTO model_settings(chat_id) VALUES(:cid) ON CONFLICT DO NOTHING",
@@ -112,7 +112,7 @@ def _profiles(c, cid):
     default_model = _active_default_model(c)
     default = dict(
         id="default",
-        name="По умолчанию",
+        name="Default",
         source="default",
         model=default_model,
         input_rate=None,
@@ -150,7 +150,7 @@ def install(app, db, owner):
     def read(chat_id: str, auth=Depends(owner)):
         with db.begin() as c:
             if not q(c, "SELECT 1 FROM chats WHERE id=:cid", cid=chat_id).scalar():
-                raise HTTPException(404, "Чат не найден")
+                raise HTTPException(404, "Chat not found")
             s = q(
                 c, "SELECT * FROM model_settings WHERE chat_id=:cid", cid=chat_id
             ).first()
@@ -201,7 +201,7 @@ def install(app, db, owner):
             vault_meta = provider_vault.vault_sources(c)
             profile = profiles.get(data.id)
             if data.id and not profile:
-                raise HTTPException(404, "Нет такого профиля")
+                raise HTTPException(404, "No such profile")
             if not data.id:
                 if (
                     len(profiles) >= 32
@@ -209,12 +209,12 @@ def install(app, db, owner):
                     or ".." in data.model
                     or "//" in data.model
                 ):
-                    raise HTTPException(422, "Укажите модель. Максимум 32 профиля.")
+                    raise HTTPException(422, "Specify a model. Maximum 32 profiles.")
                 profile = dict(
                     id=uuid4().hex, name=data.name, source=data.source, model=data.model
                 )
             if profile["source"] not in sources:
-                raise HTTPException(422, "Подключение недоступно")
+                raise HTTPException(422, "Connection unavailable")
             # Enforce official Muse model list only when using the official Muse endpoint without custom URL
             is_official_muse = sources.get(profile["source"]) == "muse" and (
                 not profile["source"].startswith("vault:")
@@ -224,7 +224,7 @@ def install(app, db, owner):
             )
             if is_official_muse and profile["model"] not in provider.MUSE_MODELS:
                 raise HTTPException(
-                    422, "Выберите поддерживаемую модель Muse Standard."
+                    422, "Choose a supported Muse Standard model."
                 )
             if sources.get(profile["source"]) in subscriptions.NAMES and (
                 data.budget is not None
@@ -233,13 +233,13 @@ def install(app, db, owner):
             ):
                 raise HTTPException(
                     422,
-                    "Для подписки действуют лимиты сервиса. Не задавайте тарифы API и лимит USD.",
+                    "Subscription service limits apply. Do not set API rates or a USD limit.",
                 )
             if (data.input_rate is None) != (data.output_rate is None) or (
                 data.budget is not None and data.input_rate is None
             ):
                 raise HTTPException(
-                    422, "Укажите обе цены. Для лимита они обязательны."
+                    422, "Specify both prices. They are required for a limit."
                 )
             profile.update(input_rate=data.input_rate, output_rate=data.output_rate)
             q(
@@ -267,7 +267,7 @@ def install(app, db, owner):
         with db.begin() as c:
             s = _lock(c, chat_id)
             if profile_id in ("default", s.selected):
-                raise HTTPException(409, "Нельзя удалить активный или основной профиль")
+                raise HTTPException(409, "Cannot delete the active or default profile")
             q(
                 c,
                 "DELETE FROM model_profiles WHERE chat_id=:cid AND id=:id",
@@ -787,7 +787,7 @@ def generate(
             if vault_conn is None:
                 if strict:
                     raise provider.ProviderError(
-                        "Подключение или модель специалиста недоступны."
+                        "The specialist connection or model is unavailable."
                     )
                 # Settings point at a deleted provider/model: keep the chat
                 # working on its current model instead of failing every job.
@@ -805,7 +805,7 @@ def generate(
         ):
             # For an override this fires before any provider call when the
             # tariff of the specialist model is unknown.
-            raise BudgetError("Проверьте лимит и тариф в настройках модели.")
+            raise BudgetError("Check the limit and rate in the model settings.")
 
         if forced:
             name = sources.get(p["source"]) or pid
@@ -820,7 +820,7 @@ def generate(
                 if p["source"].startswith("vault:"):
                     vault_conn = provider_vault.get_decrypted(c, p["source"][6:])
                     if not vault_conn:
-                        raise provider.ProviderError("Подключение провайдера было удалено.")
+                        raise provider.ProviderError("The provider connection was deleted.")
                 elif s.selected == "default":
                     vault_conn = provider_vault.get_default(c)
 

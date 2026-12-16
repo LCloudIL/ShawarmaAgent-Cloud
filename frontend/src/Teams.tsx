@@ -33,11 +33,11 @@ type CatalogModel = {
   hidden: boolean;
 };
 const labels = {
-  running: "В работе",
-  done: "Готово",
-  failed: "Ошибка",
-  timeout: "Время вышло",
-  busy: "Нет свободных слотов",
+  running: "Running",
+  done: "Done",
+  failed: "Error",
+  timeout: "Timed out",
+  busy: "No free slots",
 };
 type Step = {
   job_id: string;
@@ -72,7 +72,7 @@ async function api(path: string, method = "GET", body?: object) {
     throw Error(
       typeof data?.detail === "string"
         ? data.detail
-        : "Не удалось загрузить данные. Проверьте поля и повторите попытку.",
+        : "Failed to load data. Check the fields and try again.",
     );
   return data;
 }
@@ -104,7 +104,7 @@ function Panel({ chatId }: { chatId: string }) {
         if (live) {
           setProviders([]);
           setError(
-            "Не удалось загрузить провайдеров. Модель специалиста выбрать нельзя, пока каталог недоступен.",
+            "Failed to load providers. A specialist model cannot be chosen while the catalog is unavailable.",
           );
         }
       });
@@ -136,7 +136,7 @@ function Panel({ chatId }: { chatId: string }) {
       .catch(() => {
         if (live) {
           setCatalog([]);
-          setError("Не удалось загрузить каталог моделей провайдера.");
+          setError("Failed to load the provider model catalog.");
         }
       });
     return () => {
@@ -158,7 +158,7 @@ function Panel({ chatId }: { chatId: string }) {
       setError(
         e instanceof Error && e.name === "Error"
           ? e.message
-          : "Проверьте подключение и повторите попытку.",
+          : "Check your connection and try again.",
       );
     } finally {
       setBusy(false);
@@ -167,8 +167,8 @@ function Panel({ chatId }: { chatId: string }) {
   useEffect(() => {
     void update();
   }, [chatId]);
-  // Полный payload профиля: PUT принимает enabled и model_chain наряду
-  // с остальными полями, поэтому toggle из списка шлёт тот же набор.
+  // Full profile payload: PUT accepts enabled and model_chain along
+  // with the other fields, so the toggle in the list sends the same set.
   const profilePayload = (p: Profile) => ({
     name: p.name,
     members: p.members,
@@ -177,7 +177,7 @@ function Panel({ chatId }: { chatId: string }) {
     provider_id: p.instructions === null ? null : p.provider_id || null,
     model_id: p.instructions === null ? null : p.model_id || null,
     enabled: p.enabled ?? true,
-    // У команд цепочки быть не может (backend отклоняет непустую).
+    // Teams cannot have a chain (the backend rejects a non-empty one).
     model_chain: p.instructions === null ? [] : (p.model_chain ?? []),
   });
   const moveInChain = (index: number, delta: number) => {
@@ -215,17 +215,17 @@ function Panel({ chatId }: { chatId: string }) {
         <div role="alert">
           {error}
           <button type="button" disabled={busy} onClick={() => update()}>
-            Обновить
+            Refresh
           </button>
         </div>
       )}
       {!state ? (
-        busy && <p>Загрузка…</p>
+        busy && <p>Loading…</p>
       ) : (
         <>
           {chatId ? (
             <label>
-              Исполнитель в этом чате
+              Executor in this chat
               <select
                 disabled={busy || !!draft}
                 value={
@@ -247,16 +247,16 @@ function Panel({ chatId }: { chatId: string }) {
                 }
               >
                 <option value="none">
-                  Обычный ответ · отключить наследование
+                  Regular reply · disable inheritance
                 </option>
                 <option value="default:inherit">
-                  Наследовать глобальный выбор
+                  Inherit the global choice
                 </option>
                 {state.default?.enabled &&
                   state.default.profile_id &&
                   profiles.some((p) => p.id === state.default!.profile_id) && (
                     <option value={`default:${state.default.profile_id}`}>
-                      По умолчанию ·{" "}
+                      Default ·{" "}
                       {
                         profiles.find((p) => p.id === state.default!.profile_id)
                           ?.name
@@ -264,21 +264,21 @@ function Panel({ chatId }: { chatId: string }) {
                     </option>
                   )}
                 {agents.length > 0 && (
-                  <optgroup label="Специалисты">
+                  <optgroup label="Specialists">
                     {agents.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.name}
-                        {p.enabled === false ? " · выключен" : ""}
+                        {p.enabled === false ? " · disabled" : ""}
                       </option>
                     ))}
                   </optgroup>
                 )}
                 {teams.length > 0 && (
-                  <optgroup label="Команды">
+                  <optgroup label="Teams">
                     {teams.map((p) => (
                       <option key={p.id} value={p.id}>
-                        {p.name} · {p.members.length} чел.
-                        {p.enabled === false ? " · выключена" : ""}
+                        {p.name} · {p.members.length} people
+                        {p.enabled === false ? " · disabled" : ""}
                       </option>
                     ))}
                   </optgroup>
@@ -286,14 +286,14 @@ function Panel({ chatId }: { chatId: string }) {
               </select>
             </label>
           ) : (
-            <p>Откройте сохранённый чат, чтобы назначить исполнителя.</p>
+            <p>Open a saved chat to assign an executor.</p>
           )}
           {chatId && (
             <p>
               {current?.members.length
-                ? `До ${current.members.length + 1} вызовов модели: параллельные ответы и синтез.`
-                : "Один вызов модели."}{" "}
-              Выбор действует при запуске, в том числе по расписанию.
+                ? `Up to ${current.members.length + 1} model calls: parallel replies and synthesis.`
+                : "One model call."}{" "}
+              The choice applies at run time, including on a schedule.
             </p>
           )}
           <div className="mt-tabs">
@@ -309,29 +309,29 @@ function Panel({ chatId }: { chatId: string }) {
                   if (t === "trace") void update();
                 }}
               >
-                {["Агенты", "Команды", "Запуски"][i]}
+                {["Agents", "Teams", "Runs"][i]}
               </button>
             ))}
           </div>
           {tab === "trace" ? (
             <>
               <div className="mt-row">
-                <p>Последние 50 шагов · фрагменты до 4 000 знаков</p>
+                <p>Latest 50 steps · fragments up to 4,000 characters</p>
                 <button
                   type="button"
-                  aria-label="Обновить запуски"
+                  aria-label="Refresh runs"
                   disabled={busy}
                   onClick={() => update()}
                 >
                   <RefreshCw />
                 </button>
               </div>
-              {!runs.size && <p>В этом чате ещё нет запусков специалистов.</p>}
+              {!runs.size && <p>No specialist runs in this chat yet.</p>}
               {[...runs].map(([id, steps]) => (
                 <details key={id} className="mt-card">
                   <summary>
                     {steps[0].profile} ·{" "}
-                    {new Date(steps[0].created_at).toLocaleString("ru-RU")}
+                    {new Date(steps[0].created_at).toLocaleString("en-US")}
                     <p>{steps[0].prompt}</p>
                   </summary>
                   {steps.map((s) => (
@@ -339,9 +339,9 @@ function Panel({ chatId }: { chatId: string }) {
                       <summary>
                         {s.step}. {s.name} · {labels[s.status]}{" "}
                         {s.elapsed_ms !== null &&
-                          `· ${(s.elapsed_ms / 1000).toFixed(1)} с`}
+                          `· ${(s.elapsed_ms / 1000).toFixed(1)} s`}
                       </summary>
-                      <div className="mt-text">{s.output || "Нет ответа"}</div>
+                      <div className="mt-text">{s.output || "No reply"}</div>
                     </details>
                   ))}
                 </details>
@@ -359,26 +359,26 @@ function Panel({ chatId }: { chatId: string }) {
               }}
             >
               <label>
-                {team ? "Название команды" : "Имя специалиста"}
+                {team ? "Team name" : "Specialist name"}
                 <input
                   required
                   disabled={busy}
                   maxLength={60}
                   value={draft.name}
-                  placeholder={team ? "Редколлегия" : "Редактор"}
+                  placeholder={team ? "Editorial board" : "Editor"}
                   onChange={(e) => edit({ ...draft, name: e.target.value })}
                 />
               </label>
               <label>
-                Описание · {draft.description?.length ?? 0} / 200
+                Description · {draft.description?.length ?? 0} / 200
                 <input
                   disabled={busy}
                   maxLength={200}
                   value={draft.description ?? ""}
                   placeholder={
                     team
-                      ? "Когда использовать эту команду"
-                      : "Когда использовать этого специалиста"
+                      ? "When to use this team"
+                      : "When to use this specialist"
                   }
                   onChange={(e) =>
                     edit({ ...draft, description: e.target.value })
@@ -395,7 +395,7 @@ function Panel({ chatId }: { chatId: string }) {
                     edit({ ...draft, enabled: e.target.checked })
                   }
                 />
-                Включён
+                Enabled
                 {draft.builtin_key && (
                   <span
                     style={{
@@ -406,18 +406,18 @@ function Panel({ chatId }: { chatId: string }) {
                       color: "var(--muted, #c9b8ab)",
                     }}
                   >
-                    Встроенный
+                    Built-in
                   </span>
                 )}
                 <small>
-                  Выключенный {team ? "профиль команды" : "специалист"} не
-                  участвует в запусках.
+                  A disabled {team ? "team profile" : "specialist"} does not
+                  take part in runs.
                 </small>
               </label>
               {!team && (
                 <>
                   <label>
-                    Провайдер модели
+                    Model provider
                     <select
                       disabled={busy}
                       value={draft.provider_id ?? ""}
@@ -429,7 +429,7 @@ function Panel({ chatId }: { chatId: string }) {
                         })
                       }
                     >
-                      <option value="">Модель чата</option>
+                      <option value="">Chat model</option>
                       {providers.map((p) => (
                         <option key={p.id} value={p.id}>
                           {p.name}
@@ -439,7 +439,7 @@ function Panel({ chatId }: { chatId: string }) {
                   </label>
                   {draft.provider_id && (
                     <label>
-                      Модель специалиста
+                      Specialist model
                       <select
                         required
                         disabled={busy}
@@ -448,13 +448,13 @@ function Panel({ chatId }: { chatId: string }) {
                           edit({ ...draft, model_id: e.target.value || null })
                         }
                       >
-                        <option value="">Выберите модель</option>
+                        <option value="">Choose a model</option>
                         {draft.model_id &&
                           !catalog.some(
                             (m) => m.model_id === draft.model_id,
                           ) && (
                             <option value={draft.model_id}>
-                              {draft.model_id} (нет в каталоге)
+                              {draft.model_id} (not in catalog)
                             </option>
                           )}
                         {catalog.map((m) => (
@@ -467,12 +467,12 @@ function Panel({ chatId }: { chatId: string }) {
                   )}
                   <fieldset disabled={busy}>
                     <legend>
-                      Цепочка моделей · {(draft.model_chain ?? []).length} из 8
+                      Model chain · {(draft.model_chain ?? []).length} of 8
                     </legend>
                     <p>
-                      Модели по приоритету: если основная недоступна, специалист
-                      перейдёт к следующей в цепочке. Пустая цепочка — только
-                      модель выше.
+                      Models by priority: if the main one is unavailable, the specialist
+                      moves to the next one in the chain. An empty chain means only the
+                      model above.
                     </p>
                     {(draft.model_chain ?? []).map((model, i, chain) => (
                       <div
@@ -486,7 +486,7 @@ function Panel({ chatId }: { chatId: string }) {
                         <button
                           type="button"
                           disabled={i === 0}
-                          aria-label={`Выше: ${model}`}
+                          aria-label={`Up: ${model}`}
                           style={{ minWidth: 44, minHeight: 44 }}
                           onClick={() => moveInChain(i, -1)}
                         >
@@ -495,7 +495,7 @@ function Panel({ chatId }: { chatId: string }) {
                         <button
                           type="button"
                           disabled={i === chain.length - 1}
-                          aria-label={`Ниже: ${model}`}
+                          aria-label={`Down: ${model}`}
                           style={{ minWidth: 44, minHeight: 44 }}
                           onClick={() => moveInChain(i, 1)}
                         >
@@ -503,7 +503,7 @@ function Panel({ chatId }: { chatId: string }) {
                         </button>
                         <button
                           type="button"
-                          aria-label={`Убрать из цепочки: ${model}`}
+                          aria-label={`Remove from chain: ${model}`}
                           style={{ minWidth: 44, minHeight: 44 }}
                           onClick={() =>
                             edit({
@@ -519,12 +519,12 @@ function Panel({ chatId }: { chatId: string }) {
                     {draft.provider_id && catalog.length > 0 ? (
                       <div className="mt-row">
                         <select
-                          aria-label="Модель из каталога провайдера"
+                          aria-label="Model from the provider catalog"
                           style={{ flex: 1, minWidth: 0, minHeight: 44 }}
                           value={chainPick}
                           onChange={(e) => setChainPick(e.target.value)}
                         >
-                          <option value="">Модель из каталога…</option>
+                          <option value="">Model from catalog…</option>
                           {catalog
                             .filter(
                               (m) =>
@@ -545,19 +545,19 @@ function Panel({ chatId }: { chatId: string }) {
                             setChainPick("");
                           }}
                         >
-                          Добавить
+                          Add
                         </button>
                       </div>
                     ) : (
                       <p>
-                        Выберите провайдера выше, чтобы добавлять модели из его
-                        каталога, или впишите имя вручную.
+                        Choose a provider above to add models from its
+                        catalog, or type a name manually.
                       </p>
                     )}
                     <div className="mt-row">
                       <input
-                        aria-label="Имя модели вручную"
-                        placeholder="Имя модели вручную"
+                        aria-label="Model name manually"
+                        placeholder="Model name manually"
                         style={{ flex: 1, minWidth: 0, minHeight: 44 }}
                         value={chainManual}
                         autoCapitalize="off"
@@ -581,7 +581,7 @@ function Panel({ chatId }: { chatId: string }) {
                           setChainManual("");
                         }}
                       >
-                        Добавить
+                        Add
                       </button>
                     </div>
                   </fieldset>
@@ -589,7 +589,7 @@ function Panel({ chatId }: { chatId: string }) {
               )}
               {team ? (
                 <fieldset disabled={busy}>
-                  <legend>Специалисты · {draft.members.length} из 4</legend>
+                  <legend>Specialists · {draft.members.length} of 4</legend>
                   {agents.map((a) => {
                     const checked = draft.members.includes(a.id);
                     return (
@@ -608,21 +608,21 @@ function Panel({ chatId }: { chatId: string }) {
                           }
                         />
                         {a.name}
-                        {a.enabled === false ? " · выключен" : ""}
-                        {a.builtin_key ? " · встроенный" : ""}
+                        {a.enabled === false ? " · disabled" : ""}
+                        {a.builtin_key ? " · built-in" : ""}
                       </label>
                     );
                   })}
                 </fieldset>
               ) : (
                 <label>
-                  Инструкция · {draft.instructions?.length} / 3000
+                  Instructions · {draft.instructions?.length} / 3000
                   <textarea
                     required
                     disabled={busy}
                     maxLength={3000}
                     rows={5}
-                    placeholder="Проверь логику текста, предложи более ясные формулировки. Сохрани авторский тон."
+                    placeholder="Check the logic of the text and suggest clearer wording. Keep the author's tone."
                     value={draft.instructions ?? ""}
                     onChange={(e) =>
                       edit({ ...draft, instructions: e.target.value })
@@ -631,8 +631,8 @@ function Panel({ chatId }: { chatId: string }) {
                 </label>
               )}
               <p>
-                Профиль общий для всех чатов. После сохранения выберите его в
-                списке исполнителей.
+                The profile is shared across all chats. After saving, choose it in the
+                list of executors.
               </p>
               <div className="mt-row">
                 <button
@@ -647,7 +647,7 @@ function Panel({ chatId }: { chatId: string }) {
                         (!!draft.provider_id && !draft.model_id))
                   }
                 >
-                  Сохранить
+                  Save
                 </button>
                 <button
                   type="button"
@@ -657,7 +657,7 @@ function Panel({ chatId }: { chatId: string }) {
                     setError("");
                   }}
                 >
-                  Отмена
+                  Cancel
                 </button>
               </div>
             </form>
@@ -666,11 +666,11 @@ function Panel({ chatId }: { chatId: string }) {
               {chatId && (
                 <section
                   className="mt-card"
-                  aria-label="Глобальные настройки субагентов"
+                  aria-label="Global sub-agent settings"
                 >
-                  <h3>По умолчанию для всех новых и обычных чатов</h3>
+                  <h3>Default for all new and regular chats</h3>
                   <label>
-                    Глобальный исполнитель
+                    Global executor
                     <select
                       disabled={busy || !!draft}
                       value={state.default?.profile_id ?? ""}
@@ -681,7 +681,7 @@ function Panel({ chatId }: { chatId: string }) {
                         })
                       }
                     >
-                      <option value="">Обычный ответ (по умолчанию)</option>
+                      <option value="">Regular reply (default)</option>
                       {[...agents, ...teams].map((p) => (
                         <option key={p.id} value={p.id}>
                           {p.name}
@@ -701,20 +701,20 @@ function Panel({ chatId }: { chatId: string }) {
                         })
                       }
                     />{" "}
-                    Применять глобальный выбор
+                    Apply the global choice
                   </label>
                   <small>
-                    Изменение действует на следующем запуске. Явный выбор в
-                    конкретном чате всегда приоритетнее; «Обычный ответ»
-                    сохраняет override и отключает глобальное наследование в
-                    этом чате.
+                    The change applies on the next run. An explicit choice in a
+                    specific chat always takes priority; "Regular reply"
+                    keeps the override and disables global inheritance in
+                    this chat.
                   </small>
                 </section>
               )}
               <p>
                 {team
-                  ? "Объедините от 2 до 4 специалистов. Каждый получит контекст чата и выполнит свою инструкцию."
-                  : "Задайте каждому специалисту роль, описание и, при желании, собственную модель. Без выбора модели используется модель чата; синтез команды — всегда модель чата."}
+                  ? "Combine 2 to 4 specialists. Each will receive the chat context and carry out its instructions."
+                  : "Give each specialist a role, a description, and optionally its own model. Without a model choice, the chat model is used; team synthesis always uses the chat model."}
               </p>
               <button
                 className="mt-new"
@@ -738,7 +738,7 @@ function Panel({ chatId }: { chatId: string }) {
                 }
               >
                 <Plus />
-                {team ? "Собрать команду" : "Создать специалиста"}
+                {team ? "Build a team" : "Create a specialist"}
               </button>
               <button
                 type="button"
@@ -747,18 +747,18 @@ function Panel({ chatId }: { chatId: string }) {
                 onClick={() => {
                   if (
                     window.confirm(
-                      "Восстановить встроенных специалистов и команды по умолчанию? Ваши кастомные профили не тронутся.",
+                      "Restore the built-in specialists and default teams? Your custom profiles will not be touched.",
                     )
                   )
                     void update("/restore-defaults", "POST", {});
                 }}
               >
-                <RotateCcw /> Восстановить дефолтных
+                <RotateCcw /> Restore defaults
               </button>
               {team && agents.length < 2 && (
-                <p>Сначала создайте двух специалистов на вкладке «Агенты».</p>
+                <p>First create two specialists on the "Agents" tab.</p>
               )}
-              {profiles.length >= 50 && <p>Достигнут лимит в 50 профилей.</p>}
+              {profiles.length >= 50 && <p>The limit of 50 profiles has been reached.</p>}
               {(team ? teams : agents).map((p) => (
                 <div
                   className="mt-card mt-row"
@@ -768,8 +768,8 @@ function Panel({ chatId }: { chatId: string }) {
                   {team ? <UsersRound /> : <UserRound />}
                   <div className="mt-main">
                     {p.name}
-                    {p.id === state.selected && <b> · выбран</b>}
-                    {p.enabled === false && <b> · выключен</b>}
+                    {p.id === state.selected && <b> · selected</b>}
+                    {p.enabled === false && <b> · disabled</b>}
                     {p.builtin_key && (
                       <span
                         style={{
@@ -781,7 +781,7 @@ function Panel({ chatId }: { chatId: string }) {
                           color: "var(--muted, #c9b8ab)",
                         }}
                       >
-                        Встроенный
+                        Built-in
                       </span>
                     )}
                     {p.description && <p>{p.description}</p>}
@@ -793,16 +793,16 @@ function Panel({ chatId }: { chatId: string }) {
                     </p>
                     {p.instructions !== null && (
                       <small>
-                        {p.model_id ? `Модель: ${p.model_id}` : "Модель чата"}
+                        {p.model_id ? `Model: ${p.model_id}` : "Chat model"}
                         {(p.model_chain ?? []).length > 0 &&
-                          ` · цепочка: ${(p.model_chain ?? []).join(" → ")}`}
+                          ` · chain: ${(p.model_chain ?? []).join(" → ")}`}
                       </small>
                     )}
                   </div>
                   <label
                     className="mt-row"
                     style={{ minHeight: 44, flex: "none" }}
-                    aria-label={`Включён: ${p.name}`}
+                    aria-label={`Enabled: ${p.name}`}
                   >
                     <input
                       type="checkbox"
@@ -820,12 +820,12 @@ function Panel({ chatId }: { chatId: string }) {
                   <button
                     type="button"
                     disabled={busy}
-                    aria-label={"Изменить: " + p.name}
+                    aria-label={"Edit: " + p.name}
                     onClick={() =>
                       edit({
                         ...p,
                         enabled: p.enabled ?? true,
-                        // У команд цепочки быть не может (backend отклоняет непустую).
+                        // Teams cannot have a chain (the backend rejects a non-empty one).
                         model_chain:
                           p.instructions === null ? [] : (p.model_chain ?? []),
                       })
@@ -836,11 +836,11 @@ function Panel({ chatId }: { chatId: string }) {
                   <button
                     type="button"
                     disabled={busy}
-                    aria-label={"Удалить: " + p.name}
+                    aria-label={"Delete: " + p.name}
                     onClick={() => {
                       if (
                         window.confirm(
-                          `Удалить «${p.name}»? Все чаты с этим исполнителем вернутся к обычным ответам.`,
+                          `Delete "${p.name}"? All chats with this executor will return to regular replies.`,
                         )
                       )
                         void update("/profiles/" + p.id, "DELETE");

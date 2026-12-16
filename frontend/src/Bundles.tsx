@@ -33,22 +33,22 @@ type Detail = Row & {
   }[];
 };
 const stamp = (date: string) =>
-  new Date(date).toLocaleString("ru-RU", {
+  new Date(date).toLocaleString("en-US", {
     dateStyle: "short",
     timeStyle: "short",
   });
 const state = (r: Row) =>
   r.detached
-    ? "Копия отвязана"
+    ? "Copy detached"
     : r.published
-      ? `${r.enabled ? "Включена" : "Выключена"} v${r.published}`
-      : "Не включён";
+      ? `${r.enabled ? "Enabled" : "Disabled"} v${r.published}`
+      : "Not enabled";
 
 export default function Bundles({ chatId }: { chatId: string }) {
   return chatId ? (
     <Panel key={chatId} chatId={chatId} />
   ) : (
-    <p>Для работы с пакетами откройте или создайте чат.</p>
+    <p>Open or create a chat to work with bundles.</p>
   );
 }
 
@@ -78,7 +78,7 @@ function Panel({ chatId }: { chatId: string }) {
     if (!r.ok) {
       const msg = (await r.json().catch(() => null))?.detail;
       throw Error(
-        typeof msg === "string" ? msg : "Не удалось обработать запрос.",
+        typeof msg === "string" ? msg : "Failed to process the request.",
       );
     }
     return r.status === 204 ? (undefined as T) : r.json();
@@ -91,7 +91,7 @@ function Panel({ chatId }: { chatId: string }) {
       })
       .catch(() => {
         if (live)
-          setIssue("Не удалось открыть список. Проверьте подключение и вход.");
+          setIssue("Failed to open the list. Check your connection and sign-in.");
       })
       .finally(() => {
         if (live) setBusy(false);
@@ -112,10 +112,10 @@ function Panel({ chatId }: { chatId: string }) {
     } catch (e) {
       setIssue(
         e instanceof TypeError
-          ? "Проверьте соединение и кодировку файла (UTF-8)."
+          ? "Check your connection and the file encoding (UTF-8)."
           : e instanceof Error
             ? e.message
-            : "Ошибка запроса.",
+            : "Request error.",
       );
     } finally {
       setBusy(false);
@@ -161,7 +161,7 @@ function Panel({ chatId }: { chatId: string }) {
             JSON.stringify(draft),
             base,
           ),
-          "Версия сохранена. Библиотека не изменилась.",
+          "Version saved. The library did not change.",
         ),
       );
   }
@@ -172,7 +172,7 @@ function Panel({ chatId }: { chatId: string }) {
         await request(path, "DELETE", undefined, base);
         setRows((old) => old.filter((x) => x.id !== view.id));
         setView(null);
-        setNotice("Пакет удалён.");
+        setNotice("Bundle deleted.");
         return;
       }
       show(
@@ -183,10 +183,10 @@ function Panel({ chatId }: { chatId: string }) {
           base + (name === "rollback" ? "&revision=" + view.revision : ""),
         ),
         name === "rollback"
-          ? "Создана новая версия. Библиотека не изменилась."
+          ? "New version created. The library did not change."
           : name === "activate"
-            ? "Версия включена для этого чата."
-            : "Копия выключена.",
+            ? "Version enabled for this chat."
+            : "Copy disabled.",
       );
     });
   }
@@ -219,16 +219,16 @@ function Panel({ chatId }: { chatId: string }) {
     input.value = "";
     if (!file) return;
     run(async () => {
-      if (file.size > 131072) throw Error("Файл больше 128 КиБ.");
+      if (file.size > 131072) throw Error("File is larger than 128 KiB.");
       const text = new TextDecoder("utf-8", { fatal: true }).decode(
         await file.arrayBuffer(),
       );
       if (i === undefined) {
-        if (!/\.json$/i.test(file.name)) throw Error("Выберите файл JSON.");
+        if (!/\.json$/i.test(file.name)) throw Error("Choose a JSON file.");
         setQuery("");
         show(
           await request<Detail>("/import", "POST", text),
-          "Добавлен новый пакет. Проверьте текст перед включением.",
+          "New bundle added. Check the text before enabling.",
         );
         return;
       }
@@ -237,7 +237,7 @@ function Panel({ chatId }: { chatId: string }) {
         [...text].length > (i ? 4000 : 8000) ||
         text.includes("\0")
       )
-        throw Error("Проверьте расширение, текст и размер файла.");
+        throw Error("Check the file extension, text and size.");
       patch(i, { name: i ? "references/" + file.name : "SKILL.md", text });
     });
   }
@@ -255,7 +255,7 @@ function Panel({ chatId }: { chatId: string }) {
   return (
     <div className="bundles" aria-busy={busy}>
       {issue && <div role="alert">{issue}</div>}
-      <div role="status">{busy ? "Подождите…" : notice}</div>
+      <div role="status">{busy ? "Please wait…" : notice}</div>
       <fieldset disabled={busy}>
         {draft ? (
           <form
@@ -265,11 +265,11 @@ function Panel({ chatId }: { chatId: string }) {
             }}
           >
             <h3>
-              {view ? "Новая версия" : "Новый пакет"} ·{" "}
-              {size.toLocaleString("ru-RU")} / 9 000
+              {view ? "New version" : "New bundle"} ·{" "}
+              {size.toLocaleString("en-US")} / 9 000
             </h3>
             <label>
-              Название
+              Title
               <input
                 required
                 autoFocus
@@ -284,12 +284,12 @@ function Panel({ chatId }: { chatId: string }) {
                   <b>{i ? "references/" : "SKILL.md"}</b>
                   {i > 0 && (
                     <input
-                      aria-label={"Имя файла " + i}
+                      aria-label={"File name " + i}
                       value={f.name.slice(11)}
                       required
                       maxLength={64}
                       pattern={"[A-Za-z0-9_\\-]{1,60}\\.(md|txt)"}
-                      title="1–60 символов: латиница, цифры, _ или - и расширение .md или .txt"
+                      title="1–60 characters: Latin letters, digits, _ or - and a .md or .txt extension"
                       onChange={(e) =>
                         patch(i, { name: "references/" + e.target.value })
                       }
@@ -297,7 +297,7 @@ function Panel({ chatId }: { chatId: string }) {
                   )}
                   <label className="bnUpload">
                     <Upload />
-                    Из файла
+                    From file
                     <input
                       type="file"
                       accept={i ? ".md,.txt" : ".md"}
@@ -307,7 +307,7 @@ function Panel({ chatId }: { chatId: string }) {
                   {i > 0 && (
                     <button
                       type="button"
-                      aria-label={"Удалить файл " + i}
+                      aria-label={"Delete file " + i}
                       onClick={() =>
                         setDraft({
                           ...draft,
@@ -320,7 +320,7 @@ function Panel({ chatId }: { chatId: string }) {
                   )}
                 </div>
                 <label>
-                  {i ? "Справочный текст" : "Инструкция"} · {[...f.text].length}{" "}
+                  {i ? "Reference text" : "Instruction"} · {[...f.text].length}{" "}
                   / {i ? "4 000" : "8 000"}
                   <textarea
                     rows={i ? 4 : 7}
@@ -332,8 +332,8 @@ function Panel({ chatId }: { chatId: string }) {
               </div>
             ))}
             <p>
-              До восьми файлов .md или .txt. В имени — латиница, цифры, _ и -.
-              Сохранение не включает навык.
+              Up to eight .md or .txt files. Names use Latin letters, digits, _ and -.
+              Saving does not enable the skill.
             </p>
             <div className="bnBar">
               <button
@@ -347,7 +347,7 @@ function Panel({ chatId }: { chatId: string }) {
                 }
               >
                 <Plus />
-                Справка
+                Reference
               </button>
               <button
                 type="button"
@@ -356,7 +356,7 @@ function Panel({ chatId }: { chatId: string }) {
                   setDraft(null);
                 }}
               >
-                Отмена
+                Cancel
               </button>
               <button
                 className="primary"
@@ -369,7 +369,7 @@ function Panel({ chatId }: { chatId: string }) {
                   )
                 }
               >
-                Сохранить
+                Save
               </button>
             </div>
           </form>
@@ -378,13 +378,13 @@ function Panel({ chatId }: { chatId: string }) {
             <div className="bnBar">
               <button onClick={back}>
                 <ArrowLeft />
-                Все пакеты
+                All bundles
               </button>
               <b>{state(view)}</b>
             </div>
             <h3>{view.package.title}</h3>
             <label>
-              История версий
+              Version history
               <select
                 value={view.revision}
                 onChange={(e) => open(view, Number(e.target.value))}
@@ -392,8 +392,8 @@ function Panel({ chatId }: { chatId: string }) {
                 {view.history.map((h) => (
                   <option key={h.revision} value={h.revision}>
                     v{h.revision}
-                    {h.revision === view.head ? " · текущая" : ""}
-                    {h.restored_from ? " · из v" + h.restored_from : ""} ·{" "}
+                    {h.revision === view.head ? " · current" : ""}
+                    {h.restored_from ? " · from v" + h.restored_from : ""} ·{" "}
                     {stamp(h.created)} · {h.title}
                   </option>
                 ))}
@@ -407,18 +407,18 @@ function Panel({ chatId }: { chatId: string }) {
                     setDraft(view.package);
                   }}
                 >
-                  Изменить
+                  Edit
                 </button>
               ) : (
                 <button
                   onClick={() =>
                     action(
                       "rollback",
-                      `Создать новую версию из v${view.revision}? Библиотека не изменится.`,
+                      `Create a new version from v${view.revision}? The library will not change.`,
                     )
                   }
                 >
-                  Восстановить v{view.revision}
+                  Restore v{view.revision}
                 </button>
               )}
               <button onClick={() => download(view)}>
@@ -434,14 +434,14 @@ function Panel({ chatId }: { chatId: string }) {
             ))}
             {view.detached && (
               <p>
-                Копия изменена или удалена в библиотеке. Проверьте её отдельно:
-                при включении создаётся новая запись.
+                The copy was changed or deleted in the library. Check it separately:
+                enabling creates a new entry.
               </p>
             )}
             <p>
-              Только для этого чата. Проверьте все файлы: включённая версия
-              может передаваться модели при совпадении с запросом. Изменения и
-              откат не обновляют копию автоматически.
+              For this chat only. Check all files: the enabled version
+              may be passed to the model when it matches a request. Edits and
+              rollback do not update the copy automatically.
             </p>
             <div className="bnBar">
               {view.revision === view.head &&
@@ -451,11 +451,11 @@ function Panel({ chatId }: { chatId: string }) {
                     onClick={() =>
                       action(
                         "activate",
-                        `Включить v${view.head} в библиотеке этого чата? Все файлы могут передаваться модели. Изменённые вручную копии останутся отдельно.`,
+                        `Enable v${view.head} in this chat's library? All files may be passed to the model. Manually edited copies will stay separate.`,
                       )
                     }
                   >
-                    Включить v{view.head}
+                    Enable v{view.head}
                   </button>
                 )}
               {view.enabled && (
@@ -463,23 +463,23 @@ function Panel({ chatId }: { chatId: string }) {
                   onClick={() =>
                     action(
                       "deactivate",
-                      `Выключить v${view.published} в библиотеке?`,
+                      `Disable v${view.published} in the library?`,
                     )
                   }
                 >
-                  Выключить v{view.published}
+                  Disable v{view.published}
                 </button>
               )}
               <button
                 onClick={() =>
                   action(
                     "delete",
-                    "Удалить весь пакет, историю и связанную копию из библиотеки? Изменённые вручную записи останутся.",
+                    "Delete the whole bundle, its history and the linked copy from the library? Manually edited entries will remain.",
                   )
                 }
               >
                 <Trash2 />
-                Удалить пакет
+                Delete bundle
               </button>
             </div>
           </>
@@ -499,11 +499,11 @@ function Panel({ chatId }: { chatId: string }) {
                 }}
               >
                 <Plus />
-                Новый пакет
+                New bundle
               </button>
               <button onClick={() => upload.current?.click()}>
                 <Upload />
-                Импорт JSON
+                Import JSON
               </button>
               <input
                 hidden
@@ -514,18 +514,18 @@ function Panel({ chatId }: { chatId: string }) {
               />
             </div>
             <p>
-              SKILL.md и справочные файлы для этого чата. Импорт добавляет
-              отдельный пакет без включения. Только текст, без запуска кода.
+              SKILL.md and reference files for this chat. Import adds a
+              separate bundle without enabling it. Text only, no code execution.
             </p>
             <input
               type="search"
-              aria-label="Поиск пакетов"
-              placeholder="Поиск по названию"
+              aria-label="Search bundles"
+              placeholder="Search by title"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
             {!busy && !shown.length && (
-              <p>{query ? "Нет совпадений." : "Здесь пока нет пакетов."}</p>
+              <p>{query ? "No matches." : "No bundles here yet."}</p>
             )}
             {shown.map((r) => (
               <button className="bnItem" key={r.id} onClick={() => open(r)}>
@@ -533,14 +533,14 @@ function Panel({ chatId }: { chatId: string }) {
                 <span>
                   {r.title}
                   <small>
-                    v{r.head} · файлов: {r.count} · {stamp(r.created)}
+                    v{r.head} · files: {r.count} · {stamp(r.created)}
                   </small>
                 </span>
                 <b>{state(r)}</b>
                 <ChevronRight />
               </button>
             ))}
-            {issue && <button onClick={back}>Обновить список</button>}
+            {issue && <button onClick={back}>Refresh list</button>}
           </>
         )}
       </fieldset>

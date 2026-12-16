@@ -51,7 +51,7 @@ def docx(body=""):
     return parts
 
 
-def xlsx(rows="", shared="Текст"):
+def xlsx(rows="", shared="Text"):
     book = "xl/workbook.xml"
     first = "xl/worksheets/sheet1.xml"
     second = "xl/worksheets/sheet2.xml"
@@ -67,8 +67,8 @@ def xlsx(rows="", shared="Текст"):
     )
     parts[book] = (
         f'<workbook xmlns="{X}" xmlns:r="{R}"><sheets>'
-        '<sheet name="Начало" sheetId="2" r:id="s2"/>'
-        '<sheet name="Итоги" sheetId="1" r:id="s1"/></sheets></workbook>'
+        '<sheet name="Start" sheetId="2" r:id="s2"/>'
+        '<sheet name="Totals" sheetId="1" r:id="s1"/></sheets></workbook>'
     )
     parts["xl/_rels/workbook.xml.rels"] = (
         f'<Relationships xmlns="{P}">'
@@ -89,37 +89,37 @@ def xlsx(rows="", shared="Текст"):
 class OfficeTests(unittest.TestCase):
     def rejected(self, ext, data, code=422):
         with self.assertRaises(HTTPException) as exc:
-            spaces.extract("Файл." + ext, data)
+            spaces.extract("File." + ext, data)
         self.assertEqual(exc.exception.status_code, code)
 
     def test_word(self):
         body = (
-            "<w:p><w:r><w:t>План</w:t><w:tab/><w:t>А</w:t><w:br/><w:t>День &amp; ночь</w:t></w:r></w:p>"
-            "<w:tbl><w:tr><w:tc><w:p><w:r><w:t>Товар</w:t></w:r></w:p></w:tc>"
-            "<w:tc><w:p><w:r><w:t>Цена</w:t></w:r></w:p></w:tc></w:tr></w:tbl>"
-            "<w:p><w:r><w:t>Конец</w:t></w:r></w:p>"
+            "<w:p><w:r><w:t>Plan</w:t><w:tab/><w:t>A</w:t><w:br/><w:t>Day &amp; night</w:t></w:r></w:p>"
+            "<w:tbl><w:tr><w:tc><w:p><w:r><w:t>Item</w:t></w:r></w:p></w:tc>"
+            "<w:tc><w:p><w:r><w:t>Price</w:t></w:r></w:p></w:tc></w:tr></w:tbl>"
+            "<w:p><w:r><w:t>End</w:t></w:r></w:p>"
         )
         self.assertEqual(
-            spaces.extract("План.DOCX", archive(docx(body))).strip(),
-            "План\tА\nДень & ночь\nТовар\tЦена\nКонец",
+            spaces.extract("Plan.DOCX", archive(docx(body))).strip(),
+            "Plan\tA\nDay & night\nItem\tPrice\nEnd",
         )
 
     def test_excel(self):
         rows = (
             '<row r="1"><c r="A1" t="s"><v>0</v></c>'
-            '<c r="C1" t="inlineStr"><is><t>Цена</t></is></c></row>'
+            '<c r="C1" t="inlineStr"><is><t>Price</t></is></c></row>'
             '<row r="2"><c r="B2"><v>45.25</v></c>'
             '<c r="C2"><f>SUM(B1:B2)</f><v>99999</v></c></row>'
         )
         self.assertEqual(
-            spaces.extract("Счёт.XLSX", archive(xlsx(rows))),
-            "Лист: Начало\nИСТИНА\nЛист: Итоги\nТекст!\t\tЦена\n\t45.25\t[формула]\n",
+            spaces.extract("Invoice.XLSX", archive(xlsx(rows))),
+            "Sheet: Start\nTRUE\nSheet: Totals\nText!\t\tPrice\n\t45.25\t[formula]\n",
         )
 
     def test_json_utf8(self):
-        source = '{\r\n  "дом": 1.200, "код": "=1+1"\r\n}'
+        source = '{\r\n  "house": 1.200, "code": "=1+1"\r\n}'
         self.assertEqual(
-            spaces.extract("Файл.JSON", source.encode("utf-8-sig")),
+            spaces.extract("File.JSON", source.encode("utf-8-sig")),
             source.replace("\r\n", "\n"),
         )
         for invalid in (
@@ -204,13 +204,13 @@ class OfficeTests(unittest.TestCase):
         ):
             self.rejected("xlsx", archive(xlsx(rows), zipfile.ZIP_STORED))
         row = "<row>" + '<c t="s"><v>0</v></c>' * 100 + "</row>"
-        data = archive(xlsx(row, "я" * 2000), zipfile.ZIP_STORED)
-        self.assertEqual(len(spaces.extract("Лист.xlsx", data)), spaces.MAX_TEXT)
+        data = archive(xlsx(row, "a" * 2000), zipfile.ZIP_STORED)
+        self.assertEqual(len(spaces.extract("Sheet.xlsx", data)), spaces.MAX_TEXT)
         self.rejected("xlsx", archive(xlsx(row * 251), zipfile.ZIP_STORED))
         self.rejected(
             "xlsx",
             archive(
-                xlsx(row + '<row><c r="XFD2"/></row>', "я" * 2000), zipfile.ZIP_STORED
+                xlsx(row + '<row><c r="XFD2"/></row>', "a" * 2000), zipfile.ZIP_STORED
             ),
         )
 

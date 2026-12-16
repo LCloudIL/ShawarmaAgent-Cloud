@@ -35,27 +35,27 @@ def summary(text):
     if not all(h.strip() and h.strip().isprintable() and len(h) <= 80 for h in header):
         raise ValueError()
     result = [
-        "Сводка CSV",
-        f"Строк без заголовка: {len(rows)}",
-        "Числа: до 18 цифр в целой части, до 6 после запятой или точки. Пустые поля исключены.",
+        "CSV summary",
+        f"Rows without the header: {len(rows)}",
+        "Numbers: up to 18 digits in the integer part, up to 6 after a comma or point. Empty fields are excluded.",
         "",
     ]
     with localcontext() as ctx:
         ctx.prec = 40
         for i, h in enumerate(header):
             col = [r[i].strip() for r in rows if r[i].strip()]
-            result.append(f"{i+1}. {h.strip()} · заполнено {len(col)} из {len(rows)}")
+            result.append(f"{i+1}. {h.strip()} · filled {len(col)} of {len(rows)}")
             if not col or not all(
                 re.fullmatch(r"[+-]?[0-9]{1,18}(?:[.,][0-9]{1,6})?", x) for x in col
             ):
                 result.append(
-                    "   Нечисловой, смешанный или пустой столбец — без расчёта."
+                    "   Non-numeric, mixed, or empty column — no calculation."
                 )
                 continue
             vals = [Decimal(x.replace(",", ".")) for x in col]
             total = sum(vals)
             result.append(
-                f"   Сумма: {total:f} · среднее: {total/len(vals):.4f} · мин: {min(vals):f} · макс: {max(vals):f}"
+                f"   Sum: {total:f} · mean: {total/len(vals):.4f} · min: {min(vals):f} · max: {max(vals):f}"
             )
     return "\n".join(result) + "\n"
 

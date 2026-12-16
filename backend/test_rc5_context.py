@@ -113,7 +113,7 @@ def _seed(main_module):
     with main_module.db.begin() as c:
         main_module.q(
             c,
-            "INSERT INTO chats(id,title,instructions) VALUES('c1','Chat','Будь краток')",
+            "INSERT INTO chats(id,title,instructions) VALUES('c1','Chat','Be brief')",
         )
         main_module.q(
             c,
@@ -129,7 +129,7 @@ def _seed(main_module):
         main_module.q(
             c,
             """INSERT INTO jobs(id,chat_id,prompt,result,status)
-            VALUES('j1','c1','старый вопрос','старый ответ','done')""",
+            VALUES('j1','c1','old question','old answer','done')""",
         )
 
 
@@ -398,7 +398,7 @@ def test_snapshot_and_trim_use_forced_budget(app_ctx):
     assert data["budget"]["effective_cap"] == 1000000
     assert data["estimate"]["history_jobs"] == 1
     with main_module.db.begin() as c:
-        forced_job = main_module.enqueue(c, "c1", "первый новый вопрос")
+        forced_job = main_module.enqueue(c, "c1", "first new question")
     # Live settings flip to the same cap unforced: indicator trim now
     # drops history, but the queued job's snapshot must not move.
     assert _put_global(
@@ -425,7 +425,7 @@ def test_snapshot_and_trim_use_forced_budget(app_ctx):
     with patch.object(m, "generate", fake_generate):
         main_module.execute.run(forced_job)
     contents = [msg["content"] for msg in seen[-1]]
-    assert "старый вопрос" in contents  # forced budget kept history
+    assert "old question" in contents  # forced budget kept history
     with main_module.db.connect() as c:
         status = c.execute(
             text("SELECT status FROM jobs WHERE id=:i"), {"i": forced_job}
@@ -436,7 +436,7 @@ def test_snapshot_and_trim_use_forced_budget(app_ctx):
     # the same 1000000 cap is clamped to the 128000 window and the
     # history is trimmed away under the huge instructions.
     with main_module.db.begin() as c:
-        legacy_job = main_module.enqueue(c, "c1", "второй новый вопрос")
+        legacy_job = main_module.enqueue(c, "c1", "second new question")
         snap = c.execute(
             text("SELECT ai_snapshot FROM jobs WHERE id=:i"), {"i": legacy_job}
         ).scalar()
@@ -452,6 +452,6 @@ def test_snapshot_and_trim_use_forced_budget(app_ctx):
     with patch.object(m, "generate", fake_generate):
         main_module.execute.run(legacy_job)
     contents = [msg["content"] for msg in seen[-1]]
-    assert "старый вопрос" not in contents
-    assert "первый новый вопрос" not in contents
-    assert any("второй новый вопрос" in text_ for text_ in contents)
+    assert "old question" not in contents
+    assert "first new question" not in contents
+    assert any("second new question" in text_ for text_ in contents)

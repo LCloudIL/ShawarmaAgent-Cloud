@@ -24,7 +24,7 @@ def owner(request: Request):
 class ApprovalsTest(unittest.TestCase):
     url = "/api/approvals/a"
     token = "123:fake_test"
-    body = "  Задача <b>готова</b>!\nhttps://example.invalid 🎉  "
+    body = "  Task <b>ready</b>!\nhttps://example.invalid 🎉  "
 
     @classmethod
     def setUpClass(cls):

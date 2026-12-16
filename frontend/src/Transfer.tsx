@@ -28,7 +28,7 @@ type Review = {
 };
 type Action = "export" | "preview" | "import";
 const maxBytes = 15_000_000;
-const again = "Эти данные уже переносились. Новых записей нет.";
+const again = "This data has already been transferred. There are no new records.";
 
 async function request(action: Action, meta: object, archive?: File) {
   const response = await fetch(`/api/portability/${action}`, {
@@ -42,7 +42,7 @@ async function request(action: Action, meta: object, archive?: File) {
     ),
   }).catch(() => {
     throw new Error(
-      "Нет связи с сервером. Проверьте соединение и повторите запрос.",
+      "No connection to the server. Check your connection and try again.",
     );
   });
   if (!response.ok) {
@@ -50,7 +50,7 @@ async function request(action: Action, meta: object, archive?: File) {
     throw new Error(
       typeof error?.detail === "string"
         ? error.detail
-        : "Не удалось выполнить перенос. Проверьте вход и размер файла.",
+        : "The transfer failed. Check your sign-in and the file size.",
     );
   }
   return response;
@@ -70,18 +70,18 @@ function save(blob: Blob) {
 function Summary({ review }: { review: Review }) {
   const { counts: c, titles, names } = review;
   const stats = [
-    ["Пространства", c.space],
-    ["Чаты", c.chat],
-    ["Запросы", c.job],
-    ["Фото", c.photo],
-    ["Файлы", c.file],
-    ["Память", c.entry - c.skill],
-    ["Навыки", c.skill],
+    ["Spaces", c.space],
+    ["Chats", c.chat],
+    ["Requests", c.job],
+    ["Photos", c.photo],
+    ["Files", c.file],
+    ["Memory", c.entry - c.skill],
+    ["Skills", c.skill],
   ] as const;
   return (
-    <section className="tr-summary" aria-label="Проверка архива">
+    <section className="tr-summary" aria-label="Archive check">
       <h3>
-        <FileCheck2 /> Содержимое архива
+        <FileCheck2 /> Archive contents
       </h3>
       <dl>
         {stats.map(([label, value]) => (
@@ -93,35 +93,35 @@ function Summary({ review }: { review: Review }) {
       </dl>
       {names.length > 0 && (
         <p>
-          Пространства: {names.join(" · ")}
+          Spaces: {names.join(" · ")}
           {c.space > names.length && " …"}
         </p>
       )}
       {titles.length > 0 && (
         <p>
-          Чаты: {titles.join(" · ")}
+          Chats: {titles.join(" · ")}
           {c.chat > titles.length && " …"}
         </p>
       )}
       {c.entry > 0 && (
         <p>
-          Общих записей библиотеки: {c.global_entries}. Остальные привязаны к
-          новым чатам.
+          Shared library records: {c.global_entries}. The rest are tied to
+          the new chats.
         </p>
       )}
       {review.duplicate ? (
         <strong role="status">{again}</strong>
       ) : (
         <>
-          <strong>Пока ничего не добавлено.</strong>
+          <strong>Nothing has been added yet.</strong>
           <p>
-            Будут созданы только новые записи, даже при совпадении названий.
-            Память, навыки и фрагменты файлов будут отключены. Задания не
-            запустятся.
+            Only new records will be created, even if names match.
+            Memory, skills, and file fragments will be disabled. Tasks will not
+            run.
           </p>
           <p>
-            Продолжайте только с доверенным архивом. Если написать в
-            перенесённый чат, модель может получить его историю.
+            Continue only with a trusted archive. If you write in
+            a transferred chat, the model may receive its history.
           </p>
         </>
       )}
@@ -167,11 +167,11 @@ export default function Transfer({ chatId }: { chatId: string }) {
       Array.from(pass).length < 12 ||
       Array.from(pass).length > 256
     ) {
-      setError("Пароль архива: от 12 до 256 символов.");
+      setError("Archive password: 12 to 256 characters.");
       return;
     }
     if (!reading && pass !== repeat.current?.value) {
-      setError("Пароли не совпадают. Проверьте повторный ввод.");
+      setError("The passwords do not match. Check the repeated entry.");
       return;
     }
     setBusy(true);
@@ -185,7 +185,7 @@ export default function Transfer({ chatId }: { chatId: string }) {
         save(await response.blob());
         clearPasswords();
         setNotice(
-          "Архив подготовлен. Проверьте загрузки и сохраните пароль отдельно.",
+          "The archive is ready. Check your downloads and store the password separately.",
         );
       } else if (action === "preview" && file) {
         const response = await request(action, { password: pass }, file);
@@ -211,13 +211,13 @@ export default function Transfer({ chatId }: { chatId: string }) {
         setNotice(
           duplicate
             ? again
-            : `Перенос завершён. Добавлено чатов: ${review.counts.chat}, записей библиотеки: ${review.counts.entry}. Список чатов обновится автоматически.`,
+            : `Transfer complete. Chats added: ${review.counts.chat}, library records: ${review.counts.entry}. The chat list will refresh automatically.`,
         );
       }
     } catch (e) {
       setReview(undefined);
       setError(
-        e instanceof Error ? e.message : "Не удалось выполнить перенос.",
+        e instanceof Error ? e.message : "The transfer failed.",
       );
     } finally {
       setBusy(false);
@@ -234,7 +234,7 @@ export default function Transfer({ chatId }: { chatId: string }) {
             onClick={() => change(false)}
           >
             <Download />
-            Сохранить
+            Save
           </button>
           <button
             type="button"
@@ -242,17 +242,17 @@ export default function Transfer({ chatId }: { chatId: string }) {
             onClick={() => change(true)}
           >
             <Upload />
-            Перенести
+            Transfer
           </button>
         </div>
         {reading ? (
           <>
             <p>
-              Выберите архив другой установки PWA. Сначала проверим состав без
-              записи в базу. Файлы .minisbak открываются отдельной утилитой.
+              Choose an archive from another PWA installation. First we will check its contents without
+              writing to the database. .minisbak files are opened with a separate utility.
             </p>
             <label>
-              Архив .pwabackup · до 15 МБ
+              .pwabackup archive · up to 15 MB
               <input
                 type="file"
                 ref={picker}
@@ -261,7 +261,7 @@ export default function Transfer({ chatId }: { chatId: string }) {
                   reset();
                   const next = e.currentTarget.files?.[0];
                   if (next && (!next.size || next.size > maxBytes)) {
-                    setError("Нужен непустой архив до 15 МБ.");
+                    setError("A non-empty archive of up to 15 MB is required.");
                     e.currentTarget.value = "";
                     setFile(undefined);
                   } else setFile(next);
@@ -272,7 +272,7 @@ export default function Transfer({ chatId }: { chatId: string }) {
         ) : (
           <>
             <label>
-              Что сохранить
+              What to save
               <select
                 value={scope}
                 onChange={(e) => {
@@ -280,26 +280,26 @@ export default function Transfer({ chatId }: { chatId: string }) {
                   setScope(e.target.value);
                 }}
               >
-                <option value="all">Все чаты, пространства и библиотека</option>
+                <option value="all">All chats, spaces, and library</option>
                 <option value="chat" disabled={!chatId}>
-                  Текущий чат и его локальная библиотека
+                  The current chat and its local library
                 </option>
-                <option value="global">Только общая память и навыки</option>
+                <option value="global">Shared memory and skills only</option>
               </select>
             </label>
             <p>
               {scope === "global"
-                ? "Только общие текстовые записи, без чатов и файлов."
-                : "Включены история, фото, файлы, названия пространств, память и навыки. Без заданий с кодом, расписаний, системных инструкций и настроек API."}
+                ? "Shared text records only, without chats or files."
+                : "History, photos, files, space names, memory, and skills are included. Without code tasks, schedules, system instructions, or API settings."}
             </p>
             <small>
-              До 15 МБ на архив. Это не полная резервная копия сервера. Секреты,
-              которые вы сами вставили в текст или файлы, сохранятся.
+              Up to 15 MB per archive. This is not a full server backup. Secrets
+              that you pasted into text or files yourself will be kept.
             </small>
           </>
         )}
         <label>
-          {reading ? "Пароль архива" : "Новый пароль архива · от 12 символов"}
+          {reading ? "Archive password" : "New archive password · at least 12 characters"}
           <input
             ref={password}
             type="password"
@@ -310,7 +310,7 @@ export default function Transfer({ chatId }: { chatId: string }) {
         </label>
         {!reading && (
           <label>
-            Повторите пароль
+            Repeat the password
             <input
               ref={repeat}
               type="password"
@@ -322,8 +322,8 @@ export default function Transfer({ chatId }: { chatId: string }) {
         )}
         <small className="tr-hint">
           <LockKeyhole />
-          Шифрование выполняет сервер. Используйте отдельную длинную фразу, не
-          пароль входа. Восстановить её нельзя.
+          Encryption is done by the server. Use a separate long phrase, not
+          your sign-in password. It cannot be recovered.
         </small>
         {error && <p role="alert">{error}</p>}
         {notice && <p role="status">{notice}</p>}
@@ -338,12 +338,12 @@ export default function Transfer({ chatId }: { chatId: string }) {
             {reading ? (
               <>
                 <FileCheck2 />
-                Проверить архив
+                Check the archive
               </>
             ) : (
               <>
                 <Download />
-                Скачать зашифрованный архив
+                Download the encrypted archive
               </>
             )}
           </button>
@@ -355,7 +355,7 @@ export default function Transfer({ chatId }: { chatId: string }) {
             onClick={() => run("import")}
           >
             <Archive />
-            Добавить новые записи
+            Add new records
           </button>
         )}
         {review && (
@@ -366,16 +366,16 @@ export default function Transfer({ chatId }: { chatId: string }) {
               reset();
             }}
           >
-            Закрыть проверку
+            Close the check
           </button>
         )}
         {busy && (
           <p role="status">
             {review
-              ? "Добавляем записи…"
+              ? "Adding records…"
               : reading
-                ? "Проверяем архив…"
-                : "Готовим архив…"}
+                ? "Checking the archive…"
+                : "Preparing the archive…"}
           </p>
         )}
       </fieldset>

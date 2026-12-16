@@ -73,10 +73,10 @@ class SpaceTests(unittest.TestCase):
 
     def test_organize(self):
         self.assertEqual(self.api.post(BASE, json={"name": " "}).status_code, 422)
-        sid = self.api.post(BASE, json={"name": "Дом"}).json()["id"]
+        sid = self.api.post(BASE, json={"name": "Home"}).json()["id"]
         self.assertEqual(
-            self.api.patch(BASE + "/" + sid, json={"name": "Работа"}).json()["name"],
-            "Работа",
+            self.api.patch(BASE + "/" + sid, json={"name": "Work"}).json()["name"],
+            "Work",
         )
         chat = BASE + "/chats/a"
         self.assertEqual(self.api.put(chat, json={"space_id": "bad"}).status_code, 404)
@@ -84,11 +84,11 @@ class SpaceTests(unittest.TestCase):
             self.api.put(chat, json={"space_id": sid}).json()["space_id"], sid
         )
         self.assertEqual(
-            self.api.patch(chat, json={"name": "Заметки"}).json()["title"], "Заметки"
+            self.api.patch(chat, json={"name": "Notes"}).json()["title"], "Notes"
         )
         self.api.delete(BASE + "/" + sid)
         self.assertIn(
-            {"id": "a", "title": "Заметки", "space_id": None},
+            {"id": "a", "title": "Notes", "space_id": None},
             self.api.get(BASE).json()["chats"],
         )
 
@@ -113,7 +113,7 @@ class SpaceTests(unittest.TestCase):
 
     def test_files(self):
         content = "first\r\nsecond\nthird".encode()
-        fid = self.api.post(FILES, files={"file": ("План.md", content)}).json()["id"]
+        fid = self.api.post(FILES, files={"file": ("Plan.md", content)}).json()["id"]
         path = FILES + "/" + fid
         self.assertEqual(self.ctx(), "prompt")
         self.assertNotIn("preview", self.api.get(FILES).json()[0])

@@ -32,7 +32,7 @@ export default function Attachments({
       throw Error(
         typeof d.detail === "string"
           ? d.detail
-          : "Не удалось загрузить документ",
+          : "Could not load the document",
       );
     return d;
   }
@@ -42,7 +42,7 @@ export default function Attachments({
     try {
       await fn();
     } catch (e) {
-      warn(e instanceof Error ? e.message : "Ошибка документа");
+      warn(e instanceof Error ? e.message : "Document error");
     } finally {
       wait(false);
     }
@@ -58,7 +58,7 @@ export default function Attachments({
   }
   async function upload(files: File[]) {
     await work(async () => {
-      if (files.length > 10) throw Error("Выберите до 10 файлов за раз");
+      if (files.length > 10) throw Error("Choose up to 10 files at a time");
       let cid = chatId;
       for (const f of files) {
         if (
@@ -66,7 +66,7 @@ export default function Attachments({
           !f.size ||
           !/\.(pdf|docx|xlsx|csv|json|md|txt)$/i.test(f.name)
         )
-          throw Error("Тип или размер не поддерживается: " + f.name);
+          throw Error("Unsupported type or size: " + f.name);
       }
       if (!cid) {
         cid = (
@@ -100,8 +100,8 @@ export default function Attachments({
     <>
       <button
         type="button"
-        aria-label="Документы чата"
-        title="Документы чата"
+        aria-label="Chat documents"
+        title="Chat documents"
         onClick={() => {
           modal.current?.showModal();
           pick(undefined);
@@ -114,20 +114,20 @@ export default function Attachments({
       <dialog
         className="studio attach"
         ref={modal}
-        aria-label="Документы чата"
+        aria-label="Chat documents"
         onCancel={(e) => {
           if (busy) e.preventDefault();
         }}
       >
         <div className="stHead">
           <div>
-            <strong>Документы чата</strong>
+            <strong>Chat documents</strong>
             <small>PDF · DOCX · XLSX · CSV · JSON · TXT · MD</small>
           </div>
           <button
             type="button"
             disabled={busy}
-            aria-label="Закрыть документы"
+            aria-label="Close documents"
             onClick={() => modal.current?.close()}
           >
             <X />
@@ -135,9 +135,9 @@ export default function Attachments({
         </div>
         <div className="stBody">
           <p>
-            Загрузка сохраняет файл в этом чате. Для нового чата создаётся
-            запись. Модели отправляются только выбранные фрагменты при отправке
-            сообщения.
+            Uploading saves the file in this chat. For a new chat, a record is
+            created. Only selected excerpts are sent to the model when you send
+            a message.
           </p>
           <div className="ww-bar">
             <input
@@ -159,12 +159,12 @@ export default function Attachments({
               className="primary"
             >
               <Upload />
-              Загрузить
+              Upload
             </button>
-            <small>До 5 МиБ на файл · выбрано {pieces.length} из 3</small>
+            <small>Up to 5 MiB per file · {pieces.length} of 3 selected</small>
           </div>
           {error && <div role="alert">{error}</div>}
-          {busy && <p>Обрабатываю…</p>}
+          {busy && <p>Processing…</p>}
           <div className="attachlist">
             {items.map((i) => (
               <button
@@ -175,8 +175,8 @@ export default function Attachments({
                 aria-pressed={file?.id === i.id}
               >
                 {pieces.some((x) => x.id === i.id) && <Check />}
-                {i.name} · {Math.ceil(i.size / 1024)} КБ
-                {i.excerpt ? " · есть постоянная цитата" : ""}
+                {i.name} · {Math.ceil(i.size / 1024)} KB
+                {i.excerpt ? " · has a pinned excerpt" : ""}
               </button>
             ))}
           </div>
@@ -186,7 +186,7 @@ export default function Attachments({
               <textarea
                 readOnly
                 ref={area}
-                aria-label="Предпросмотр документа"
+                aria-label="Document preview"
                 rows={10}
                 value={text}
                 onSelect={(e) => {
@@ -196,9 +196,9 @@ export default function Attachments({
                 }}
               />
               <p>
-                По умолчанию — первые 10 000 знаков. Выделите другой отрывок в
-                тексте выше. Для сканированных PDF без текстового слоя нужно
-                распознавание. Выбрано: {part.length}.
+                By default, the first 10,000 characters. Select a different excerpt in
+                the text above. Scanned PDFs without a text layer need
+                recognition. Selected: {part.length}.
               </p>
               <button
                 className="primary"
@@ -217,7 +217,7 @@ export default function Attachments({
                   modal.current?.close();
                 }}
               >
-                Прикрепить к сообщению
+                Attach to message
               </button>
             </div>
           )}

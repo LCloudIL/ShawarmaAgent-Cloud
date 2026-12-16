@@ -27,7 +27,7 @@ export const CONTEXT_CAPS: (number | null)[] = [
   1000000,
 ];
 export const capLabel = (cap: number | null) =>
-  cap === null ? "Авто" : formatTokens(cap);
+  cap === null ? "Auto" : formatTokens(cap);
 
 /** Custom caps are only accepted (forced) inside this range. */
 export const CONTEXT_CAP_MIN = 1024;
@@ -61,8 +61,8 @@ export function parseContextCapInput(raw: string): number | null {
 }
 
 export const FORCED_WARNING =
-  "принудительно (forced): провайдер может отклонить запрос, если модель " +
-  "на самом деле не поддерживает такой контекст";
+  "forced: the provider may reject the request if the model " +
+  "does not actually support such a context";
 
 type ContextInfo = {
   chat_id: string;
@@ -119,14 +119,14 @@ type ContextInfo = {
 
 const sourceLabel = (s: string) =>
   s === "override"
-    ? "этот чат"
+    ? "this chat"
     : s === "global"
-      ? "общие настройки"
+      ? "global settings"
       : s === "auto"
-        ? "авто"
+        ? "auto"
         : s === "none"
-          ? "обычный ответ"
-          : "текущее поведение";
+          ? "ordinary answer"
+          : "current behavior";
 
 type Props = {
   chatId: string;
@@ -237,21 +237,21 @@ export default function ContextIndicator({
     percent === null ? "" : percent >= 100 ? " over" : percent >= 80 ? " warn" : "";
   const label = !info
     ? failed
-      ? "Контекст: нет данных"
-      : "Контекст: загрузка…"
+      ? "Context: no data"
+      : "Context: loading…"
     : cap
       ? `≈ ${formatTokens(used!)} / ${formatTokens(cap)} · ${percent}%` +
         (forced ? " · forced" : "")
-      : `≈ ${formatTokens(used!)} · окно неизвестно` +
+      : `≈ ${formatTokens(used!)} · window unknown` +
         (forced ? " · forced" : "");
   const aria = info
-    ? `Контекст: оценка следующего запроса ${used} токенов` +
+    ? `Context: next request estimate ${used} tokens` +
       (cap
-        ? ` из ${cap}, ${percent} процентов`
-        : ", окно модели неизвестно") +
-      (forced ? ", лимит задан принудительно (forced)" : "") +
-      ". Открыть опции контекста"
-    : "Опции контекста";
+        ? ` of ${cap}, ${percent} percent`
+        : ", model window unknown") +
+      (forced ? ", limit set as forced" : "") +
+      ". Open context options"
+    : "Context options";
 
   const save = async (patch: Record<string, unknown>) => {
     setBusy(true);
@@ -296,7 +296,7 @@ export default function ContextIndicator({
   const applyCustom = async () => {
     if (parsedCustom === null) {
       setCustomErr(
-        `Введите число токенов или значение с K/M, от ${formatTokens(CONTEXT_CAP_MIN)} до ${formatTokens(CONTEXT_CAP_MAX)} (например 150K).`,
+        `Enter a token count or a value with K/M, from ${formatTokens(CONTEXT_CAP_MIN)} to ${formatTokens(CONTEXT_CAP_MAX)} (for example 150K).`,
       );
       return;
     }
@@ -356,34 +356,34 @@ export default function ContextIndicator({
       <Sheet
         open={open}
         onClose={() => setOpen(false)}
-        title="Контекст чата"
-        backLabel="Чат"
+        title="Chat context"
+        backLabel="Chat"
       >
         <div className="d-model d-ctx-sheet">
           {err && <p role="alert">{err}</p>}
           {!info ? (
-            <p>{failed ? "Не удалось загрузить данные контекста." : "Загрузка…"}</p>
+            <p>{failed ? "Could not load context data." : "Loading…"}</p>
           ) : (
             <>
               <p>
-                Оценка следующего запроса: ≈{" "}
-                {formatTokens(info.estimate.input_tokens + draftTokens)} токенов
+                Next request estimate: ≈{" "}
+                {formatTokens(info.estimate.input_tokens + draftTokens)} tokens
                 {draftTokens > 0 &&
-                  ` (включая черновик ≈ ${formatTokens(draftTokens)})`}
+                  ` (including the draft ≈ ${formatTokens(draftTokens)})`}
                 {cap
-                  ? ` из ${formatTokens(cap)} (${percent}% лимита)`
-                  : "; окно модели неизвестно"}
-                . История до учёта черновика: {info.estimate.history_jobs} из{" "}
-                {info.estimate.history_jobs_total} последних ответов; при
-                отправке подбор пересчитается с черновиком.
+                  ? ` of ${formatTokens(cap)} (${percent}% of the limit)`
+                  : "; model window unknown"}
+                . History before counting the draft: {info.estimate.history_jobs} of{" "}
+                {info.estimate.history_jobs_total} recent answers; on
+                sending, the selection is recalculated with the draft.
               </p>
               <p>
                 {info.actual
                   ? info.actual.input_tokens === null
-                    ? "Последний фактический запрос: число входных токенов неизвестно."
-                    : `Последний фактический запрос: ${formatTokens(info.actual.input_tokens)} входных токенов (${info.actual.model || "модель неизвестна"}).`
-                  : "Фактического usage ещё нет."}{" "}
-                Оценка не включает память, документы и изображения.
+                    ? "Last actual request: input token count unknown."
+                    : `Last actual request: ${formatTokens(info.actual.input_tokens)} input tokens (${info.actual.model || "model unknown"}).`
+                  : "No actual usage yet."}{" "}
+                The estimate does not include memory, documents, or images.
               </p>
               {(info.budget.over_budget ||
                 (info.budget.input_budget !== null &&
@@ -391,12 +391,12 @@ export default function ContextIndicator({
                   info.estimate.input_tokens + draftTokens >
                     info.budget.input_budget)) && (
                 <p role="alert">
-                  Оценка выше бюджета лимита: история будет обрезана, текущий
-                  запрос не урезается.
+                  The estimate is above the limit budget: history will be trimmed; the current
+                  request is not trimmed.
                 </p>
               )}
-              <h3>Лимит контекста</h3>
-              <div className="d-ctx-caps" role="group" aria-label="Лимит контекста">
+              <h3>Context limit</h3>
+              <div className="d-ctx-caps" role="group" aria-label="Context limit">
                 {CONTEXT_CAPS.map((option) => {
                   // Every preset stays available, including 1000K above
                   // the model window: it is saved as forced instead of
@@ -428,27 +428,27 @@ export default function ContextIndicator({
               </div>
               <p>
                 {info.model.context_window
-                  ? `Окно модели: ${formatTokens(info.model.context_window)}. Авто — максимум модели; явный лимит реально обрезает историю под бюджет. Пресеты выше окна доступны и сохранятся ${FORCED_WARNING}.`
-                  : `Окно модели неизвестно: любой явный лимит сохранится ${FORCED_WARNING}.`}
+                  ? `Model window: ${formatTokens(info.model.context_window)}. Auto is the model maximum; an explicit limit really trims history to the budget. Presets above the window are available and will be saved ${FORCED_WARNING}.`
+                  : `Model window unknown: any explicit limit will be saved ${FORCED_WARNING}.`}
               </p>
               {forced && info.settings.context_cap !== null && (
                 <p className="d-ctx-warning" role="alert">
-                  Сейчас лимит {formatTokens(info.settings.context_cap)}{" "}
-                  задан {FORCED_WARNING}
+                  Current limit {formatTokens(info.settings.context_cap)}{" "}
+                  set {FORCED_WARNING}
                   {forcedOverWindow
                     ? info.model.context_window
-                      ? ` (выше окна модели ${formatTokens(info.model.context_window)}).`
-                      : " (окно модели неизвестно)."
+                      ? ` (above the model window ${formatTokens(info.model.context_window)}).`
+                      : " (model window unknown)."
                     : "."}
                 </p>
               )}
               <div className="d-ctx-custom">
                 <label>
-                  Своё значение
+                  Custom value
                   <input
                     type="text"
                     inputMode="decimal"
-                    placeholder="Например 150K или 150000"
+                    placeholder="For example 150K or 150000"
                     value={custom}
                     disabled={busy}
                     onChange={(e) => {
@@ -467,9 +467,9 @@ export default function ContextIndicator({
                     disabled={busy || customNeedsForced}
                     onChange={(e) => setCustomForced(e.target.checked)}
                   />{" "}
-                  Принудительно (forced)
+                  Forced
                   {customNeedsForced &&
-                    " — обязательно для своего значения, выше окна или при неизвестном окне"}
+                    " — required for a custom value, above the window, or with an unknown window"}
                 </label>
                 {customErr && <p role="alert">{customErr}</p>}
                 <button
@@ -477,12 +477,12 @@ export default function ContextIndicator({
                   disabled={busy || !custom.trim()}
                   onClick={() => void applyCustom()}
                 >
-                  Применить своё значение
+                  Apply custom value
                 </button>
                 <p>
-                  От {formatTokens(CONTEXT_CAP_MIN)} до{" "}
-                  {formatTokens(CONTEXT_CAP_MAX)} токенов; своё значение
-                  применяется как forced.
+                  From {formatTokens(CONTEXT_CAP_MIN)} to{" "}
+                  {formatTokens(CONTEXT_CAP_MAX)} tokens; a custom value
+                  is applied as forced.
                 </p>
               </div>
               <label>
@@ -492,7 +492,7 @@ export default function ContextIndicator({
                   disabled={busy}
                   onChange={(e) => void save({ use_history: e.target.checked })}
                 />{" "}
-                Использовать историю диалога
+                Use conversation history
               </label>
               <label>
                 <input
@@ -501,48 +501,48 @@ export default function ContextIndicator({
                   disabled={busy}
                   onChange={(e) => void save({ use_memory: e.target.checked })}
                 />{" "}
-                Использовать память
+                Use memory
               </label>
-              <h3>Эффективные настройки</h3>
+              <h3>Effective settings</h3>
               <dl className="d-ctx-effective">
                 <div>
-                  <dt>Модель</dt>
+                  <dt>Model</dt>
                   <dd>
-                    {info.model.provider_name || "Провайдер неизвестен"} ·{" "}
-                    {info.model.model_id || "не выбрана"} (
+                    {info.model.provider_name || "Provider unknown"} ·{" "}
+                    {info.model.model_id || "not selected"} (
                     {sourceLabel(info.settings.sources.model)})
                   </dd>
                 </div>
                 <div>
-                  <dt>Рассуждения</dt>
+                  <dt>Reasoning</dt>
                   <dd>
                     {info.settings.thinking_level} (
                     {sourceLabel(info.settings.sources.thinking_level)})
                   </dd>
                 </div>
                 <div>
-                  <dt>Память</dt>
+                  <dt>Memory</dt>
                   <dd>
-                    {info.settings.use_memory ? "вкл" : "выкл"} (
+                    {info.settings.use_memory ? "on" : "off"} (
                     {sourceLabel(info.settings.sources.use_memory)})
                   </dd>
                 </div>
                 <div>
-                  <dt>История</dt>
+                  <dt>History</dt>
                   <dd>
-                    {info.settings.use_history ? "вкл" : "выкл"} (
+                    {info.settings.use_history ? "on" : "off"} (
                     {sourceLabel(info.settings.sources.use_history)})
                   </dd>
                 </div>
                 <div>
-                  <dt>Лимит контекста</dt>
+                  <dt>Context limit</dt>
                   <dd>
                     {capLabel(info.settings.context_cap)}
-                    {forced && " · forced (принудительно)"}
+                    {forced && " · forced"}
                     {forcedOverWindow &&
                       (info.model.context_window
-                        ? " · выше окна модели"
-                        : " · окно модели неизвестно")}{" "}
+                        ? " · above the model window"
+                        : " · model window unknown")}{" "}
                     (
                     {sourceLabel(info.settings.sources.context_cap)}
                     {forced &&
@@ -554,34 +554,34 @@ export default function ContextIndicator({
                   </dd>
                 </div>
                 <div>
-                  <dt>Суб-агенты</dt>
+                  <dt>Sub-agents</dt>
                   <dd>
-                    {info.executor.name || "обычный ответ"} (
+                    {info.executor.name || "ordinary answer"} (
                     {sourceLabel(info.executor.source)})
                   </dd>
                 </div>
                 <div>
-                  <dt>Метаданные модели</dt>
+                  <dt>Model metadata</dt>
                   <dd>
-                    окно{" "}
+                    window{" "}
                     {info.model.context_window
                       ? formatTokens(info.model.context_window)
-                      : "неизвестно"}
+                      : "unknown"}
                     , max output{" "}
                     {info.model.max_output
                       ? formatTokens(info.model.max_output)
-                      : "неизвестно"}
+                      : "unknown"}
                     , reasoning{" "}
                     {info.model.supports_reasoning === null
-                      ? "неизвестно"
+                      ? "unknown"
                       : info.model.supports_reasoning
-                        ? "да"
-                        : "нет"}
+                        ? "yes"
+                        : "no"}
                   </dd>
                 </div>
               </dl>
               <button type="button" disabled={busy} onClick={() => void reset()}>
-                Сбросить к наследованию
+                Reset to inherited
               </button>
               <button
                 type="button"
@@ -590,7 +590,7 @@ export default function ContextIndicator({
                   onOpenModel();
                 }}
               >
-                Выбрать модель
+                Select model
               </button>
               <button
                 type="button"
@@ -599,7 +599,7 @@ export default function ContextIndicator({
                   onOpenDefaults();
                 }}
               >
-                Общие настройки
+                Global settings
               </button>
             </>
           )}

@@ -95,7 +95,7 @@ export async function serve(base, launch, once = false) {
       } catch (e) {
         if (once) throw e;
         await save(base + "/" + name + "/result", {
-          error: "Chromium не запустился. Проверьте настройки контейнера.",
+          error: "Chromium did not start. Check the container settings.",
           text: "",
           log: [],
           images: [],

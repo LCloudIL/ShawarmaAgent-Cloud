@@ -24,12 +24,12 @@ async function request<T>(url: string, init: RequestInit): Promise<T> {
     throw new Error(
       typeof data?.detail === "string"
         ? data.detail
-        : "Не удалось выполнить запрос. Проверьте файл и подключение.",
+        : "Could not complete the request. Check the file and your connection.",
     );
   return data;
 }
 function message(e: unknown) {
-  return e instanceof Error ? e.message : "Ошибка соединения";
+  return e instanceof Error ? e.message : "Connection error";
 }
 export default function Ocr({ chatId }: { chatId: string }) {
   return <Panel key={chatId} chatId={chatId} />;
@@ -110,7 +110,7 @@ function Panel({ chatId }: { chatId: string }) {
             .replace(/\.[^.]+$/, "")
             .replace(/[^\p{L}\p{N} _-]/gu, "_")
             .trim()
-            .slice(0, 84) || "Скан";
+            .slice(0, 84) || "Scan";
         const form = new FormData();
         form.append(
           "file",
@@ -124,9 +124,9 @@ function Panel({ chatId }: { chatId: string }) {
         });
         setSaved(doc.name);
       } else {
-        if (!mime) throw new Error("Выберите PDF, PNG, JPEG или WebP");
+        if (!mime) throw new Error("Choose a PDF, PNG, JPEG, or WebP");
         if (local && (!file?.size || file.size > 5 * 1024 ** 2))
-          throw new Error("Нужен непустой файл до 5 МиБ");
+          throw new Error("A non-empty file up to 5 MiB is required");
         const query = new URLSearchParams({ language: lang });
         if (pdf) {
           query.set("first", String(start));
@@ -159,7 +159,7 @@ function Panel({ chatId }: { chatId: string }) {
     if (
       !saved &&
       value !== result?.text &&
-      !window.confirm("Закрыть без сохранения правок?")
+      !window.confirm("Close without saving your edits?")
     )
       return;
     setResult(undefined);
@@ -170,7 +170,7 @@ function Panel({ chatId }: { chatId: string }) {
   return (
     <section className="ocr">
       <p className="ocr-info">
-        <ShieldCheck aria-hidden /> На вашем сервере · без отправки в ИИ
+        <ShieldCheck aria-hidden /> On your server · not sent to AI
       </p>
       {!result ? (
         <form
@@ -186,7 +186,7 @@ function Panel({ chatId }: { chatId: string }) {
                 aria-pressed={local}
                 onClick={() => change(true)}
               >
-                С устройства
+                From device
               </button>
               <button
                 type="button"
@@ -194,18 +194,18 @@ function Panel({ chatId }: { chatId: string }) {
                 aria-pressed={!local}
                 onClick={() => change(false)}
               >
-                PDF из чата
+                PDF from chat
               </button>
             </div>
             {local ? (
               <>
                 <label className="ocr-upload">
                   <Upload aria-hidden />
-                  <strong>{name || "Выберите скан или фото"}</strong>
-                  <small>PDF, PNG, JPEG, WebP · до 5 МиБ</small>
+                  <strong>{name || "Choose a scan or photo"}</strong>
+                  <small>PDF, PNG, JPEG, WebP · up to 5 MiB</small>
                   <input
                     type="file"
-                    aria-label="Выбрать скан или фото"
+                    aria-label="Choose a scan or photo"
                     accept=".pdf,.png,.jpg,.jpeg,.webp"
                     onChange={(e) => {
                       setFile(e.target.files?.[0]);
@@ -216,13 +216,13 @@ function Panel({ chatId }: { chatId: string }) {
                   />
                 </label>
                 <small>
-                  Один кадр до 16 Мп. PDF без пароля и ссылок, до 100 страниц.
-                  Исходник не добавляется в чат.
+                  One frame up to 16 MP. PDF without a password or links, up to 100 pages.
+                  The source is not added to the chat.
                 </small>
               </>
             ) : (
               <label>
-                Файл текущего чата
+                File from the current chat
                 <select
                   value={id}
                   onChange={(e) => {
@@ -241,18 +241,18 @@ function Panel({ chatId }: { chatId: string }) {
                     ))
                   ) : (
                     <option value="">
-                      {docs ? "Нет PDF в этом чате" : "Загрузка…"}
+                      {docs ? "No PDFs in this chat" : "Loading…"}
                     </option>
                   )}
                 </select>
               </label>
             )}
             <label>
-              Язык текста
+              Text language
               <select value={lang} onChange={(e) => setLang(e.target.value)}>
-                <option value="mixed">Смешанный · RU + UK + EN</option>
-                <option value="ru">Русский</option>
-                <option value="uk">Українська</option>
+                <option value="mixed">Mixed · RU + UK + EN</option>
+                <option value="ru">Russian</option>
+                <option value="uk">Ukrainian</option>
                 <option value="en">English</option>
               </select>
             </label>
@@ -260,7 +260,7 @@ function Panel({ chatId }: { chatId: string }) {
               <>
                 <div className="ocr-pages">
                   <label>
-                    Первая страница
+                    First page
                     <input
                       required
                       type="number"
@@ -271,7 +271,7 @@ function Panel({ chatId }: { chatId: string }) {
                     />
                   </label>
                   <label>
-                    Последняя
+                    Last
                     <input
                       type="number"
                       min={start || 1}
@@ -283,7 +283,7 @@ function Panel({ chatId }: { chatId: string }) {
                   </label>
                 </div>
                 <small className={invalid ? "ocr-warn" : ""}>
-                  От 1 до 5 страниц подряд. Для одной укажите только начало.
+                  From 1 to 5 consecutive pages. For a single page, specify only the start.
                 </small>
               </>
             )}
@@ -293,7 +293,7 @@ function Panel({ chatId }: { chatId: string }) {
               disabled={!source || invalid}
             >
               <ScanText aria-hidden />
-              {busy ? "Распознаём… до минуты" : "Распознать текст"}
+              {busy ? "Recognizing… up to a minute" : "Recognize text"}
             </button>
           </fieldset>
         </form>
@@ -304,22 +304,22 @@ function Panel({ chatId }: { chatId: string }) {
             <img
               className="ocr-thumb"
               src={thumbnail}
-              alt="Оригинал для сверки"
+              alt="Original for comparison"
             />
           )}
           {pdf && (
             <small>
-              Страницы {result.first}–{result.last} из {result.pages}
+              Pages {result.first}–{result.last} of {result.pages}
             </small>
           )}
           {!!result.empty.length && (
             <p className="ocr-warn">
-              Текст не найден на стр. {result.empty.join(", ")}. Попробуйте
-              более чёткий скан.
+              No text found on page(s) {result.empty.join(", ")}. Try a
+              clearer scan.
             </p>
           )}
           <label>
-            Проверьте и исправьте текст
+            Check and correct the text
             <textarea
               value={value}
               readOnly={busy || !!saved}
@@ -329,15 +329,15 @@ function Panel({ chatId }: { chatId: string }) {
             />
           </label>
           <small>
-            {value.length.toLocaleString("ru-RU")} / 100 000 ·{" "}
+            {value.length.toLocaleString("en-US")} / 100 000 ·{" "}
             {saved
-              ? "Оригинал не изменён."
+              ? "The original is unchanged."
               : chatId
-                ? "Будет создан отдельный файл в текущем чате."
-                : "Чтобы сохранить файл, откройте чат."}
+                ? "A separate file will be created in the current chat."
+                : "Open a chat to save the file."}
           </small>
           {saved ? (
-            <p role="status">Сохранено: {saved}</p>
+            <p role="status">Saved: {saved}</p>
           ) : (
             <button
               className="primary"
@@ -347,11 +347,11 @@ function Panel({ chatId }: { chatId: string }) {
               onClick={() => void act(true)}
             >
               <FilePlus2 aria-hidden />
-              {busy ? "Сохраняем…" : "Сохранить TXT в чате"}
+              {busy ? "Saving…" : "Save TXT in chat"}
             </button>
           )}
           <button disabled={busy} onClick={reset}>
-            {saved ? "Распознать ещё" : "Вернуться к настройкам"}
+            {saved ? "Recognize another" : "Back to settings"}
           </button>
         </>
       )}

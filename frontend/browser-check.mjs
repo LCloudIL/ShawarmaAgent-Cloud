@@ -16,28 +16,28 @@ try {
   await p.goto("https://" + process.env.DOMAIN);
   await p.locator("input[type=password]").fill(process.env.APP_PASSWORD);
   await p.locator('input[name=code]').fill(process.env.TEST_OTP);await p.locator('input[name=remember]').check();
-  await p.getByText("Войти", { exact: true }).click();
+  await p.getByText("Sign in", { exact: true }).click();
   await p
     .locator("input[type=file]")
     .first()
     .setInputFiles("public/icon-192.png");
-  await p.getByAltText("Вложение").waitFor();
-  await p.getByLabel("Задание", { exact: true }).fill("Проверить расписание");
-  await p.getByLabel("Отправить", { exact: true }).click();
-  await p.getByText("В очереди", { exact: true }).waitFor();
+  await p.getByAltText("Attachment").waitFor();
+  await p.getByLabel("Task", { exact: true }).fill("Check the schedule");
+  await p.getByLabel("Send", { exact: true }).click();
+  await p.getByText("Queued", { exact: true }).waitFor();
   await p.waitForFunction(
-    () => document.querySelector('img[alt="Фото к заданию"]')?.naturalWidth > 0,
+    () => document.querySelector('img[alt="Task photo"]')?.naturalWidth > 0,
   );
-  await p.getByText("Отменить", { exact: true }).click();
-  await p.getByText("Отменено", { exact: true }).waitFor();
+  await p.getByText("Cancel", { exact: true }).click();
+  await p.getByText("Cancelled", { exact: true }).waitFor();
   for(const width of [1320,390]){
     await p.setViewportSize({width,height:820});
-    const draft=p.getByLabel('Задание',{exact:true});await draft.fill('Мой вопрос');
+    const draft=p.getByLabel('Task',{exact:true});await draft.fill('My question');
     let sent=false;p.on('request',r=>{if(r.method()==='POST')sent=true});
-    await p.getByLabel('Настроить чат',{exact:true}).click();await p.locator('.stGrid>button').nth(7).click();
+    await p.getByLabel('Configure chat',{exact:true}).click();await p.locator('.stGrid>button').nth(7).click();
     const click=t=>p.locator('.bt').getByText(t,{exact:true}).click();
-    await click('Вставка');await p.getByLabel('Исходный текст').fill('<article><h2>Тест</h2><p>Выбрано 42</p></article><p>Пропустить</p>');await p.getByLabel('Разобрать как HTML').check();await click('Разобрать');await click('CSS');await p.getByLabel('CSS-селектор').fill('article p');await click('Извлечь');await p.locator('.bt-results input').check();await click('В черновик');
-    const x=await draft.inputValue();if(!x.includes('Мой вопрос')||!x.includes('Выбрано 42')||!x.includes('Недоверенные данные')||x.includes('Пропустить')||sent)throw Error('draft mismatch');console.log(width,'HTML -> CSS -> draft OK');
+    await click('Paste');await p.getByLabel('Source text').fill('<article><h2>Test</h2><p>Selected 42</p></article><p>Skip</p>');await p.getByLabel('Parse as HTML').check();await click('Parse');await click('CSS');await p.getByLabel('CSS selector').fill('article p');await click('Extract');await p.locator('.bt-results input').check();await click('To draft');
+    const x=await draft.inputValue();if(!x.includes('My question')||!x.includes('Selected 42')||!x.includes('Untrusted data')||x.includes('Skip')||sent)throw Error('draft mismatch');console.log(width,'HTML -> CSS -> draft OK');
   }
   if (errors.length) throw Error(JSON.stringify(errors));
   console.log("Browser OK");

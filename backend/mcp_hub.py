@@ -61,17 +61,17 @@ def _validate_mcp_url(raw_url: str) -> str:
             if not allow_local:
                 raise HTTPException(
                     422,
-                    "Для MCP требуется HTTPS-адрес (или ALLOW_LOCAL_MCP=1 для локальных сервисов).",
+                    "MCP requires an HTTPS address (or ALLOW_LOCAL_MCP=1 for local services).",
                 )
         else:
-            raise HTTPException(422, "Неверный URL MCP-сервера (требуется https://).")
+            raise HTTPException(422, "Invalid MCP server URL (https:// is required).")
     if not parts.hostname or parts.username is not None or parts.fragment:
-        raise HTTPException(422, "Недопустимый URL MCP-сервера.")
+        raise HTTPException(422, "Invalid MCP server URL.")
     if not allow_local:
         try:
             ip = ipaddress.ip_address(parts.hostname)
             if pilot._is_forbidden_ip(ip):
-                raise HTTPException(422, "Приватные и внутренние адреса заблокированы.")
+                raise HTTPException(422, "Private and internal addresses are blocked.")
         except ValueError:
             try:
                 infos = socket.getaddrinfo(
@@ -81,7 +81,7 @@ def _validate_mcp_url(raw_url: str) -> str:
                     ip = ipaddress.ip_address(info[4][0])
                     if pilot._is_forbidden_ip(ip):
                         raise HTTPException(
-                            422, "Адрес MCP-сервера указывает на внутреннюю сеть."
+                            422, "The MCP server address points to an internal network."
                         )
             except socket.gaierror:
                 # Allow saving offline/configured URLs; discovery will verify live reachability.
@@ -144,7 +144,7 @@ def _parse_jsonrpc_body(raw: bytes, content_type: str) -> dict:
                 chunk = line[5:].strip()
                 if chunk and chunk != "[DONE]":
                     return json.loads(chunk)
-        raise ValueError("Пустой SSE-ответ MCP-сервера")
+        raise ValueError("Empty SSE response from the MCP server")
     return json.loads(text_body)
 
 
@@ -170,12 +170,12 @@ def rpc_call(url: str, headers: dict, method: str, params: dict, timeout: float 
                 for chunk in r.iter_bytes(8192):
                     buf.extend(chunk)
                     if len(buf) > 512_000:
-                        raise ValueError("Слишком большой ответ MCP-сервера")
+                        raise ValueError("MCP server response is too large")
                 data = _parse_jsonrpc_body(bytes(buf), r.headers.get("content-type", ""))
                 if "error" in data:
                     err = data["error"]
                     msg = err.get("message") if isinstance(err, dict) else str(err)
-                    raise ValueError(msg or "Ошибка MCP JSON-RPC")
+                    raise ValueError(msg or "MCP JSON-RPC error")
                 return data.get("result")
 
         hello = post(
@@ -200,7 +200,7 @@ def discover_server(db, server_id: str) -> dict:
     with db.connect() as c:
         row = _q(c, "SELECT * FROM mcp_servers WHERE id=:id", id=server_id).first()
         if not row:
-            raise HTTPException(404, "MCP-сервер не найден")
+            raise HTTPException(404, "MCP server not found")
         url = row.url
         headers = _decrypt_headers(row.headers_enc)
     try:
@@ -281,7 +281,7 @@ def call_tool(db, server_id: str, tool_name: str, arguments: dict):
     with db.connect() as c:
         row = _q(c, "SELECT url, headers_enc FROM mcp_servers WHERE id=:id", id=server_id).first()
         if not row:
-            raise ValueError("MCP-сервер не найден")
+            raise ValueError("MCP server not found")
         url = row.url
         headers = _decrypt_headers(row.headers_enc)
     res = rpc_call(url, headers, "tools/call", {"name": tool_name, "arguments": arguments})
@@ -312,7 +312,7 @@ def parse_import_json(raw_json: str) -> list[dict]:
     try:
         parsed = json.loads(raw_json)
     except json.JSONDecodeError as exc:
-        raise HTTPException(422, f"Некорректный JSON: {exc.msg}")
+        raise HTTPException(422, f"Invalid JSON: {exc.msg}")
     items = []
     if isinstance(parsed, dict) and isinstance(parsed.get("mcpServers"), dict):
         for name, cfg in parsed["mcpServers"].items():
@@ -347,7 +347,7 @@ def parse_import_json(raw_json: str) -> list[dict]:
     elif isinstance(parsed, dict) and (parsed.get("url") or parsed.get("serverUrl")):
         items.append(
             {
-                "name": str(parsed.get("name") or "MCP-сервер")[:80],
+                "name": str(parsed.get("name") or "MCP server")[:80],
                 "url": str(parsed.get("url") or parsed.get("serverUrl")),
                 "transport": "sse" if str(parsed.get("transport") or "").lower() == "sse" else "streamable_http",
                 "headers": parsed.get("headers") if isinstance(parsed.get("headers"), dict) else {},
@@ -356,7 +356,7 @@ def parse_import_json(raw_json: str) -> list[dict]:
     if not items:
         raise HTTPException(
             422,
-            "Не найдено ни одного удалённого MCP-сервера с полем url (поддерживаются HTTP/SSE серверы).",
+            "No remote MCP server with a url field was found (HTTP/SSE servers are supported).",
         )
     return items
 
@@ -393,7 +393,7 @@ def install(app, db, owner):
         with db.begin() as c:
             existing = _q(c, "SELECT * FROM mcp_servers WHERE id=:id", id=sid).first()
             if not existing:
-                raise HTTPException(404, "MCP-сервер не найден")
+                raise HTTPException(404, "MCP server not found")
             he = _encrypt_headers(data.headers) if data.headers else existing.headers_enc
             _q(
                 c,
@@ -413,7 +413,7 @@ def install(app, db, owner):
     def api_delete(sid: str, auth=Depends(owner)):
         with db.begin() as c:
             if not _q(c, "DELETE FROM mcp_servers WHERE id=:id", id=sid).rowcount:
-                raise HTTPException(404, "MCP-сервер не найден")
+                raise HTTPException(404, "MCP server not found")
             return {"ok": True}
 
     @app.post("/api/mcp/servers/{sid}/discover")
@@ -446,7 +446,7 @@ def install(app, db, owner):
     def api_chat_mcp(cid: str, auth=Depends(owner)):
         with db.connect() as c:
             if not _q(c, "SELECT 1 FROM chats WHERE id=:cid", cid=cid).scalar():
-                raise HTTPException(404, "Чат не найден")
+                raise HTTPException(404, "Chat not found")
             return {"servers": chat_active_servers(c, cid)}
 
     @app.put("/api/chats/{cid}/mcp")
@@ -454,7 +454,7 @@ def install(app, db, owner):
         enabled_set = set(data.enabled_ids)
         with db.begin() as c:
             if not _q(c, "SELECT 1 FROM chats WHERE id=:cid", cid=cid).scalar():
-                raise HTTPException(404, "Чат не найден")
+                raise HTTPException(404, "Chat not found")
             all_ids = [r.id for r in _q(c, "SELECT id FROM mcp_servers").all()]
             _q(c, "DELETE FROM chat_mcp_overrides WHERE chat_id=:cid", cid=cid)
             for sid in all_ids:

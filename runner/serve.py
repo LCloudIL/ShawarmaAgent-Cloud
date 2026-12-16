@@ -18,7 +18,7 @@ COMMANDS = {
     "sh": ["/bin/sh", "-s"],
     "js": ["/usr/bin/node", "--max-old-space-size=64", "-"],
 }
-LABEL = re.compile(r"[a-zA-Z0-9а-яА-ЯёЁіІїЇєЄґҐ][a-zA-Z0-9а-яА-ЯёЁіІїЇєЄґҐ_.-]{0,63}")
+LABEL = re.compile(r"[a-zA-Z0-9\u0430-\u044f\u0410-\u042f\u0451\u0401\u0456\u0406\u0457\u0407\u0454\u0404\u0491\u0490][a-zA-Z0-9\u0430-\u044f\u0410-\u042f\u0451\u0401\u0456\u0406\u0457\u0407\u0454\u0404\u0491\u0490_.-]{0,63}")
 SPOOL = re.compile(r"([0-9a-f]{32})\.(tmp|job|claim|out|result)")
 LIMIT, TOTAL, WIRE = 65536, 262144, 1048576
 USER, GROUP = 10002, 10001
@@ -211,7 +211,7 @@ def run(command, code, inputs, outputs, seconds, user_env=None):
                 return {
                     "exit": 124,
                     "duration_ms": duration,
-                    "output": f"Превышено время выполнения ({seconds} с)",
+                    "output": f"Execution time exceeded ({seconds} s)",
                     "files": {},
                 }
             duration = (time.monotonic_ns() - started) // 1_000_000
@@ -220,7 +220,7 @@ def run(command, code, inputs, outputs, seconds, user_env=None):
             block = out.read(24001)
             output = block[:24000].decode("utf8", "replace")
             if len(block) > 24000:
-                output += "\n[Вывод сокращён]"
+                output += "\n[Output truncated]"
             return {
                 "exit": process.returncode,
                 "duration_ms": duration,
@@ -268,19 +268,19 @@ def serve(root):
                 if exc.errno in (errno.EAGAIN, errno.ENOMEM):
                     result = {
                         "exit": 125,
-                        "output": "Недостаточно ресурсов песочницы. Увеличьте RUNNER_PIDS / RUNNER_MEM",
+                        "output": "Insufficient sandbox resources. Increase RUNNER_PIDS / RUNNER_MEM",
                         "files": {},
                     }
                 else:
                     result = {
                         "exit": 1,
-                        "output": "Ошибка изолированного задания",
+                        "output": "Isolated job error",
                         "files": {},
                     }
             except Exception:
                 result = {
                     "exit": 1,
-                    "output": "Ошибка изолированного задания",
+                    "output": "Isolated job error",
                     "files": {},
                 }
             finally:

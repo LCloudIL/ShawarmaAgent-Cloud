@@ -101,7 +101,7 @@ export default function UnifiedModelPicker({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           id: "",
-          name: `Группа · ${g.name}`.slice(0, 48),
+          name: `Group · ${g.name}`.slice(0, 48),
           source: `group:${g.id}`,
           model: g.members[0]?.model || "auto",
           input_rate: null,
@@ -154,7 +154,7 @@ export default function UnifiedModelPicker({
     <Sheet
       open={open}
       onClose={onClose}
-      title="Выбор модели"
+      title="Model selection"
       right={
         <button
           type="button"
@@ -165,7 +165,7 @@ export default function UnifiedModelPicker({
           }}
         >
           <SlidersHorizontal style={{ width: 16, height: 16 }} />
-          Провайдеры
+          Providers
         </button>
       }
     >
@@ -173,31 +173,31 @@ export default function UnifiedModelPicker({
         <SearchBar
           value={query}
           onChange={setQuery}
-          placeholder="Поиск модели или провайдера"
+          placeholder="Search model or provider"
         />
         {chatId && (
-          <Section title="Глубина рассуждений (Thinking)">
+          <Section title="Reasoning depth (Thinking)">
             <div style={{ padding: "8px 12px", display: "grid", gap: 6 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--ios-label-secondary)" }}>
                 <Brain size={14} />
-                <span>Для Claude Thinking, OpenAI o-серии / GPT-5, Gemini 2.5 и DeepSeek R1</span>
+                <span>For Claude Thinking, OpenAI o-series / GPT-5, Gemini 2.5 and DeepSeek R1</span>
               </div>
               <SegmentedControl<"off" | "low" | "medium" | "high">
-                label="Глубина рассуждений"
+                label="Reasoning depth"
                 value={thinking}
                 onChange={(lvl) => void saveThinking(lvl)}
                 options={[
-                  { value: "off", label: "Выкл" },
-                  { value: "low", label: "Низк." },
-                  { value: "medium", label: "Средн." },
-                  { value: "high", label: "Высок." },
+                  { value: "off", label: "Off" },
+                  { value: "low", label: "Low" },
+                  { value: "medium", label: "Med." },
+                  { value: "high", label: "High" },
                 ]}
               />
             </div>
           </Section>
         )}
         {groups.length > 0 && chatId && (
-          <Section title="Группы моделей (авто-фаллбэк + Vision)">
+          <Section title="Model groups (auto-fallback + Vision)">
             {groups.map((g) => (
               <Row
                 key={g.id}
@@ -221,7 +221,7 @@ export default function UnifiedModelPicker({
             }}
           >
             <Layers size={14} />
-            Создать группу с авто-фаллбэком
+            Create a group with auto-fallback
           </button>
         )}
         <label
@@ -239,7 +239,7 @@ export default function UnifiedModelPicker({
             checked={showAll}
             onChange={(e) => setShowAll(e.target.checked)}
           />
-          Показать не-чатовые и скрытые модели
+          Show non-chat and hidden models
         </label>
 
         {loading && (
@@ -249,12 +249,12 @@ export default function UnifiedModelPicker({
         )}
 
         {!loading && !providers.length && (
-          <Section title="Нет подключений">
+          <Section title="No connections">
             <Row
               icon={<Sparkles />}
               iconBg="var(--ios-accent)"
-              title="Добавить AI-провайдера"
-              subtitle="OpenAI, Anthropic, Gemini, OpenRouter, xAI, Kimi, Copilot или локальный Ollama"
+              title="Add an AI provider"
+              subtitle="OpenAI, Anthropic, Gemini, OpenRouter, xAI, Kimi, Copilot or local Ollama"
               chevron
               onClick={() => {
                 onClose();
@@ -296,7 +296,7 @@ export default function UnifiedModelPicker({
           return (
             <Section
               key={p.id}
-              title={`${p.name}${p.is_default ? " · Основной" : ""}`}
+              title={`${p.name}${p.is_default ? " · Default" : ""}`}
             >
               {list.slice(0, 40).map((m) => {
                 const selected = p.is_default && m.model_id === currentModel;
@@ -309,7 +309,7 @@ export default function UnifiedModelPicker({
                     subtitle={
                       <span>
                         {m.model_id} · {fmtCtx(m.context_window)}
-                        {m.supports_reasoning ? " · Рассуждения" : ""}
+                        {m.supports_reasoning ? " · Reasoning" : ""}
                         {p.prompt_cache ? " · Prompt Cache" : ""}
                       </span>
                     }

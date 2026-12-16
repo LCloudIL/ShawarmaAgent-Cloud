@@ -16,23 +16,23 @@ try {
   await p.goto("https://" + process.env.DOMAIN);
   await p.locator("input[type=password]").fill(process.env.APP_PASSWORD);
   await p.locator('input[name=code]').fill(process.env.TEST_OTP);await p.locator('input[name=remember]').check();
-  await p.getByText("Войти", { exact: true }).click();
+  await p.getByText("Sign in", { exact: true }).click();
   await p
     .locator("input[type=file]")
     .first()
     .setInputFiles("public/icon-192.png");
-  await p.getByAltText("Вложение").waitFor();
-  await p.getByLabel("Задание", { exact: true }).fill("Проверить расписание");
-  await p.getByLabel("Отправить", { exact: true }).click();
-  await p.getByText("В очереди", { exact: true }).waitFor();
+  await p.getByAltText("Attachment").waitFor();
+  await p.getByLabel("Task", { exact: true }).fill("Check the schedule");
+  await p.getByLabel("Send", { exact: true }).click();
+  await p.getByText("Queued", { exact: true }).waitFor();
   await p.waitForFunction(
-    () => document.querySelector('img[alt="Фото к заданию"]')?.naturalWidth > 0,
+    () => document.querySelector('img[alt="Photo for the task"]')?.naturalWidth > 0,
   );
-  await p.getByText("Отменить", { exact: true }).click();
-  await p.getByText("Отменено", { exact: true }).waitFor();
-  const show=async()=>{await p.getByLabel('Настроить чат',{exact:true}).click();await p.locator('.stGrid>button').nth(1).click();await p.locator('.lib[aria-busy=false]').waitFor()};
-  await show();await p.locator('.lib').getByText('Добавить',{exact:true}).click();await p.locator('.lib form input[maxlength="120"]').fill('Формат цены');await p.locator('.lib form textarea').fill('Цены в гривнах');await p.locator('.lib form select').selectOption('chat');await p.locator('.lib form button[type=submit]').click();await p.locator('.lib-open').first().waitFor();
-  await p.getByLabel('Закрыть студию').click();await p.getByText('Новый чат',{exact:true}).first().click();await p.getByLabel('Задание',{exact:true}).fill('Другой проект');await p.getByLabel('Отправить',{exact:true}).click();await p.getByText('В очереди',{exact:true}).waitFor();await show();if(await p.locator('.lib-open').count())throw Error('Unexpected entry');await p.getByLabel('Закрыть студию').click();await p.locator('nav button').filter({hasText:'Проверить расписание'}).first().click();await show();if(!((await p.locator('.lib-open').first().innerText()).includes('Формат цены')))throw Error('Missing entry');console.log('Scoped memory persisted and isolated');
+  await p.getByText("Cancel", { exact: true }).click();
+  await p.getByText("Cancelled", { exact: true }).waitFor();
+  const show=async()=>{await p.getByLabel('Configure chat',{exact:true}).click();await p.locator('.stGrid>button').nth(1).click();await p.locator('.lib[aria-busy=false]').waitFor()};
+  await show();await p.locator('.lib').getByText('Add',{exact:true}).click();await p.locator('.lib form input[maxlength="120"]').fill('Price format');await p.locator('.lib form textarea').fill('Prices in hryvnias');await p.locator('.lib form select').selectOption('chat');await p.locator('.lib form button[type=submit]').click();await p.locator('.lib-open').first().waitFor();
+  await p.getByLabel('Close Studio').click();await p.getByText('New chat',{exact:true}).first().click();await p.getByLabel('Task',{exact:true}).fill('Another project');await p.getByLabel('Send',{exact:true}).click();await p.getByText('Queued',{exact:true}).waitFor();await show();if(await p.locator('.lib-open').count())throw Error('Unexpected entry');await p.getByLabel('Close Studio').click();await p.locator('nav button').filter({hasText:'Check the schedule'}).first().click();await show();if(!((await p.locator('.lib-open').first().innerText()).includes('Price format')))throw Error('Missing entry');console.log('Scoped memory persisted and isolated');
   if (errors.length) throw Error(JSON.stringify(errors));
   console.log("Browser OK");
 } finally {

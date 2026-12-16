@@ -4,7 +4,7 @@ import { once } from 'node:events';
 import { adapter } from './adapter.ts';
 
 const input = { model: 'auto', messages: [
-  { role: 'system', content: 'Русский язык' }, { role: 'assistant', content: 'Привет' },
+  { role: 'system', content: 'English language' }, { role: 'assistant', content: 'Hello' },
   { role: 'user', content: '/help' },
 ] };
 
@@ -26,7 +26,7 @@ async function fixture(t) {
     sendAndWait: async msg => {
       state.calls.push(msg);
       if (state.onTurn) return state.onTurn();
-      return { type: 'assistant.message', data: { content: 'Ответ', extra: 'private' } };
+      return { type: 'assistant.message', data: { content: 'Response', extra: 'private' } };
     },
   };
   const server = adapter(options => {
@@ -65,7 +65,7 @@ test('only signed-in user; status omits identity and no session is started', asy
 
 test('one JSON transcript, no tools, provider or credentials; ephemeral session', async t => {
   const s = await fixture(t);
-  assert.deepEqual(await s.request(), [200, { text: 'Ответ' }]);
+  assert.deepEqual(await s.request(), [200, { text: 'Response' }]);
   assert.equal(s.client.mode, 'empty');
   assert.equal(s.client.useLoggedInUser, true);
   assert.deepEqual(Object.keys(s.client.env).sort(), ['COPILOT_TELEMETRY_DISABLED', 'HOME', 'PATH']);

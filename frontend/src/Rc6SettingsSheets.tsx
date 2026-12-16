@@ -17,7 +17,7 @@ import {
 import { Row, Section, Sheet, Toggle } from "./ui/components";
 import { passkeysSupported, registerPasskey } from "./passkeyAuth";
 
-/* 1. «Душа» агента (SoulSettingsView) */
+/* 1. Agent "soul" (SoulSettingsView) */
 export function SoulSettingsSheet({ open, onClose, backLabel }: { open: boolean; onClose: () => void; backLabel?: string }) {
   const [soul, setSoul] = useState({
     enabled: false,
@@ -26,7 +26,7 @@ export function SoulSettingsSheet({ open, onClose, backLabel }: { open: boolean;
     persona: "",
     tone: "",
     rules: "",
-    language: "Русский",
+    language: "English",
   });
   const [presets, setPresets] = useState<Record<string, Record<string, string>>>({});
   const [preview, setPreview] = useState("");
@@ -57,7 +57,7 @@ export function SoulSettingsSheet({ open, onClose, backLabel }: { open: boolean;
       persona: p.persona || "",
       tone: p.tone || "",
       rules: p.rules || "",
-      language: p.language || "Русский",
+      language: p.language || "English",
     });
   }
 
@@ -70,30 +70,30 @@ export function SoulSettingsSheet({ open, onClose, backLabel }: { open: boolean;
     if (r.ok) {
       const d = await r.json();
       setPreview(d.preview || "");
-      setNote("«Душа» агента сохранена и активна для всех чатов.");
+      setNote("The agent soul is saved and active for all chats.");
     }
   }
 
   return (
-    <Sheet open={open} onClose={onClose} title="«Душа» агента" backLabel={backLabel} fullscreen>
+    <Sheet open={open} onClose={onClose} title="Agent soul" backLabel={backLabel} fullscreen>
       <div style={{ display: "grid", gap: 10 }} data-testid="soul-settings-sheet">
         <Section>
           <Row
             icon={<Heart />}
             iconBg="#ff2d55"
-            title="Включить постоянную личность"
-            subtitle="Автоматически подмешивается в начало каждого диалога"
+            title="Enable persistent personality"
+            subtitle="Automatically mixed into the start of every conversation"
             trailing={
               <Toggle
                 checked={soul.enabled}
                 onChange={(v) => setSoul({ ...soul, enabled: v })}
-                label="Включить душу агента"
+                label="Enable agent soul"
               />
             }
           />
         </Section>
 
-        <Section title="Быстрые пресеты">
+        <Section title="Quick presets">
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap", padding: "10px 14px" }}>
             {Object.entries(presets).map(([k, p]) => (
               <button
@@ -108,14 +108,14 @@ export function SoulSettingsSheet({ open, onClose, backLabel }: { open: boolean;
           </div>
         </Section>
 
-        <Section title="Характер и правила">
+        <Section title="Character and rules">
           <div className="rc6-form-pad">
             <label className="rc6-field">
-              <span>Имя агента</span>
+              <span>Agent name</span>
               <input value={soul.name} onChange={(e) => setSoul({ ...soul, name: e.target.value })} />
             </label>
             <label className="rc6-field">
-              <span>Роль и личность</span>
+              <span>Role and personality</span>
               <textarea
                 rows={2}
                 value={soul.persona}
@@ -123,7 +123,7 @@ export function SoulSettingsSheet({ open, onClose, backLabel }: { open: boolean;
               />
             </label>
             <label className="rc6-field">
-              <span>Тон и стиль общения</span>
+              <span>Tone and communication style</span>
               <textarea
                 rows={2}
                 value={soul.tone}
@@ -131,7 +131,7 @@ export function SoulSettingsSheet({ open, onClose, backLabel }: { open: boolean;
               />
             </label>
             <label className="rc6-field">
-              <span>Постоянные правила</span>
+              <span>Permanent rules</span>
               <textarea
                 rows={3}
                 value={soul.rules}
@@ -139,7 +139,7 @@ export function SoulSettingsSheet({ open, onClose, backLabel }: { open: boolean;
               />
             </label>
             <label className="rc6-field">
-              <span>Язык ответов</span>
+              <span>Response language</span>
               <input
                 value={soul.language}
                 onChange={(e) => setSoul({ ...soul, language: e.target.value })}
@@ -149,7 +149,7 @@ export function SoulSettingsSheet({ open, onClose, backLabel }: { open: boolean;
         </Section>
 
         {preview && (
-          <Section title="Итоговый промпт">
+          <Section title="Final prompt">
             <pre className="rc6-tool-preview" style={{ margin: 12 }}>
               {preview}
             </pre>
@@ -158,14 +158,14 @@ export function SoulSettingsSheet({ open, onClose, backLabel }: { open: boolean;
 
         {note && <div className="vault-test-ok">{note}</div>}
         <button type="button" className="ios-btn primary" onClick={() => void save()}>
-          Сохранить характер
+          Save character
         </button>
       </div>
     </Sheet>
   );
 }
 
-/* 2. Переменные окружения (.env + предпросмотр) */
+/* 2. Environment variables (.env + preview) */
 export function EnvVarsSheet({ open, onClose, backLabel }: { open: boolean; onClose: () => void; backLabel?: string }) {
   const [vars, setVars] = useState<{ id: string; key: string; masked: string; note: string }[]>([]);
   const [keyName, setKeyName] = useState("");
@@ -200,12 +200,12 @@ export function EnvVarsSheet({ open, onClose, backLabel }: { open: boolean; onCl
     });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) {
-      setErr(d.detail || "Не удалось сохранить переменную.");
+      setErr(d.detail || "Could not save the variable.");
       return;
     }
     setKeyName("");
     setVal("");
-    setMsg("Переменная зашифрована и сохранена.");
+    setMsg("Variable encrypted and saved.");
     await load();
   }
 
@@ -229,23 +229,23 @@ export function EnvVarsSheet({ open, onClose, backLabel }: { open: boolean; onCl
       setVars(d.vars || []);
       setRawEnv("");
       setPreview([]);
-      setMsg(`Импорт завершён: +${d.added}, обновлено ${d.updated}, пропущено ${d.skipped}`);
+      setMsg(`Import complete: +${d.added}, updated ${d.updated}, skipped ${d.skipped}`);
     }
   }
 
   return (
-    <Sheet open={open} onClose={onClose} title="Переменные окружения" backLabel={backLabel} fullscreen>
+    <Sheet open={open} onClose={onClose} title="Environment variables" backLabel={backLabel} fullscreen>
       <div style={{ display: "grid", gap: 10 }} data-testid="env-vars-sheet">
         {msg && <div className="vault-test-ok">{msg}</div>}
         {err && <div className="vault-test-err">{err}</div>}
 
         <Section
-          title="Добавить секрет для Linux и навыков"
-          footer="Шифруется AES-256-GCM. Значения передаются в песочницу gVisor и автоматически скрываются из вывода в чат."
+          title="Add a secret for Linux and skills"
+          footer="Encrypted with AES-256-GCM. Values are passed into the gVisor sandbox and automatically hidden from chat output."
         >
           <div className="rc6-form-pad">
             <label className="rc6-field">
-              <span>Имя (UPPER_SNAKE_CASE)</span>
+              <span>Name (UPPER_SNAKE_CASE)</span>
               <input
                 placeholder="MY_SERVICE_TOKEN"
                 value={keyName}
@@ -253,10 +253,10 @@ export function EnvVarsSheet({ open, onClose, backLabel }: { open: boolean; onCl
               />
             </label>
             <label className="rc6-field">
-              <span>Значение</span>
+              <span>Value</span>
               <input
                 type="password"
-                placeholder="Секретное значение"
+                placeholder="Secret value"
                 value={val}
                 onChange={(e) => setVal(e.target.value)}
               />
@@ -268,12 +268,12 @@ export function EnvVarsSheet({ open, onClose, backLabel }: { open: boolean; onCl
               onClick={() => void addOne()}
             >
               <Plus size={15} />
-              Сохранить переменную
+              Save variable
             </button>
           </div>
         </Section>
 
-        <Section title="Импорт из .env (с предпросмотром)">
+        <Section title="Import from .env (with preview)">
           <div className="rc6-form-pad">
             <textarea
               rows={4}
@@ -289,15 +289,15 @@ export function EnvVarsSheet({ open, onClose, backLabel }: { open: boolean; onCl
                 disabled={!rawEnv.trim()}
                 onClick={() => void runPreview()}
               >
-                Предпросмотр
+                Preview
               </button>
               <select
                 value={conflictMode}
                 onChange={(e) => setConflictMode(e.target.value as "skip" | "overwrite")}
                 style={{ width: "auto" }}
               >
-                <option value="skip">Пропускать существующие</option>
-                <option value="overwrite">Перезаписывать существующие</option>
+                <option value="skip">Skip existing</option>
+                <option value="overwrite">Overwrite existing</option>
               </select>
               <button
                 type="button"
@@ -305,7 +305,7 @@ export function EnvVarsSheet({ open, onClose, backLabel }: { open: boolean; onCl
                 disabled={!rawEnv.trim()}
                 onClick={() => void runImport()}
               >
-                Импортировать
+                Import
               </button>
             </div>
             {preview.length > 0 && (
@@ -325,7 +325,7 @@ export function EnvVarsSheet({ open, onClose, backLabel }: { open: boolean; onCl
                               : "var(--ios-green)",
                       }}
                     >
-                      {p.status === "new" ? "Новая" : p.status === "conflict" ? "Конфликт" : p.reason}
+                      {p.status === "new" ? "New" : p.status === "conflict" ? "Conflict" : p.reason}
                     </span>
                   </div>
                 ))}
@@ -334,9 +334,9 @@ export function EnvVarsSheet({ open, onClose, backLabel }: { open: boolean; onCl
           </div>
         </Section>
 
-        <Section title={`Сохранённые (${vars.length})`}>
+        <Section title={`Saved (${vars.length})`}>
           {vars.length === 0 ? (
-            <Row title="Переменные пока не добавлены" />
+            <Row title="No variables added yet" />
           ) : (
             vars.map((v) => (
               <Row
@@ -367,21 +367,21 @@ export function EnvVarsSheet({ open, onClose, backLabel }: { open: boolean; onCl
   );
 }
 
-/* 3. Центр бэкапов и переноса */
+/* 3. Backup and transfer center */
 const CAT_LABELS: Record<string, string> = {
-  chats: "Чаты и история сообщений",
-  memory: "Память",
-  skills: "Навыки (включая SKILL.md)",
-  soul: "«Душа» агента",
-  providers_meta: "Конфигурация провайдеров (без ключей)",
-  model_groups: "Группы моделей",
-  mcp_meta: "Адреса MCP-серверов",
-  helper: "Настройки Helper-модели",
+  chats: "Chats and message history",
+  memory: "Memory",
+  skills: "Skills (including SKILL.md)",
+  soul: "Agent soul",
+  providers_meta: "Provider configuration (without keys)",
+  model_groups: "Model groups",
+  mcp_meta: "MCP server addresses",
+  helper: "Helper model settings",
 };
 
 export function BackupCenterSheet({ open, onClose, backLabel }: { open: boolean; onClose: () => void; backLabel?: string }) {
   const [selected, setSelected] = useState<string[]>(Object.keys(CAT_LABELS));
-  const [label, setLabel] = useState("Резервная копия");
+  const [label, setLabel] = useState("Backup");
   const [history, setHistory] = useState<
     { id: string; label: string; categories: string[]; size_bytes: number; sha256: string; created_at: string }[]
   >([]);
@@ -403,10 +403,10 @@ export function BackupCenterSheet({ open, onClose, backLabel }: { open: boolean;
     const r = await fetch("/api/backups/create", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ label: label.trim() || "Снимок", categories: selected }),
+      body: JSON.stringify({ label: label.trim() || "Snapshot", categories: selected }),
     });
     if (r.ok) {
-      setMsg("Снимок создан и добавлен в историю.");
+      setMsg("Snapshot created and added to history.");
       await load();
     }
   }
@@ -417,19 +417,19 @@ export function BackupCenterSheet({ open, onClose, backLabel }: { open: boolean;
     const r = await fetch("/api/backups/restore-upload", { method: "POST", body: fd });
     if (r.ok) {
       const d = await r.json();
-      setMsg("Восстановлено: " + JSON.stringify(d.restored));
+      setMsg("Restored: " + JSON.stringify(d.restored));
     }
   }
 
   return (
-    <Sheet open={open} onClose={onClose} title="Центр резервных копий" backLabel={backLabel} fullscreen>
+    <Sheet open={open} onClose={onClose} title="Backup center" backLabel={backLabel} fullscreen>
       <div style={{ display: "grid", gap: 10 }} data-testid="backup-center-sheet">
         {msg && <div className="vault-test-ok">{msg}</div>}
 
-        <Section title="Категории для снимка">
+        <Section title="Snapshot categories">
           <div className="rc6-form-pad">
             <label className="rc6-field">
-              <span>Название снимка</span>
+              <span>Snapshot name</span>
               <input value={label} onChange={(e) => setLabel(e.target.value)} />
             </label>
           </div>
@@ -458,16 +458,16 @@ export function BackupCenterSheet({ open, onClose, backLabel }: { open: boolean;
               onClick={() => void createBackup()}
             >
               <HardDrive size={15} />
-              Создать снимок
+              Create snapshot
             </button>
           </div>
         </Section>
 
-        <Section title="Восстановить из файла">
+        <Section title="Restore from file">
           <div className="rc6-form-pad">
             <label className="ios-btn tinted" style={{ cursor: "pointer" }}>
               <Upload size={15} />
-              Загрузить JSON-снимок ShawarmaAgentCLOUD
+              Upload a ShawarmaAgentCLOUD JSON snapshot
               <input
                 type="file"
                 accept=".json"
@@ -481,9 +481,9 @@ export function BackupCenterSheet({ open, onClose, backLabel }: { open: boolean;
           </div>
         </Section>
 
-        <Section title={`История снимков (${history.length})`}>
+        <Section title={`Snapshot history (${history.length})`}>
           {history.length === 0 ? (
-            <Row title="Снимков пока нет" />
+            <Row title="No snapshots yet" />
           ) : (
             history.map((b) => (
               <div key={b.id} className="rc6-mcp-item">
@@ -491,7 +491,7 @@ export function BackupCenterSheet({ open, onClose, backLabel }: { open: boolean;
                   icon={<HardDrive />}
                   iconBg="#34c759"
                   title={b.label}
-                  subtitle={`${Math.max(1, Math.round(b.size_bytes / 1024))} КБ · ${b.categories.length} катег. · ${b.sha256.slice(0, 10)}`}
+                  subtitle={`${Math.max(1, Math.round(b.size_bytes / 1024))} KiB · ${b.categories.length} categories · ${b.sha256.slice(0, 10)}`}
                 />
                 <div className="rc6-mcp-actions">
                   <a
@@ -500,7 +500,7 @@ export function BackupCenterSheet({ open, onClose, backLabel }: { open: boolean;
                     download
                   >
                     <Download size={13} />
-                    Скачать
+                    Download
                   </a>
                   <button
                     type="button"
@@ -509,12 +509,12 @@ export function BackupCenterSheet({ open, onClose, backLabel }: { open: boolean;
                       const r = await fetch(`/api/backups/${b.id}/restore`, { method: "POST" });
                       if (r.ok) {
                         const d = await r.json();
-                        setMsg("Восстановлено из снимка: " + JSON.stringify(d.restored));
+                        setMsg("Restored from snapshot: " + JSON.stringify(d.restored));
                       }
                     }}
                   >
                     <RotateCcw size={13} />
-                    Восстановить
+                    Restore
                   </button>
                   <button
                     type="button"
@@ -537,7 +537,7 @@ export function BackupCenterSheet({ open, onClose, backLabel }: { open: boolean;
   );
 }
 
-/* 4. Группы моделей с авто-фаллбэком и VisionGroupResolver */
+/* 4. Model groups with auto-fallback and VisionGroupResolver */
 export function ModelGroupsSheet({ open, onClose, backLabel }: { open: boolean; onClose: () => void; backLabel?: string }) {
   const [groups, setGroups] = useState<
     { id: string; name: string; members: { provider_id: string; model: string }[]; vision_fallback: boolean }[]
@@ -579,24 +579,24 @@ export function ModelGroupsSheet({ open, onClose, backLabel }: { open: boolean; 
     });
     if (r.ok) {
       setName("");
-      setMsg("Группа моделей создана — выбери её в селекторе моделей чата!");
+      setMsg("Model group created — select it in the chat model selector!");
       await load();
     }
   }
 
   return (
-    <Sheet open={open} onClose={onClose} title="Группы моделей и фаллбэк" backLabel={backLabel} fullscreen>
+    <Sheet open={open} onClose={onClose} title="Model groups and fallback" backLabel={backLabel} fullscreen>
       <div style={{ display: "grid", gap: 10 }} data-testid="model-groups-sheet">
         {msg && <div className="vault-test-ok">{msg}</div>}
         <Section
-          title="Новая группа авто-переключения"
-          footer="Если 1-й провайдер вернёт 429/5xx, агент сам переключится на 2-й. VisionGroupResolver автоматически подхватит vision-модель из группы при отправке фото."
+          title="New auto-switch group"
+          footer="If the 1st provider returns 429/5xx, the agent will switch to the 2nd itself. VisionGroupResolver will automatically pick a vision model from the group when a photo is sent."
         >
           <div className="rc6-form-pad">
             <label className="rc6-field">
-              <span>Название группы</span>
+              <span>Group name</span>
               <input
-                placeholder="Например, Основная + резерв"
+                placeholder="For example, Main + backup"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
@@ -621,7 +621,7 @@ export function ModelGroupsSheet({ open, onClose, backLabel }: { open: boolean; 
                 </select>
                 <input
                   value={m.model}
-                  placeholder="ID модели"
+                  placeholder="Model ID"
                   onChange={(e) =>
                     setMembers((prev) =>
                       prev.map((x, i) => (i === idx ? { ...x, model: e.target.value } : x)),
@@ -649,12 +649,12 @@ export function ModelGroupsSheet({ open, onClose, backLabel }: { open: boolean; 
               }
             >
               <Plus size={14} />
-              Добавить резервную модель
+              Add a backup model
             </button>
           </div>
           <Row
-            title="Vision-резолвер для картинок"
-            subtitle="Автовыбор vision-модели из группы при отправке фото"
+            title="Vision resolver for images"
+            subtitle="Auto-select a vision model from the group when sending a photo"
             trailing={<Toggle checked={visionFallback} onChange={setVisionFallback} label="Vision" />}
           />
           <div className="rc6-form-pad">
@@ -664,14 +664,14 @@ export function ModelGroupsSheet({ open, onClose, backLabel }: { open: boolean; 
               disabled={!name.trim() || !members.length}
               onClick={() => void create()}
             >
-              Создать группу
+              Create group
             </button>
           </div>
         </Section>
 
-        <Section title={`Группы (${groups.length})`}>
+        <Section title={`Groups (${groups.length})`}>
           {groups.length === 0 ? (
-            <Row title="Групп пока нет" />
+            <Row title="No groups yet" />
           ) : (
             groups.map((g) => (
               <Row
@@ -702,7 +702,7 @@ export function ModelGroupsSheet({ open, onClose, backLabel }: { open: boolean; 
   );
 }
 
-/* 5. Helper-модель + Context Compaction + быстрый помощник по тексту */
+/* 5. Helper model + Context Compaction + quick text assistant */
 export function HelperSheet({
   open,
   onClose,
@@ -754,7 +754,7 @@ export function HelperSheet({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(cfg),
     });
-    if (r.ok) setMsg("Настройки Helper-модели сохранены.");
+    if (r.ok) setMsg("Helper model settings saved.");
   }
 
   async function assist(action: string) {
@@ -769,7 +769,7 @@ export function HelperSheet({
       });
       const d = await r.json();
       if (r.ok) setTextOut(d.result || "");
-      else setMsg(d.detail || "Ошибка Helper-модели.");
+      else setMsg(d.detail || "Helper model error.");
     } finally {
       setBusy(false);
     }
@@ -783,9 +783,9 @@ export function HelperSheet({
       const d = await r.json();
       if (r.ok) {
         setSummary(d.summary || "");
-        setMsg(`Сжато сообщений: ${d.compacted_turns}`);
+        setMsg(`Messages compacted: ${d.compacted_turns}`);
       } else {
-        setMsg(d.detail || "Не удалось сжать контекст.");
+        setMsg(d.detail || "Could not compact the context.");
       }
     } finally {
       setBusy(false);
@@ -793,24 +793,24 @@ export function HelperSheet({
   }
 
   return (
-    <Sheet open={open} onClose={onClose} title="Helper-модель и сжатие" backLabel={backLabel} fullscreen>
+    <Sheet open={open} onClose={onClose} title="Helper model and compaction" backLabel={backLabel} fullscreen>
       <div style={{ display: "grid", gap: 10 }} data-testid="helper-sheet">
         {msg && <div className="vault-test-ok">{msg}</div>}
 
-        <Section title="Быстрый помощник по тексту">
+        <Section title="Quick text assistant">
           <div className="rc6-form-pad">
             <textarea
               rows={3}
-              placeholder="Вставь черновик сообщения…"
+              placeholder="Paste a message draft…"
               value={textIn}
               onChange={(e) => setTextIn(e.target.value)}
             />
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
               {[
-                ["rewrite", "Улучшить"],
-                ["shorter", "Короче"],
-                ["friendly", "Дружески"],
-                ["formal", "Деловой"],
+                ["rewrite", "Improve"],
+                ["shorter", "Shorter"],
+                ["friendly", "Friendly"],
+                ["formal", "Formal"],
                 ["translate_en", "→ EN"],
                 ["translate_ru", "→ RU"],
               ].map(([act, lbl]) => (
@@ -838,7 +838,7 @@ export function HelperSheet({
                       onClose();
                     }}
                   >
-                    Вставить в поле ввода
+                    Insert into the input field
                   </button>
                 )}
               </div>
@@ -848,8 +848,8 @@ export function HelperSheet({
 
         {chatId && (
           <Section
-            title="Сжатие истории этого чата (Context Compaction)"
-            footer="Сворачивает старые реплики в короткое резюме, чтобы экономить токены и не упираться в лимит контекста."
+            title="Compact this chat's history (Context Compaction)"
+            footer="Folds old turns into a short summary to save tokens and avoid hitting the context limit."
           >
             <div className="rc6-form-pad">
               {summary && <div className="rc6-tool-preview">{summary}</div>}
@@ -860,21 +860,21 @@ export function HelperSheet({
                 onClick={() => void compactNow()}
               >
                 <Sparkles size={14} />
-                Сжать старые сообщения сейчас
+                Compact old messages now
               </button>
             </div>
           </Section>
         )}
 
-        <Section title="Настройки фоновой Helper-модели">
+        <Section title="Background Helper model settings">
           <div className="rc6-form-pad">
             <label className="rc6-field">
-              <span>Провайдер (пусто = основной)</span>
+              <span>Provider (empty = main)</span>
               <select
                 value={cfg.provider_id}
                 onChange={(e) => setCfg({ ...cfg, provider_id: e.target.value })}
               >
-                <option value="">Основной провайдер</option>
+                <option value="">Main provider</option>
                 {providers.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name} ({p.model})
@@ -883,27 +883,27 @@ export function HelperSheet({
               </select>
             </label>
             <label className="rc6-field">
-              <span>Модель Helper (например, gpt-4o-mini / claude-haiku-4-5 / gemini-2.5-flash)</span>
+              <span>Helper model (for example, gpt-4o-mini / claude-haiku-4-5 / gemini-2.5-flash)</span>
               <input
-                placeholder="Оставь пустым для модели провайдера"
+                placeholder="Leave empty for the provider model"
                 value={cfg.model}
                 onChange={(e) => setCfg({ ...cfg, model: e.target.value })}
               />
             </label>
           </div>
           <Row
-            title="Автоназвание новых чатов"
+            title="Auto-title new chats"
             trailing={
               <Toggle
                 checked={cfg.auto_title}
                 onChange={(v) => setCfg({ ...cfg, auto_title: v })}
-                label="Автоназвание"
+                label="Auto-title"
               />
             }
           />
           <div className="rc6-form-pad">
             <button type="button" className="ios-btn primary" onClick={() => void saveCfg()}>
-              Сохранить настройки Helper
+              Save Helper settings
             </button>
           </div>
         </Section>
@@ -912,7 +912,7 @@ export function HelperSheet({
   );
 }
 
-/* 6. Контекст текущего чата (Навыки + Память per-chat + импорт SKILL.md / ZIP) */
+/* 6. Current chat context (per-chat Skills + Memory + SKILL.md / ZIP import) */
 export function SessionContextSheet({
   open,
   onClose,
@@ -962,7 +962,7 @@ export function SessionContextSheet({
     });
     if (r.ok) {
       setSkillMd("");
-      setMsg("Навык SKILL.md импортирован!");
+      setMsg("SKILL.md skill imported!");
       await load();
     }
   }
@@ -973,24 +973,24 @@ export function SessionContextSheet({
     const r = await fetch("/api/skills/import-zip", { method: "POST", body: fd });
     if (r.ok) {
       const d = await r.json();
-      setMsg(`Импортировано навыков из файла: ${d.imported}`);
+      setMsg(`Skills imported from file: ${d.imported}`);
       await load();
     }
   }
 
   return (
-    <Sheet open={open} onClose={onClose} title="Навыки и память чата" backLabel={backLabel} fullscreen>
+    <Sheet open={open} onClose={onClose} title="Chat skills and memory" backLabel={backLabel} fullscreen>
       <div style={{ display: "grid", gap: 10 }} data-testid="session-context-sheet">
         {msg && <div className="vault-test-ok">{msg}</div>}
 
         <Section
-          title="Импорт SKILL.md (OpenMinis / MinisSkills / Claude)"
-          footer="Загрузи .md или .zip архив с SKILL.md либо вставь текст навыка напрямую."
+          title="Import SKILL.md (OpenMinis / MinisSkills / Claude)"
+          footer="Upload a .md or .zip archive with SKILL.md, or paste the skill text directly."
         >
           <div className="rc6-form-pad">
             <label className="ios-btn tinted" style={{ cursor: "pointer" }}>
               <Upload size={15} />
-              Выбрать файл SKILL.md или .zip
+              Choose a SKILL.md or .zip file
               <input
                 type="file"
                 accept=".md,.zip"
@@ -1003,7 +1003,7 @@ export function SessionContextSheet({
             </label>
             <textarea
               rows={3}
-              placeholder={"---\nname: Мой навык\ndescription: ...\n---\nИнструкция..."}
+              placeholder={"---\nname: My skill\ndescription: ...\n---\nInstructions..."}
               value={skillMd}
               onChange={(e) => setSkillMd(e.target.value)}
             />
@@ -1014,14 +1014,14 @@ export function SessionContextSheet({
               onClick={() => void importSkillText()}
             >
               <BookOpen size={14} />
-              Импортировать из текста
+              Import from text
             </button>
           </div>
         </Section>
 
-        <Section title="Активные навыки в этом чате">
+        <Section title="Active skills in this chat">
           {items.filter((i) => i.kind === "skill").length === 0 ? (
-            <Row title="Навыков пока нет" />
+            <Row title="No skills yet" />
           ) : (
             items
               .filter((i) => i.kind === "skill")
@@ -1042,9 +1042,9 @@ export function SessionContextSheet({
           )}
         </Section>
 
-        <Section title="Активная память в этом чате">
+        <Section title="Active memory in this chat">
           {items.filter((i) => i.kind === "memory").length === 0 ? (
-            <Row title="Записей памяти пока нет" />
+            <Row title="No memory entries yet" />
           ) : (
             items
               .filter((i) => i.kind === "memory")
@@ -1072,7 +1072,7 @@ export function SessionContextSheet({
 /* 7. Face ID / Passkeys (WebAuthn) */
 export function PasskeysSheet({ open, onClose, backLabel }: { open: boolean; onClose: () => void; backLabel?: string }) {
   const [list, setList] = useState<{ id: string; name: string; created_at: string; last_used: string | null }[]>([]);
-  const [name, setName] = useState("Мой iPhone Face ID");
+  const [name, setName] = useState("My iPhone Face ID");
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
 
@@ -1094,10 +1094,10 @@ export function PasskeysSheet({ open, onClose, backLabel }: { open: boolean; onC
     setMsg("");
     try {
       await registerPasskey(name);
-      setMsg("Face ID / Passkey успешно привязан!");
+      setMsg("Face ID / Passkey linked successfully!");
       await load();
     } catch (e) {
-      setErr(e instanceof Error ? e.message : "Не удалось привязать Passkey.");
+      setErr(e instanceof Error ? e.message : "Could not link the Passkey.");
     }
   }
 
@@ -1108,12 +1108,12 @@ export function PasskeysSheet({ open, onClose, backLabel }: { open: boolean; onC
         {err && <div className="vault-test-err">{err}</div>}
 
         <Section
-          title="Привязать биометрию (WebAuthn)"
-          footer="После привязки на экране входа появится кнопка «Войти по Face ID / Passkey» — без ручного ввода TOTP-кода."
+          title="Link biometrics (WebAuthn)"
+          footer="After linking, a 'Sign in with Face ID / Passkey' button will appear on the sign-in screen — no manual TOTP code entry."
         >
           <div className="rc6-form-pad">
             <label className="rc6-field">
-              <span>Название устройства</span>
+              <span>Device name</span>
               <input value={name} onChange={(e) => setName(e.target.value)} />
             </label>
             <button
@@ -1123,14 +1123,14 @@ export function PasskeysSheet({ open, onClose, backLabel }: { open: boolean; onC
               onClick={() => void add()}
             >
               <Fingerprint size={16} />
-              Привязать Face ID / Passkey
+              Link Face ID / Passkey
             </button>
           </div>
         </Section>
 
-        <Section title={`Привязанные ключи (${list.length})`}>
+        <Section title={`Linked keys (${list.length})`}>
           {list.length === 0 ? (
-            <Row title="Passkeys пока не привязаны" />
+            <Row title="No Passkeys linked yet" />
           ) : (
             list.map((pk) => (
               <Row
@@ -1138,7 +1138,7 @@ export function PasskeysSheet({ open, onClose, backLabel }: { open: boolean; onC
                 icon={<Fingerprint />}
                 iconBg="#34c759"
                 title={pk.name}
-                subtitle={pk.last_used ? `Последний вход: ${pk.last_used.slice(0, 10)}` : "Ещё не использовался"}
+                subtitle={pk.last_used ? `Last sign-in: ${pk.last_used.slice(0, 10)}` : "Not used yet"}
                 trailing={
                   <button
                     type="button"

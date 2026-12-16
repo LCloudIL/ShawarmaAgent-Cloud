@@ -148,7 +148,7 @@ def build_url(base: str, endpoint: str = "", append_v1: bool = True, version: st
     if not cleaned:
         raise ProviderError("Invalid AI_BASE_URL.")
     if any(ch.isspace() for ch in cleaned):
-        raise ProviderError("URL не должен содержать пробелы.")
+        raise ProviderError("URL must not contain spaces.")
     for suffix in ("/chat/completions", "/responses", "/messages", "/models"):
         if cleaned.rstrip("/").endswith(suffix) and len(cleaned) > len(suffix) + 8:
             cleaned = cleaned.rstrip("/")[: -len(suffix)]
@@ -405,7 +405,7 @@ def _text(provider, data):
             b["text"] for b in parts if "text" in b and not b.get("thought")
         )
     if not isinstance(result, str) or not result.strip():
-        raise ProviderError("Модель вернула пустой ответ. Повторите или смените модель")
+        raise ProviderError("The model returned an empty response. Retry or change the model")
     return result
 
 
@@ -542,14 +542,14 @@ def _format_http_error(response, key: str = "") -> str:
     code = response.status_code
     relay = _extract_relay_error(response, key)
     if code in (401, 403):
-        base = f"Неверный API-ключ: HTTP {code}"
+        base = f"Invalid API key: HTTP {code}"
         return f"{relay} ({base})" if relay else base
     if code == 400 and re.search(
         r"(context.?length|maximum context|too many tokens|prompt is too long|exceeds.*context)",
         relay,
         re.I,
     ):
-        return f"Превышено контекстное окно, сократите историю ({relay})" if relay else "Превышено контекстное окно, сократите историю"
+        return f"Context window exceeded, shorten the history ({relay})" if relay else "Context window exceeded, shorten the history"
     if relay:
         return f"{relay} (HTTP {code})"
     return f"AI provider returned HTTP {code}."
@@ -558,7 +558,7 @@ def _format_http_error(response, key: str = "") -> str:
 def defaults():
     name = os.getenv("AI_PROVIDER", "openai").strip().lower()
     if name in ("", "ui"):
-        return "ui", os.getenv("AI_MODEL", "").strip() or "не настроено"
+        return "ui", os.getenv("AI_MODEL", "").strip() or "not configured"
     if name in subscriptions.NAMES:
         return name, os.getenv("AI_MODEL", "").strip() or "auto"
     if name not in _DEFAULTS:
@@ -653,7 +653,7 @@ def _send(
                         thinking_progress=thinking_progress,
                     )
             except ProviderError as pe:
-                if "Неверный API-ключ" in str(pe) or "HTTP 401" in str(pe) or "HTTP 403" in str(pe):
+                if "Invalid API key" in str(pe) or "HTTP 401" in str(pe) or "HTTP 403" in str(pe):
                     raise
                 if with_usage:
                     continue
@@ -950,9 +950,9 @@ def list_models(conn: dict) -> list[dict]:
     except ProviderError:
         raise
     except httpx.TimeoutException:
-        raise ProviderError("Таймаут запроса списка моделей") from None
+        raise ProviderError("Model list request timed out") from None
     except (httpx.HTTPError, ValueError) as exc:
-        raise ProviderError(f"Ошибка сети: {type(exc).__name__}") from None
+        raise ProviderError(f"Network error: {type(exc).__name__}") from None
 
     return results
 
@@ -989,7 +989,7 @@ def generate(
         raise ProviderError("Unknown model connection.")
     if provider == "ui":
         raise ProviderError(
-            "Провайдер не настроен. Откройте «Студия → Модели и расходы» и добавьте API-ключ."
+            'Provider not configured. Open "Studio → Models and costs" and add an API key.'
         )
     if provider in subscriptions.NAMES:
         return Reply(subscriptions.generate(provider, model or defaults()[1], messages))

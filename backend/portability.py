@@ -29,8 +29,8 @@ MAX_META = 4096
 MAX_LINE = 400_000
 LIMITS = {"space": 100, "chat": 1000, "job": 10000, "file": 500, "entry": 2000}
 SLOT = BoundedSemaphore(1)
-TOO_BIG = "Слишком много данных для переноса. Выберите один чат или используйте полную резервную копию."
-REVIEW = "Сначала проверьте этот архив ещё раз."
+TOO_BIG = "Too much data to transfer. Choose one chat or use a full backup."
+REVIEW = "Review this archive once more first."
 
 
 def init(c):
@@ -56,14 +56,14 @@ def _seal(password, plain):
 def _open(password, archive):
     n = len(MAGIC)
     if not archive.startswith(MAGIC) or len(archive) <= n + 44:
-        raise HTTPException(422, "Нужен архив PWA версии 1, не .minisbak.")
+        raise HTTPException(422, "A PWA version 1 archive is required, not .minisbak.")
     header = archive[: n + 28]
     try:
         return _cipher(password, header[n : n + 16]).decrypt(
             header[-12:], archive[len(header) :], header
         )
     except InvalidTag:
-        raise HTTPException(422, "Неверный пароль или повреждённый архив.") from None
+        raise HTTPException(422, "Wrong password or corrupted archive.") from None
 
 
 def _check(ok):
@@ -112,7 +112,7 @@ def _snapshot(db, scope, cid):
                             item.update(status="cancelled", result=None)
                     if kind == "chat" and _code(item["title"]):
                         # main.chat() can derive a title from the first 64 prompt characters.
-                        item["title"] = "Чат без названия"
+                        item["title"] = "Untitled chat"
                     if "created_at" in item:
                         item["created_at"] = (
                             item["created_at"].astimezone(timezone.utc).isoformat()
@@ -148,7 +148,7 @@ def _snapshot(db, scope, cid):
                 "SELECT id,title,space_id FROM chats WHERE :all_rows OR id=:cid ORDER BY id",
             )
             if scope == "chat" and not out.tell():
-                raise HTTPException(404, "Чат не найден.")
+                raise HTTPException(404, "Chat not found.")
             emit(
                 "job",
                 """SELECT chat_id,prompt,result,status,created_at,image AS blob
@@ -165,7 +165,7 @@ def _snapshot(db, scope, cid):
              WHERE :all_rows OR chat_id IS NOT DISTINCT FROM :cid ORDER BY id""",
         )
     if not out.tell():
-        raise HTTPException(422, "Нет данных для переноса.")
+        raise HTTPException(422, "No data to transfer.")
     return out.getvalue()
 
 
@@ -304,13 +304,13 @@ def _validate(plain):
         return _parse(plain)
     except (ValueError, TypeError, RecursionError, KeyError, OverflowError):
         raise HTTPException(
-            422, "Недопустимые записи или превышены лимиты формата PWA."
+            422, "Invalid records or PWA format limits exceeded."
         ) from None
 
 
 def _capacity(c, groups, counts):
     if c.scalar(text("SELECT count(*) FROM spaces")) + counts["space"] > 100:
-        raise HTTPException(409, "Не хватает места: максимум 100 пространств.")
+        raise HTTPException(409, "Not enough room: maximum 100 spaces.")
     total, amount = c.execute(
         text("SELECT count(*),coalesce(sum(octet_length(body)),0) FROM space_files")
     ).one()
@@ -318,7 +318,7 @@ def _capacity(c, groups, counts):
         total + counts["file"] > 500
         or amount + sum(len(f["body"]) for f in groups["file"]) > 100 * 1024**2
     ):
-        raise HTTPException(409, "Не хватает места: максимум 500 файлов и 100 МБ.")
+        raise HTTPException(409, "Not enough room: maximum 500 files and 100 MB.")
     library._room(c, None, counts["global_entries"])
 
 
@@ -393,7 +393,7 @@ def install(app, db, owner):
         if not isinstance(password, str) or not (
             12 <= len(password) <= 256 and password.strip()
         ):
-            raise HTTPException(422, "Пароль архива: от 12 до 256 символов.")
+            raise HTTPException(422, "Archive password: 12 to 256 characters.")
         if action == "export":
             scope, cid = meta.get("scope"), meta.get("chat_id")
             if (
@@ -406,7 +406,7 @@ def install(app, db, owner):
                     else cid is None
                 )
             ):
-                raise HTTPException(422, "Проверьте область переноса.")
+                raise HTTPException(422, "Check the transfer scope.")
             plain = _snapshot(db, scope, cid)
             _validate(plain)  # Never offer a download that fails the import bounds.
             return Response(
@@ -431,7 +431,7 @@ def install(app, db, owner):
             ):
                 raise HTTPException(409, REVIEW)
         elif meta.keys() != {"password"}:
-            raise HTTPException(422, "Проверьте запрос.")
+            raise HTTPException(422, "Check the request.")
         plain = _open(password, archive)
         groups, counts = _validate(plain)
         digest = hashlib.sha256(plain).digest()
@@ -462,25 +462,25 @@ def install(app, db, owner):
         if action not in ("export", "preview", "import"):
             raise HTTPException(404)
         if request.headers.get("content-type") != "application/octet-stream":
-            raise HTTPException(415, "Нужен двоичный запрос PWA.")
+            raise HTTPException(415, "A binary PWA request is required.")
         if not SLOT.acquire(blocking=False):
-            raise HTTPException(429, "Дождитесь окончания другого переноса.")
+            raise HTTPException(429, "Wait for the other transfer to finish.")
         try:
             # No password in a URL, filename, HTTP header, validation error or DB query.
             limit = MAX_META + (0 if action == "export" else MAX_ARCHIVE)
             body = bytearray()
             async for chunk in request.stream():
                 if len(body) + len(chunk) > limit:
-                    raise HTTPException(413, "Размер архива — до 15 МБ.")
+                    raise HTTPException(413, "Archive size: up to 15 MB.")
                 body.extend(chunk)
             split = body.find(b"\n", 0, MAX_META)
             try:
                 _check(split > 0)
                 meta = _json(body[:split])
             except (ValueError, RecursionError):
-                raise HTTPException(422, "Проверьте запрос.") from None
+                raise HTTPException(422, "Check the request.") from None
             if len(body) - split - 1 > MAX_ARCHIVE:
-                raise HTTPException(413, "Размер архива — до 15 МБ.")
+                raise HTTPException(413, "Archive size: up to 15 MB.")
             archive = bytes(memoryview(body)[split + 1 :])
             del body
             return await run_in_threadpool(process, action, session, meta, archive)

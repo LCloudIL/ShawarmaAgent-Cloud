@@ -59,45 +59,45 @@ const Library = lazy(() => import("../Library")),
 
 // Stable index map for direct deep links (Settings -> page, CTA -> page 3, etc.)
 const entries = [
-  ["Профиль чата", "Название и системные инструкции", Settings2],
-  ["Память и навыки", "Факты о вас и инструкции SKILL.md", LibraryBig],
-  ["Агенты", "Специалисты и команды", Bot],
-  ["Модели и расходы", "Провайдеры, ключи, токены и лимиты", SlidersHorizontal],
-  ["Автоматизация", "Cron, часовые пояса и цепочки", Network],
-  ["Пространства", "Файлы, поиск и история диалогов", FolderOpen],
-  ["Уведомления", "Web Push и Telegram", Bell],
-  ["Веб-страницы", "Разбор текста, HTML и ссылок", Globe],
-  ["Команды и журнал", "Вычисления, время, статистика и MCP", Wrench],
-  ["Браузер", "Живой CDP-браузер, куки и сценарии", MonitorPlay],
-  ["Лаборатория", "Linux, Python, Pandas и файлы", Terminal],
-  ["Перенос данных", "Зашифрованные копии и восстановление", HardDrive],
-  ["Устройства", "Активные сеансы и выход", ShieldCheck],
-  ["Файлы", "Папки, версии, корзина и обмен с Linux", FolderTree],
-  ["Распознавание", "OCR фото и PDF · RU, UK, EN", ScanText],
-  ["Состояние сервера", "Очередь, доступность и хранилище", Activity],
-  ["Автопилот", "Обработка документов в папке без телефона", Workflow],
-  ["Миссии", "Цель, план, проверка и отчёт", ListChecks],
-  ["Субагенты", "Параллельные сессии и синтез", Users],
-  ["Подтверждения", "Проверка текста перед отправкой в Telegram", BadgeCheck],
-  ["Пакеты навыков", "SKILL.md, материалы и версии", Package],
-  ["Интеграции", "Сервисы и подключение", Plug],
+  ["Chat profile", "Name and system instructions", Settings2],
+  ["Memory and skills", "Facts about you and SKILL.md instructions", LibraryBig],
+  ["Agents", "Specialists and teams", Bot],
+  ["Models and costs", "Providers, keys, tokens, and limits", SlidersHorizontal],
+  ["Automation", "Cron, time zones, and chains", Network],
+  ["Spaces", "Files, search, and dialog history", FolderOpen],
+  ["Notifications", "Web Push and Telegram", Bell],
+  ["Web pages", "Parsing text, HTML, and links", Globe],
+  ["Commands and log", "Computation, time, statistics, and MCP", Wrench],
+  ["Browser", "Live CDP browser, cookies, and scenarios", MonitorPlay],
+  ["Lab", "Linux, Python, Pandas, and files", Terminal],
+  ["Data transfer", "Encrypted copies and restore", HardDrive],
+  ["Devices", "Active sessions and sign-out", ShieldCheck],
+  ["Files", "Folders, versions, trash, and exchange with Linux", FolderTree],
+  ["Recognition", "OCR for photos and PDF · RU, UK, EN", ScanText],
+  ["Server status", "Queue, availability, and storage", Activity],
+  ["Autopilot", "Processing documents in a folder without a phone", Workflow],
+  ["Missions", "Goal, plan, verification, and report", ListChecks],
+  ["Sub-agents", "Parallel sessions and synthesis", Users],
+  ["Approvals", "Checking text before sending to Telegram", BadgeCheck],
+  ["Skill packages", "SKILL.md, materials, and versions", Package],
+  ["Integrations", "Services and connections", Plug],
 ] as const;
 
 // System destinations are reachable through Settings, not duplicated here.
 const groups: [string, number[]][] = [
-  ["Работа с файлами и сайтами", [13, 14, 9, 7, 10]],
-  ["Выполнение задач", [17, 4, 16, 19, 8]],
-  ["Агенты и навыки", [2, 18, 1, 20]],
-  ["Диалоги", [0, 5]],
+  ["Working with files and sites", [13, 14, 9, 7, 10]],
+  ["Running tasks", [17, 4, 16, 19, 8]],
+  ["Agents and skills", [2, 18, 1, 20]],
+  ["Dialogs", [0, 5]],
 ];
 const tools = groups.flatMap(([, ids]) => ids);
 const aliases: Record<number, string> = {
-  8: "инструменты /tools /mcp /read",
+  8: "tools /tools /mcp /read",
   9: "browser",
-  10: "compute терминал shell",
-  13: "drive документы",
-  14: "скан",
-  17: "задачи",
+  10: "compute terminal shell",
+  13: "drive documents",
+  14: "scan",
+  17: "tasks",
 };
 // Tab lifetime only. No chat content or cross-session storage.
 let recent: number[] = [];
@@ -149,24 +149,24 @@ function Directory({
         <Search size={18} />
         <input
           type="search"
-          aria-label="Найти инструмент"
-          placeholder="Поиск инструментов"
+          aria-label="Find a tool"
+          placeholder="Search tools"
           value={query}
           onChange={(e) => change(e.target.value)}
         />
       </label>
       {searching ? (
-        section(`Найдено: ${results.length}`, results) || (
+        section(`Found: ${results.length}`, results) || (
           <div className="ios-empty" role="status">
-            <h3>Ничего не найдено</h3>
+            <h3>Nothing found</h3>
             <button className="ios-btn" onClick={() => change("")}>
-              Сбросить поиск
+              Reset search
             </button>
           </div>
         )
       ) : (
         <>
-          {section("Недавние", recent)}
+          {section("Recent", recent)}
           {groups.map(([name, ids]) =>
             section(
               name,
@@ -206,27 +206,27 @@ function Tools({ id, insert }: { id: string; insert: (s: string) => void }) {
   }, [id, attempt]);
   return (
     <div className="stForm">
-      <h3>Вставить команду в чат</h3>
+      <h3>Insert a command into the chat</h3>
       <button onClick={() => insert("/tools ")}>
-        /tools · вычисления, время и статистика
+        /tools · computation, time, and statistics
       </button>
       <button disabled={!data?.remote} onClick={() => insert("/mcp ")}>
-        /mcp · {data && !data.remote ? "не настроено" : "внешние инструменты"}
+        /mcp · {data && !data.remote ? "not configured" : "external tools"}
       </button>
       <small>
-        При вызове MCP аргументы могут содержать данные чата и контекста. Они
-        передаются настроенному внешнему серверу.
+        When MCP is called, arguments may contain chat and context data. They
+        are passed to the configured external server.
       </small>
       {data === undefined ? (
-        <p role="status">Загрузка журнала…</p>
+        <p role="status">Loading log…</p>
       ) : !data ? (
         <div role="alert">
-          Не удалось загрузить журнал и источники.{" "}
-          <button onClick={() => retry(attempt + 1)}>Повторить</button>
+          Failed to load the log and sources.{" "}
+          <button onClick={() => retry(attempt + 1)}>Retry</button>
         </div>
       ) : (
         <>
-          <h3>Серверные источники</h3>
+          <h3>Server sources</h3>
           {data.sources?.length ? (
             data.sources.map((s) => (
               <button key={s} onClick={() => insert("/read " + s + " ")}>
@@ -234,9 +234,9 @@ function Tools({ id, insert }: { id: string; insert: (s: string) => void }) {
               </button>
             ))
           ) : (
-            <p>Источники не настроены.</p>
+            <p>No sources configured.</p>
           )}
-          <h3>Журнал вызовов</h3>
+          <h3>Call log</h3>
           {data.log?.length ? (
             <div className="ios-list">
               {data.log.slice(0, 20).map((item, i) => (
@@ -246,13 +246,13 @@ function Tools({ id, insert }: { id: string; insert: (s: string) => void }) {
                     <small>{item.prompt.slice(0, 80)}</small>
                   </span>
                   <span className={item.ok ? "ios-badge" : "ios-badge red"}>
-                    {item.ok ? "OK" : "Ошибка"}
+                    {item.ok ? "OK" : "Error"}
                   </span>
                 </div>
               ))}
             </div>
           ) : (
-            <p>Вызовов пока не было.</p>
+            <p>No calls yet.</p>
           )}
         </>
       )}
@@ -311,7 +311,7 @@ export default function Studio({
       if (!res.ok) throw Error();
       onSelect(id || (await res.json()).chat_id);
     } catch {
-      fail("Не удалось сохранить. Проверьте длину полей и соединение.");
+      fail("Failed to save. Check field lengths and your connection.");
     } finally {
       wait(false);
     }
@@ -325,47 +325,47 @@ export default function Studio({
         void save(e.currentTarget);
       }}
     >
-      <h3>{id ? "Параметры чата" : "Сначала создайте чат"}</h3>
+      <h3>{id ? "Chat settings" : "Create a chat first"}</h3>
       <p>
         {id
-          ? "Инструкции применяются при следующем запуске, включая запланированные задания."
-          : "Создайте пустой чат, чтобы настроить его до первого запроса к модели."}
+          ? "Instructions apply on the next run, including scheduled jobs."
+          : "Create an empty chat to configure it before the first model request."}
       </p>
       <label>
-        Название
+        Name
         <input
           name="title"
           maxLength={64}
           required
           defaultValue={title}
-          placeholder="Например, Ежедневные отчёты"
+          placeholder="For example, Daily reports"
         />
       </label>
       <label>
-        Системные инструкции
+        System instructions
         <textarea
           rows={6}
           name="instructions"
           defaultValue={instructions}
           maxLength={6000}
-          placeholder="Пиши на русском, сначала показывай выводы…"
+          placeholder="Write in English, show conclusions first…"
         />
       </label>
       <label className="profile-switch">
         <input name="use_memory" type="checkbox" defaultChecked={memory} />
-        Использовать библиотеку памяти и навыков
+        Use the memory and skills library
       </label>
       <label className="profile-switch">
         <input name="use_history" type="checkbox" defaultChecked={history} />
-        Передавать модели предыдущие сообщения
+        Pass previous messages to the model
       </label>
       <small>
-        Применяется и к специалистам. Не удаляет историю и не отключает
-        выбранные цитаты документов или системные инструкции.
+        Also applies to specialists. Does not delete history or disable
+        selected document excerpts or system instructions.
       </small>
       {error && <div role="alert">{error}</div>}
       <button className="primary" disabled={waiting}>
-        {id ? "Сохранить" : "Создать чат"}
+        {id ? "Save" : "Create chat"}
       </button>
     </form>
   );
@@ -375,16 +375,16 @@ export default function Studio({
   const body = useRef<HTMLDivElement>(null);
   const scroll = useRef(new Map<number, number>());
   const parent = stack.at(-2);
-  const heading = entries[page]?.[0] || "Инструменты";
+  const heading = entries[page]?.[0] || "Tools";
   const leave = directFrom && onBackToOrigin ? onBackToOrigin : close;
   const previous =
     parent != null
-      ? entries[parent]?.[0] || "Инструменты"
+      ? entries[parent]?.[0] || "Tools"
       : directFrom === "settings"
-        ? "Настройки"
+        ? "Settings"
         : directFrom === "chat"
-          ? "Чат"
-          : "Инструменты";
+          ? "Chat"
+          : "Tools";
   function go(next: number) {
     if (!entries[next] || next === page) return;
     scroll.current.set(page, body.current?.scrollTop || 0);
@@ -427,7 +427,7 @@ export default function Studio({
         {page >= 0 && (
           <button
             data-testid="studio-back-btn"
-            aria-label="Назад"
+            aria-label="Back"
             title={previous}
             onClick={back}
           >
@@ -436,9 +436,9 @@ export default function Studio({
         )}
         <div>
           <h1>{heading}</h1>
-          {page >= 0 && <small>{title || "Новый чат"}</small>}
+          {page >= 0 && <small>{title || "New chat"}</small>}
         </div>
-        <button aria-label="Закрыть студию" onClick={leave}>
+        <button aria-label="Close Studio" onClick={leave}>
           <X />
         </button>
       </header>
@@ -447,7 +447,7 @@ export default function Studio({
           <Directory query={search} change={filter} open={go} />
         ) : (
           <div className="work-page">
-            <Suspense fallback={<p role="status">Загрузка…</p>}>
+            <Suspense fallback={<p role="status">Loading…</p>}>
               {!id &&
               [4, 6, 9, 10, 13, 14, 16, 17, 19, 20].includes(page)
                 ? setup

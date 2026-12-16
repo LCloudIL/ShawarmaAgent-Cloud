@@ -39,7 +39,7 @@ serve(1455, async (req, res) => {
   await owner.finish(new URL(req.url, redirect));
   res.setHeader("Content-Type", "text/plain; charset=utf-8");
   res.end(
-    "ShawarmaAgentPWA: подключение подтверждено. Закройте эту вкладку и вернитесь в Студию.",
+    "ShawarmaAgentPWA: connection confirmed. Close this tab and return to Studio.",
   );
 });
 serve(8787, async (req, res) => {

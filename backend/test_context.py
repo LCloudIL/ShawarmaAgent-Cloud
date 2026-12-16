@@ -20,7 +20,7 @@ import teams
 def test_estimator_vectors():
     assert m.estimate_tokens("") == 0
     assert m.estimate_tokens("abc") == 1
-    assert m.estimate_tokens("привет мир") == 4  # ceil(10/3)
+    assert m.estimate_tokens("hello world") == 4  # ceil(11/3)
     assert m.estimate_tokens("😀😀😀") == 1  # code points, not UTF-16 units
     code = "```python\nx = {1: [2, 3]}\n```"
     assert m.estimate_tokens(code) > (len(code) + 2) // 3
@@ -107,7 +107,7 @@ def _seed(main_module):
     with main_module.db.begin() as c:
         main_module.q(
             c,
-            "INSERT INTO chats(id,title,instructions) VALUES('c1','Chat','Будь краток')",
+            "INSERT INTO chats(id,title,instructions) VALUES('c1','Chat','Be brief')",
         )
         main_module.q(
             c,
@@ -122,7 +122,7 @@ def _seed(main_module):
         main_module.q(
             c,
             """INSERT INTO jobs(id,chat_id,prompt,result,status)
-            VALUES('j1','c1','вопрос','ответ','done')""",
+            VALUES('j1','c1','question','answer','done')""",
         )
         main_module.q(
             c,
@@ -253,7 +253,7 @@ def test_enqueue_snapshot_freezes_chat_settings(app_ctx):
         },
     )
     with main_module.db.begin() as c:
-        jid = main_module.enqueue(c, "c1", "привет")
+        jid = main_module.enqueue(c, "c1", "hello")
     # Change settings after enqueue: snapshot must not move.
     client.put(
         "/api/settings/chat-defaults",
@@ -285,7 +285,7 @@ def test_damaged_team_fails_loudly(app_ctx):
     with main_module.db.begin() as c:
         main_module.q(
             c,
-            "INSERT INTO ai_profiles(id,name,instructions) VALUES('team1','Команда',NULL)",
+            "INSERT INTO ai_profiles(id,name,instructions) VALUES('team1','Team',NULL)",
         )
         main_module.q(
             c,
@@ -294,13 +294,13 @@ def test_damaged_team_fails_loudly(app_ctx):
                 {
                     "v": 1,
                     "profile_id": "team1",
-                    "name": "Команда",
+                    "name": "Team",
                     "kind": "team",
                     "members": [],
                 }
             ),
         )
-    with pytest.raises(ValueError, match="поврежд"):
+    with pytest.raises(ValueError, match="damaged"):
         teams.run(main_module.db, "c1", "j1", [], lambda msgs: "ordinary")
     # Intentional ordinary snapshot still answers normally.
     with main_module.db.begin() as c:

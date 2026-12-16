@@ -150,12 +150,12 @@ class LabTests(unittest.TestCase):
             dict(language="other"),
             dict(outputs=["a", "a"]),
             dict(inputs=["missing"]),
-            dict(code="я" * 33000),
+            dict(code="x" * 66000),
         ]:
             self.assertEqual(
                 self.api.post(BASE + "/runs", json=dict(RUN, **args)).status_code, 422
             )
-        self.assertEqual(self.save({"таблица.csv": block}).status_code, 200)
+        self.assertEqual(self.save({"\u0442\u0430\u0431\u043b\u0438\u0446\u0430.csv": block}).status_code, 200)
         self.assertEqual(self.save({}).status_code, 409)
         self.assertEqual(self.api.post(BASE + "/runs", json=RUN).status_code, 409)
 

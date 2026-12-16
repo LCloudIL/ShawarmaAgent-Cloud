@@ -173,7 +173,7 @@ export default function DefaultsSheet({
     const parsed = parseContextCapInput(custom);
     if (parsed === null) {
       setCustomErr(
-        `Введите число токенов или значение с K/M, от ${formatTokens(CONTEXT_CAP_MIN)} до ${formatTokens(CONTEXT_CAP_MAX)} (например 150K).`,
+        `Enter a token count or a value with K/M, from ${formatTokens(CONTEXT_CAP_MIN)} to ${formatTokens(CONTEXT_CAP_MAX)} (e.g. 150K).`,
       );
       return;
     }
@@ -193,7 +193,7 @@ export default function DefaultsSheet({
     <Sheet
       open={open}
       onClose={onClose}
-      title="Настройки моделей и чатов"
+      title="Model and chat settings"
       backLabel={backLabel}
     >
       <div className="d-model d-ctx-defaults">
@@ -202,7 +202,7 @@ export default function DefaultsSheet({
           <div
             className="d-ctx-scope"
             role="radiogroup"
-            aria-label="Область настроек"
+            aria-label="Settings scope"
           >
             <label>
               <input
@@ -211,7 +211,7 @@ export default function DefaultsSheet({
                 checked={!scoped}
                 onChange={() => switchScope(false)}
               />{" "}
-              Глобально (все чаты)
+              Globally (all chats)
             </label>
             <label>
               <input
@@ -220,19 +220,19 @@ export default function DefaultsSheet({
                 checked={scoped}
                 onChange={() => switchScope(true)}
               />{" "}
-              Этот чат (override)
+              This chat (override)
             </label>
           </div>
         ) : null}
         <p>
           {scoped
-            ? "Этот чат (override): значения ниже переопределяют глобальные настройки только для этого чата."
+            ? "This chat (override): the values below override the global settings for this chat only."
             : chatId
-              ? "Глобально (все чаты): общие значения действуют для новых чатов; сохранённые overrides существующих чатов не затираются."
-              : "Это глобальные настройки: они действуют для всех чатов (новые чаты и чаты без собственного override)."}
+              ? "Globally (all chats): the shared values apply to new chats; saved overrides of existing chats are not overwritten."
+              : "These are the global settings: they apply to all chats (new chats and chats without their own override)."}
         </p>
         <label>
-          Провайдер
+          Provider
           <select
             value={value.provider_id || ""}
             onChange={(e) => {
@@ -243,7 +243,7 @@ export default function DefaultsSheet({
               });
             }}
           >
-            <option value="">Системный default</option>
+            <option value="">System default</option>
             {providers.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
@@ -252,34 +252,34 @@ export default function DefaultsSheet({
           </select>
         </label>
         <label>
-          Модель
+          Model
           <select
             value={value.model_id || ""}
             onChange={(e) => choose({ model_id: e.target.value || null })}
           >
-            <option value="">Default провайдера</option>
+            <option value="">Provider default</option>
             {models.map((m) => (
               <option key={m.model_id} value={m.model_id}>
                 {m.name || m.model_id}
                 {m.context_window
                   ? ` · ${formatTokens(m.context_window)}`
-                  : " · контекст неизвестен"}
+                  : " · context unknown"}
               </option>
             ))}
           </select>
         </label>
         <label>
-          Рассуждения
+          Reasoning
           <select
             value={value.thinking_level}
             onChange={(e) => choose({ thinking_level: e.target.value })}
           >
             {[
-              ["auto", "Авто"],
-              ["off", "Выкл"],
-              ["low", "Низкие"],
-              ["medium", "Средние"],
-              ["high", "Высокие"],
+              ["auto", "Auto"],
+              ["off", "Off"],
+              ["low", "Low"],
+              ["medium", "Medium"],
+              ["high", "High"],
             ].map(([v, t]) => (
               <option key={v} value={v}>
                 {t}
@@ -288,7 +288,7 @@ export default function DefaultsSheet({
           </select>
         </label>
         <label>
-          Лимит контекста
+          Context limit
           <select
             value={cap || ""}
             onChange={(e) => {
@@ -305,10 +305,10 @@ export default function DefaultsSheet({
               });
             }}
           >
-            <option value="">Авто (максимум модели)</option>
+            <option value="">Auto (model maximum)</option>
             {cap !== null && !PRESETS.includes(cap) && (
               <option value={cap}>
-                {formatTokens(cap)} (своё значение) · forced
+                {formatTokens(cap)} (custom value) · forced
               </option>
             )}
             {PRESETS.map((n) => (
@@ -321,20 +321,20 @@ export default function DefaultsSheet({
         </label>
         <p>
           {modelWindow
-            ? `Окно выбранной модели: ${formatTokens(modelWindow)}. `
-            : "Окно выбранной модели неизвестно. "}
-          Все пресеты, включая 1000K, доступны всегда: выше окна или при
-          неизвестном окне лимит сохранится {FORCED_WARNING}. Явный лимит
-          реально обрезает историю под бюджет токенов; Авто сохраняет прежнее
-          поведение.
+            ? `Selected model window: ${formatTokens(modelWindow)}. `
+            : "Selected model window is unknown. "}
+          All presets, including 1000K, are always available: above the window or with an
+          unknown window, the limit will be saved {FORCED_WARNING}. An explicit limit
+          really trims history to the token budget; Auto keeps the previous
+          behavior.
         </p>
         <div className="d-ctx-custom">
           <label>
-            Своё значение
+            Custom value
             <input
               type="text"
               inputMode="decimal"
-              placeholder="Например 150K или 150000"
+              placeholder="E.g. 150K or 150000"
               value={custom}
               disabled={busy}
               onChange={(e) => {
@@ -352,13 +352,13 @@ export default function DefaultsSheet({
             disabled={busy || !custom.trim()}
             onClick={applyCustom}
           >
-            Использовать это значение
+            Use this value
           </button>
           <p>
-            От {formatTokens(CONTEXT_CAP_MIN)} до{" "}
-            {formatTokens(CONTEXT_CAP_MAX)} токенов; применяется как forced и
-            запишется по кнопке «Сохранить»{" "}
-            {scoped ? "для этого чата (override)" : "глобально (все чаты)"}.
+            From {formatTokens(CONTEXT_CAP_MIN)} to{" "}
+            {formatTokens(CONTEXT_CAP_MAX)} tokens; applied as forced and
+            will be saved when you tap "Save"{" "}
+            {scoped ? "for this chat (override)" : "globally (all chats)"}.
           </p>
         </div>
         <label>
@@ -368,24 +368,24 @@ export default function DefaultsSheet({
             disabled={busy || cap === null || forcedRequired}
             onChange={(e) => choose({ context_cap_forced: e.target.checked })}
           />{" "}
-          Принудительно (forced)
+          Forced
           {cap === null
-            ? " — для Авто не применяется"
+            ? " — does not apply to Auto"
             : needsForced
               ? modelWindow
-                ? ` — обязательно: лимит выше окна модели ${formatTokens(modelWindow)}`
-                : " — обязательно: окно модели неизвестно"
+                ? ` — required: the limit is above the model window ${formatTokens(modelWindow)}`
+                : " — required: the model window is unknown"
               : forcedRequired
-                ? " — обязательно для своего значения"
+                ? " — required for a custom value"
                 : ""}
         </label>
         {effectiveForced && cap !== null && (
           <p className="d-ctx-warning" role="alert">
-            Лимит {formatTokens(cap)} задан {FORCED_WARNING}
+            Limit {formatTokens(cap)} is set {FORCED_WARNING}
             {needsForced
               ? modelWindow
-                ? ` (выше окна выбранной модели ${formatTokens(modelWindow)}).`
-                : " (окно выбранной модели неизвестно)."
+                ? ` (above the selected model window ${formatTokens(modelWindow)}).`
+                : " (the selected model window is unknown)."
               : "."}
           </p>
         )}
@@ -395,7 +395,7 @@ export default function DefaultsSheet({
             checked={value.use_history}
             onChange={(e) => choose({ use_history: e.target.checked })}
           />{" "}
-          Использовать историю диалога
+          Use conversation history
         </label>
         <label>
           <input
@@ -403,10 +403,10 @@ export default function DefaultsSheet({
             checked={value.use_memory}
             onChange={(e) => choose({ use_memory: e.target.checked })}
           />{" "}
-          Использовать память
+          Use memory
         </label>
         <button className="primary" disabled={busy} onClick={() => void save()}>
-          {busy ? "Сохраняю…" : "Сохранить"}
+          {busy ? "Saving…" : "Save"}
         </button>
       </div>
     </Sheet>

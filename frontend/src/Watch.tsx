@@ -58,22 +58,22 @@ type Run = {
 };
 
 const titles: Record<string, string> = {
-  point: "Клик",
-  click: "Нажатие",
-  fill: "Заполнение поля",
-  type: "Ввод с клавиатуры",
-  key: "Клавиша",
-  goto: "Переход по адресу",
-  select: "Выбор значения",
-  wait: "Ожидание",
-  scroll: "Прокрутка",
-  extract: "Чтение текста",
-  snapshot: "Снимок",
-  tab: "Смена вкладки",
-  back: "Назад",
-  newtab: "Новая вкладка",
-  extend: "Продление",
-  save_session: "Сохранение сессии",
+  point: "Click",
+  click: "Tap",
+  fill: "Fill a field",
+  type: "Keyboard input",
+  key: "Key",
+  goto: "Go to address",
+  select: "Select a value",
+  wait: "Wait",
+  scroll: "Scroll",
+  extract: "Read text",
+  snapshot: "Snapshot",
+  tab: "Switch tab",
+  back: "Back",
+  newtab: "New tab",
+  extend: "Extend",
+  save_session: "Save session",
 };
 
 export default function Watch({
@@ -127,7 +127,7 @@ export default function Watch({
           fallbackTimer = window.setTimeout(pollOnce, 500);
         }
       } catch {
-        if (alive) notice("Не удалось обновить кадр. Проверьте подключение.");
+        if (alive) notice("Failed to refresh the frame. Check your connection.");
       }
     }
 
@@ -165,7 +165,7 @@ export default function Watch({
     selector = "",
   ) {
     if (busy || done || (mode === "manual" && disabled)) return;
-    if (mode === "stop" && !confirm("Остановить этот запуск?")) return;
+    if (mode === "stop" && !confirm("Stop this run?")) return;
     lock(true);
     notice("");
     try {
@@ -178,15 +178,15 @@ export default function Watch({
           next: action ? { action, value: val, selector } : null,
         }),
       });
-      if (!r.ok) throw Error((await r.json()).detail || "Проверьте действие");
+      if (!r.ok) throw Error((await r.json()).detail || "Check the action");
       set((old) => (old ? { ...old, waiting: true } : old));
       if (action === "save_session") {
-        notice("Сессия (куки и логин) зашифрована и сохранена.");
+        notice("The session (cookies and sign-in) has been encrypted and saved.");
       } else if (action === "extend") {
-        notice("Время ручного управления продлено (+5 мин).");
+        notice("Manual control time extended (+5 min).");
       }
     } catch (e) {
-      notice(e instanceof Error ? e.message : "Не удалось выполнить действие");
+      notice(e instanceof Error ? e.message : "Failed to perform the action");
     } finally {
       lock(false);
     }
@@ -208,7 +208,7 @@ export default function Watch({
     if (
       manual &&
       !confirm(
-        "Сценарий останется на паузе. Закрыть окно просмотра?",
+        "The scenario will stay paused. Close the viewing window?",
       )
     )
       return;
@@ -228,13 +228,13 @@ export default function Watch({
         e.preventDefault();
         exit();
       }}
-      aria-label="Браузер задания"
+      aria-label="Task browser"
     >
       <div className="ww-top">
         <MonitorPlay />
         <div>
           <strong style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-            {run?.name || "Серверный браузер"}
+            {run?.name || "Server browser"}
             {!done && isCdpLive && (
               <span className="ww-live-badge" data-testid="watch-live-badge">
                 ● LIVE · CDP
@@ -244,18 +244,18 @@ export default function Watch({
           <small>
             {done
               ? run?.status === "cancelled"
-                ? "Остановлен"
-                : run?.error || "Окно закрыто"
+                ? "Stopped"
+                : run?.error || "Window closed"
               : manual
-                ? `Управление у вас${minsLeft ? ` · осталось ${minsLeft}` : ""}`
+                ? `You have control${minsLeft ? ` · remaining ${minsLeft}` : ""}`
                 : run?.pause
-                  ? "Пауза после текущего шага"
+                  ? "Pausing after the current step"
                   : run?.status === "queued"
-                    ? "В очереди"
-                    : run?.phase || "Запуск…"}
+                    ? "Queued"
+                    : run?.phase || "Starting…"}
           </small>
         </div>
-        <button aria-label="Закрыть просмотр" onClick={exit}>
+        <button aria-label="Close viewing" onClick={exit}>
           <X />
         </button>
       </div>
@@ -270,7 +270,7 @@ export default function Watch({
                   onClick={() => command("resume")}
                 >
                   <Play />
-                  Вернуть агенту
+                  Return control to the agent
                 </button>
               ) : (
                 <button
@@ -279,29 +279,29 @@ export default function Watch({
                   onClick={() => command("pause")}
                 >
                   <Hand />
-                  Взять управление
+                  Take control
                 </button>
               )}
               {manual && (
                 <button
                   disabled={disabled}
-                  title="Продлить время управления на 5 минут"
+                  title="Extend control time by 5 minutes"
                   onClick={() => command("manual", "extend")}
                   data-testid="watch-extend-btn"
                 >
                   <Clock size={15} />
-                  +5 мин
+                  +5 min
                 </button>
               )}
               <button disabled={busy} onClick={() => command("stop")}>
                 <Square />
-                Остановить
+                Stop
               </button>
             </>
           )}
           {f && (
             <small>
-              {lf?.host || f.host} · {f.index}/{f.total} · {titles[f.next] || "Готово"}
+              {lf?.host || f.host} · {f.index}/{f.total} · {titles[f.next] || "Done"}
             </small>
           )}
         </div>
@@ -310,7 +310,7 @@ export default function Watch({
           <div className="ww-url-bar">
             <Globe size={15} />
             <input
-              aria-label="Адрес страницы"
+              aria-label="Page address"
               value={navUrl}
               placeholder="https://..."
               onChange={(e) => setNavUrl(e.target.value)}
@@ -324,7 +324,7 @@ export default function Watch({
               disabled={disabled || !navUrl.trim()}
               onClick={() => void command("manual", "goto", navUrl.trim())}
             >
-              Перейти
+              Go
             </button>
           </div>
         )}
@@ -334,10 +334,10 @@ export default function Watch({
             className={"ww-stage" + (manual ? " focusable" : "")}
             tabIndex={manual ? 0 : -1}
             onKeyDown={handleCanvasKey}
-            title={manual ? "Нажмите для клика; на ПК можно печатать прямо с клавиатуры" : undefined}
+            title={manual ? "Tap to click; on a PC you can type directly from the keyboard" : undefined}
           >
             <img
-              alt="Текущий кадр"
+              alt="Current frame"
               className={disabled ? "" : "ww-touch"}
               src={"data:image/jpeg;base64," + displayFrame}
               onClick={(e) => {
@@ -357,7 +357,7 @@ export default function Watch({
         ) : done && run?.images ? (
           <>
             <img
-              alt="Снимок запуска"
+              alt="Run snapshot"
               src={
                 "/api/pilot/image/" +
                 id +
@@ -368,7 +368,7 @@ export default function Watch({
             <div className="ww-bar">
               {Array.from({ length: run.images }, (_, i) => (
                 <button key={i} onClick={() => slide(i)}>
-                  Кадр {i + 1}
+                  Frame {i + 1}
                 </button>
               ))}
             </div>
@@ -376,8 +376,8 @@ export default function Watch({
         ) : (
           <p>
             {done
-              ? "Снимки не сохранены"
-              : "Ждём живой кадр CDP… Вы можете запросить управление заранее."}
+              ? "No snapshots saved"
+              : "Waiting for a live CDP frame… You can request control in advance."}
           </p>
         )}
 
@@ -387,8 +387,8 @@ export default function Watch({
             <div className="ww-kbd-bar" data-testid="watch-direct-kbd">
               <input
                 type={hideTyped ? "password" : "text"}
-                aria-label="Прямой ввод текста в активное поле"
-                placeholder="Тапни в поле на экране и вводи текст / пароль…"
+                aria-label="Direct text input into the active field"
+                placeholder="Tap a field on the screen and type text / a password…"
                 value={typed}
                 onChange={(e) => setTyped(e.target.value)}
                 onKeyDown={(e) => {
@@ -401,7 +401,7 @@ export default function Watch({
               />
               <button
                 type="button"
-                aria-label={hideTyped ? "Показать ввод" : "Скрыть ввод (пароль)"}
+                aria-label={hideTyped ? "Show input" : "Hide input (password)"}
                 onClick={() => setHideTyped((v) => !v)}
               >
                 {hideTyped ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -415,7 +415,7 @@ export default function Watch({
                   void command("manual", "type", txt);
                 }}
               >
-                Ввести
+                Type
               </button>
               <button disabled={disabled} onClick={() => command("manual", "key", "Enter")} title="Enter">
                 <CornerDownLeft size={15} />
@@ -433,16 +433,16 @@ export default function Watch({
 
             <div className="ww-bar">
               <button disabled={disabled} onClick={() => command("manual", "back")}>
-                Назад
+                Back
               </button>
-              <button aria-label="Вверх" disabled={disabled} onClick={() => command("manual", "scroll", "-550")}>
+              <button aria-label="Up" disabled={disabled} onClick={() => command("manual", "scroll", "-550")}>
                 <ArrowUp />
               </button>
-              <button aria-label="Вниз" disabled={disabled} onClick={() => command("manual", "scroll", "550")}>
+              <button aria-label="Down" disabled={disabled} onClick={() => command("manual", "scroll", "550")}>
                 <ArrowDown />
               </button>
               <button disabled={disabled} onClick={() => command("manual", "scroll", "0")}>
-                Обновить кадр
+                Refresh frame
               </button>
               {Array.from({ length: f.tabs }, (_, i) => (
                 <button
@@ -450,7 +450,7 @@ export default function Watch({
                   disabled={disabled || i === f.current}
                   onClick={() => command("manual", "tab", String(i))}
                 >
-                  Вкладка {i + 1}
+                  Tab {i + 1}
                 </button>
               ))}
             </div>
@@ -458,8 +458,8 @@ export default function Watch({
             {/* Save encrypted session cookies on the fly */}
             <div className="ww-bar">
               <input
-                aria-label="Название сессии"
-                placeholder={`Сохранить куки как (${f.host})`}
+                aria-label="Session name"
+                placeholder={`Save cookies as (${f.host})`}
                 value={sessionName}
                 onChange={(e) => setSessionName(e.target.value)}
               />
@@ -471,35 +471,35 @@ export default function Watch({
                 }
               >
                 <Save size={15} />
-                Сохранить сессию
+                Save session
               </button>
             </div>
 
             <details style={{ marginTop: 6 }}>
               <summary style={{ fontSize: 13, color: "var(--ios-label-secondary)" }}>
-                Точный ввод по CSS-селектору
+                Precise input by CSS selector
               </summary>
               <div className="ww-bar">
                 <input
-                  aria-label="CSS-селектор"
-                  placeholder="CSS-селектор, например #search"
+                  aria-label="CSS selector"
+                  placeholder="CSS selector, e.g. #search"
                   value={sel}
                   onChange={(e) => pick(e.target.value)}
                 />
                 <input
-                  aria-label="Текст или адрес"
-                  placeholder="Значение или адрес новой вкладки"
+                  aria-label="Text or address"
+                  placeholder="Value or new tab address"
                   value={value}
                   onChange={(e) => write(e.target.value)}
                 />
                 <button disabled={disabled || !sel} onClick={() => command("manual", "click", "", sel)}>
-                  Нажать
+                  Tap
                 </button>
                 <button disabled={disabled || !sel || !value} onClick={() => command("manual", "fill", value, sel)}>
-                  Заполнить
+                  Fill
                 </button>
                 <button disabled={disabled || !value} onClick={() => command("manual", "newtab", value)}>
-                  Новая вкладка
+                  New tab
                 </button>
               </div>
             </details>
@@ -509,7 +509,7 @@ export default function Watch({
         {message && <p role="status">{message}</p>}
         {run?.log && run.log.length > 0 && (
           <details className="ww-log">
-            <summary>Журнал шагов ({run.log.length})</summary>
+            <summary>Step log ({run.log.length})</summary>
             <ol>
               {run.log.map((line, i) => (
                 <li key={i}>{line}</li>

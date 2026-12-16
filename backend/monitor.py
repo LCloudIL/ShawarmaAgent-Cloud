@@ -83,11 +83,11 @@ def warnings() -> list[str]:
     notes: list[str] = []
     if Path("/pilot").is_dir() and os.getenv("ENABLE_BROWSER") != "1":
         notes.append(
-            "Профиль browser подключён (/pilot смонтирован), но флаг ENABLE_BROWSER отсутствует — перезапустите стек через ./cloud.sh up"
+            "The browser profile is connected (/pilot is mounted), but the ENABLE_BROWSER flag is missing — restart the stack via ./cloud.sh up"
         )
     if Path("/ipc").is_dir() and os.getenv("ENABLE_COMPUTE") != "1":
         notes.append(
-            "Профиль compute подключён (/ipc смонтирован), но флаг ENABLE_COMPUTE отсутствует — перезапустите стек через ./cloud.sh up"
+            "The compute profile is connected (/ipc is mounted), but the ENABLE_COMPUTE flag is missing — restart the stack via ./cloud.sh up"
         )
     return notes
 
@@ -226,10 +226,10 @@ def _jobs(c):
             SELECT seq, status, created_at, started, finished_at,
               CASE split_part(translate(left(prompt,12),chr(10)||chr(9)||chr(13),'   '),' ',1)
                 WHEN '/python' THEN 'Python' WHEN '/js' THEN 'JavaScript'
-                WHEN '/mission' THEN 'Миссия' WHEN '/swarm' THEN 'Субагенты' WHEN '/inbox' THEN 'Автопилот' WHEN '/sh' THEN 'Shell' WHEN '/read' THEN 'Чтение'
-                WHEN '/tools' THEN 'Инструменты' WHEN '/mcp' THEN 'MCP'
-                WHEN '/browse' THEN 'Браузер' WHEN '/remote' THEN 'Браузер'
-                WHEN '/guide' THEN 'Браузер' ELSE 'Диалог' END AS kind,
+                WHEN '/mission' THEN 'Mission' WHEN '/swarm' THEN 'Sub-agents' WHEN '/inbox' THEN 'Autopilot' WHEN '/sh' THEN 'Shell' WHEN '/read' THEN 'Reading'
+                WHEN '/tools' THEN 'Tools' WHEN '/mcp' THEN 'MCP'
+                WHEN '/browse' THEN 'Browser' WHEN '/remote' THEN 'Browser'
+                WHEN '/guide' THEN 'Browser' ELSE 'Dialog' END AS kind,
               extract(epoch FROM CASE status
                  WHEN 'queued' THEN now()-created_at
                  WHEN 'running' THEN now()-started

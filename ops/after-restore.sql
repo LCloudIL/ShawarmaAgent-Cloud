@@ -13,7 +13,7 @@ DO $cloud$
 BEGIN
   IF to_regclass('public.missions') IS NOT NULL THEN
     UPDATE public.jobs SET status='cancelled',phase=NULL,result=NULL WHERE status IN ('running','queued') AND id IN (SELECT pending FROM public.missions);
-    UPDATE public.missions SET status='failed',pending=NULL,error='Восстановлено из копии. Проверьте расходы до повтора.',revision=revision+1 WHERE status IN ('running','planning','tool_review','tool_running');
+    UPDATE public.missions SET status='failed',pending=NULL,error='Restored from a backup. Check costs before retrying.',revision=revision+1 WHERE status IN ('running','planning','tool_review','tool_running');
     IF to_regclass('public.mission_actions') IS NOT NULL THEN
       UPDATE public.mission_actions SET state='cancelled' WHERE state IN ('review','approved','executing');
     END IF;

@@ -168,9 +168,9 @@ type Subscriptions = Subscription[] | { items: Subscription[] };
 
 const KIND_LABELS: Record<string, string> = {
   openai: "OpenAI",
-  openai_compat: "OpenAI-совм.",
+  openai_compat: "OpenAI-compat.",
   anthropic: "Anthropic",
-  anthropic_compat: "Anthropic-совм.",
+  anthropic_compat: "Anthropic-compat.",
   gemini: "Gemini",
   openrouter: "OpenRouter",
   xai: "xAI Grok",
@@ -197,9 +197,9 @@ const labels: Record<string, string> = {
   anthropic: "Anthropic",
   gemini: "Gemini",
   muse: "Muse (Meta Model API)",
-  chatgpt: "ChatGPT (подписка)",
+  chatgpt: "ChatGPT (subscription)",
   copilot: "GitHub Copilot",
-  ui: "Настраивается в веб-интерфейсе",
+  ui: "Configured in the web interface",
 };
 
 const planNames: Record<Plan, string> = {
@@ -210,12 +210,12 @@ const planNames: Record<Plan, string> = {
 const money = (v: string | null) =>
   v === null
     ? "—"
-    : "$" + Number(v).toLocaleString("ru-RU", { maximumFractionDigits: 4 });
+    : "$" + Number(v).toLocaleString("en-US", { maximumFractionDigits: 4 });
 const num = (v: number | null) =>
-  v === null ? "—" : v.toLocaleString("ru-RU");
+  v === null ? "—" : v.toLocaleString("en-US");
 const ctxFmt = (n: number | null) =>
   n == null
-    ? "контекст неизвестен"
+    ? "context unknown"
     : n >= 1_000_000
       ? `${Math.round(n / 100_000) / 10}M`
       : `${Math.round(n / 1000)}K`;
@@ -406,8 +406,8 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
         });
         const body = await res.json();
         if (!res.ok)
-          throw new Error(body.detail || "Не удалось сохранить токен");
-        setNotice("OAuth Bearer-токен сохранён (добавлен вручную).");
+          throw new Error(body.detail || "Failed to save the token");
+        setNotice("OAuth Bearer token saved (added manually).");
         setWizardOpen(false);
         setFormOpen(false);
         await load();
@@ -444,7 +444,7 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
         setError(
           typeof body.detail === "string"
             ? body.detail
-            : "Проверьте поля формы подключения.",
+            : "Check the connection form fields.",
         );
         return;
       }
@@ -452,11 +452,11 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
       setWizardOpen(false);
       setEditId(null);
       setApiKey("");
-      setNotice("Провайдер сохранён. Изменения действуют мгновенно.");
+      setNotice("Provider saved. Changes take effect immediately.");
       await load();
       onChange();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Ошибка сохранения.");
+      setError(err instanceof Error ? err.message : "Save error.");
     } finally {
       setBusy(false);
     }
@@ -474,9 +474,9 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
         });
         const body = await res.json();
         if (!res.ok)
-          throw new Error(body.detail || "Не удалось запустить Device OAuth");
+          throw new Error(body.detail || "Failed to start Device OAuth");
         setDeviceInfo(body);
-        setNotice("Откройте страницу входа и введите код устройства.");
+        setNotice("Open the sign-in page and enter the device code.");
       } else {
         const q = new URLSearchParams({
           label: name.trim(),
@@ -485,14 +485,14 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
         const res = await fetch(`/api/oauth/${targetKind}/start?${q}`);
         const body = await res.json();
         if (!res.ok)
-          throw new Error(body.detail || "Не удалось запустить OAuth");
+          throw new Error(body.detail || "Failed to start OAuth");
         window.open(body.url, "_blank", "noopener,noreferrer");
         setNotice(
-          "Открыто окно входа OAuth. После подтверждения нажмите «Обновить».",
+          "OAuth sign-in window opened. After approving, click “Refresh”.",
         );
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Ошибка OAuth");
+      setError(err instanceof Error ? err.message : "OAuth error");
     } finally {
       setBusy(false);
     }
@@ -508,18 +508,18 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
         body: JSON.stringify({ state: deviceInfo.state }),
       });
       const body = await res.json();
-      if (!res.ok) throw new Error(body.detail || "Ошибка опроса");
+      if (!res.ok) throw new Error(body.detail || "Polling error");
       if (body.status === "connected") {
         setDeviceInfo(null);
         setWizardOpen(false);
-        setNotice("Вход через OAuth завершён!");
+        setNotice("OAuth sign-in complete!");
         await load();
         onChange();
       } else {
-        setNotice("Ожидаем подтверждение входа на странице провайдера…");
+        setNotice("Waiting for sign-in approval on the provider page…");
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Ошибка Device OAuth");
+      setError(err instanceof Error ? err.message : "Device OAuth error");
     } finally {
       setBusy(false);
     }
@@ -528,25 +528,25 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
   const testConn = async (id: string) => {
     setTestResults((old) => ({
       ...old,
-      [id]: { ok: true, text: "Проверяем подключение…" },
+      [id]: { ok: true, text: "Checking connection…" },
     }));
     const res = await fetch(`/api/providers/${id}/test`, { method: "POST" });
     const body = await res.json();
     if (body.ok) {
       const cacheInfo = body.cache_tokens
-        ? ` · кеш: +${body.cache_tokens[0]} / чт. ${body.cache_tokens[1]}`
+        ? ` · cache: +${body.cache_tokens[0]} / read ${body.cache_tokens[1]}`
         : "";
       setTestResults((old) => ({
         ...old,
         [id]: {
           ok: true,
-          text: `OK · ${body.latency_ms} мс · «${body.reply}»${cacheInfo}`,
+          text: `OK · ${body.latency_ms} ms · “${body.reply}”${cacheInfo}`,
         },
       }));
     } else {
       setTestResults((old) => ({
         ...old,
-        [id]: { ok: false, text: body.error || "Ошибка подключения" },
+        [id]: { ok: false, text: body.error || "Connection error" },
       }));
     }
     await load();
@@ -555,7 +555,7 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
   const makeDefault = async (id: string) => {
     const res = await fetch(`/api/providers/${id}/default`, { method: "POST" });
     if (res.ok) {
-      setNotice("Основной провайдер переключён мгновенно.");
+      setNotice("Default provider switched immediately.");
       await load();
       onChange();
     }
@@ -564,7 +564,7 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
   const removeConn = async (id: string) => {
     const res = await fetch(`/api/providers/${id}`, { method: "DELETE" });
     if (res.ok) {
-      setNotice("Подключение удалено.");
+      setNotice("Connection deleted.");
       await load();
       onChange();
     }
@@ -583,8 +583,8 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
         setModelsNote((old) => ({
           ...old,
           [pid]: body.ok
-            ? `Получено ${body.count} моделей`
-            : body.error || "Не удалось получить список моделей",
+            ? `Received ${body.count} models`
+            : body.error || "Failed to get the model list",
         }));
         await load();
       } finally {
@@ -599,7 +599,7 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
       if (!body.items?.length) {
         setModelsNote((old) => ({
           ...old,
-          [pid]: "Нажмите «Обновить» для загрузки списка моделей от провайдера",
+          [pid]: "Click “Refresh” to load the model list from the provider",
         }));
       }
     }
@@ -639,7 +639,7 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
       }),
     });
     if (res.ok) {
-      setNotice(`Выбрана модель ${modelId}`);
+      setNotice(`Model ${modelId} selected`);
       await load();
       onChange();
     }
@@ -685,11 +685,11 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
     <div className="models">
       <div className="vault-header">
         <div>
-          <h3>Провайдеры и API-ключи</h3>
+          <h3>Providers and API keys</h3>
           <p>
-            Настраивай OpenAI, Anthropic (с Prompt Caching), Gemini, OpenRouter,
-            xAI, Kimi Code, GitHub Copilot, шаблоны облаков и Ollama прямо здесь
-            — без .env и перезапуска. Ключи шифруются AES-256-GCM.
+            Configure OpenAI, Anthropic (with Prompt Caching), Gemini, OpenRouter,
+            xAI, Kimi Code, GitHub Copilot, cloud templates and Ollama right here
+            — without .env or restarts. Keys are encrypted with AES-256-GCM.
           </p>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -703,7 +703,7 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
               setWizardOpen(true);
             }}
           >
-            Каталог и мастер
+            Catalog and wizard
           </button>
           <button
             type="button"
@@ -718,7 +718,7 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
               }
             }}
           >
-            {formOpen && !editId ? "Скрыть форму" : "+ Добавить провайдера"}
+            {formOpen && !editId ? "Hide form" : "+ Add provider"}
           </button>
         </div>
       </div>
@@ -761,26 +761,26 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
                   )}
                   {item.auth_type === "oauth" && (
                     <span className="ios-pill accent">
-                      {item.oauth_manual ? "OAuth (вручную)" : "OAuth"}
+                      {item.oauth_manual ? "OAuth (manual)" : "OAuth"}
                     </span>
                   )}
                   {item.prompt_cache && (
                     <span className="ios-pill green">Prompt Cache</span>
                   )}
                   {item.is_default && (
-                    <span className="ios-pill accent">★ Основной</span>
+                    <span className="ios-pill accent">★ Default</span>
                   )}
                   {item.last_error ? (
-                    <span className="ios-pill red">Ошибка</span>
+                    <span className="ios-pill red">Error</span>
                   ) : (
-                    <span className="ios-pill green">Активен</span>
+                    <span className="ios-pill green">Active</span>
                   )}
                 </div>
                 <div className="vault-meta">
-                  Модель: <strong>{item.model}</strong> · Ключ:{" "}
+                  Model: <strong>{item.model}</strong> · Key:{" "}
                   <strong>{item.key_hint}</strong>
                   {item.base_url ? ` · URL: ${item.base_url}` : ""}
-                  {item.models_count ? ` · Моделей: ${item.models_count}` : ""}
+                  {item.models_count ? ` · Models: ${item.models_count}` : ""}
                 </div>
                 {item.last_error && (
                   <div className="vault-test-err">{item.last_error}</div>
@@ -797,7 +797,7 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
                       data-testid="vault-make-default"
                       onClick={() => void makeDefault(item.id)}
                     >
-                      Сделать основным
+                      Make default
                     </button>
                   )}
                   <button
@@ -805,7 +805,7 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
                     data-testid="vault-test"
                     onClick={() => void testConn(item.id)}
                   >
-                    Проверить
+                    Check
                   </button>
                   <button
                     type="button"
@@ -816,32 +816,32 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
                         : void loadModels(item.id, false)
                     }
                   >
-                    Модели {item.models_count ? `(${item.models_count})` : ""}
+                    Models {item.models_count ? `(${item.models_count})` : ""}
                   </button>
                   <button
                     type="button"
                     data-testid="vault-refresh-models"
                     onClick={() => void loadModels(item.id, true)}
                   >
-                    {modelsBusy === item.id ? "Обновляем…" : "Обновить модели"}
+                    {modelsBusy === item.id ? "Refreshing…" : "Refresh models"}
                   </button>
                   {item.auth_type === "oauth" && !item.oauth_manual && (
                     <button
                       type="button"
                       onClick={() => void startOAuth(item.kind, item.id)}
                     >
-                      Повторно войти
+                      Sign in again
                     </button>
                   )}
                   <button type="button" onClick={() => startEdit(item)}>
-                    Изменить
+                    Edit
                   </button>
                   <button
                     type="button"
                     className="danger"
                     onClick={() => void removeConn(item.id)}
                   >
-                    Удалить
+                    Delete
                   </button>
                 </div>
 
@@ -860,8 +860,8 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
                       <span className="hint">
                         {modelsNote[item.id] ||
                           (item.models_fetched_at
-                            ? `Обновлено: ${new Date(item.models_fetched_at).toLocaleString("ru-RU")}`
-                            : "Список моделей")}
+                            ? `Updated: ${new Date(item.models_fetched_at).toLocaleString("en-US")}`
+                            : "Model list")}
                       </span>
                       <label
                         className="hint"
@@ -878,13 +878,13 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
                             setShowHiddenModels(e.target.checked)
                           }
                         />
-                        Показать все / скрытые ({hiddenCount})
+                        Show all / hidden ({hiddenCount})
                       </label>
                     </div>
                     <SearchBar
                       value={modelSearch}
                       onChange={setModelSearch}
-                      placeholder="Фильтр моделей по ID или имени"
+                      placeholder="Filter models by ID or name"
                     />
                     {visibleModels.slice(0, 50).map((m) => (
                       <div key={m.id} className="vault-model-row">
@@ -898,23 +898,23 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
                             {m.name}{" "}
                             {m.supports_reasoning && (
                               <span className="ios-pill accent">
-                                Рассуждения
+                                Reasoning
                               </span>
                             )}
                             {!m.is_chat && (
-                              <span className="ios-pill">не чат</span>
+                              <span className="ios-pill">not chat</span>
                             )}
                             {m.hidden && (
-                              <span className="ios-pill orange">скрыта</span>
+                              <span className="ios-pill orange">hidden</span>
                             )}
                           </div>
                           <div className="hint">
                             {m.model_id} · {ctxFmt(m.context_window)} ·{" "}
                             {m.supports_reasoning === true
-                              ? "Рассуждения"
+                              ? "Reasoning"
                               : m.supports_reasoning === false
-                                ? "без рассуждений"
-                                : "reasoning неизвестен"} ·{" "}
+                                ? "no reasoning"
+                                : "reasoning unknown"} ·{" "}
                             {m.owned_by || item.kind}
                           </div>
                         </div>
@@ -926,14 +926,14 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
                                 void setProviderActiveModel(item, m.model_id)
                               }
                             >
-                              Выбрать
+                              Select
                             </button>
                           )}
                           <button
                             type="button"
                             onClick={() => setDetailModel(m)}
                           >
-                            Детали
+                            Details
                           </button>
                         </div>
                       </div>
@@ -949,7 +949,7 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
                       <input
                         value={manualModelId}
                         onChange={(e) => setManualModelId(e.target.value)}
-                        placeholder="Добавить модель вручную (ID)"
+                        placeholder="Add a model manually (ID)"
                         style={{
                           flex: "1 1 180px",
                           minHeight: 38,
@@ -962,7 +962,7 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
                       <input
                         value={manualCtx}
                         onChange={(e) => setManualCtx(e.target.value)}
-                        placeholder="Контекст"
+                        placeholder="Context"
                         style={{
                           width: 96,
                           minHeight: 38,
@@ -977,7 +977,7 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
                         className="ios-btn secondary compact"
                         onClick={() => void addManualModel(item.id)}
                       >
-                        + Модель
+                        + Model
                       </button>
                     </div>
                   </div>
@@ -985,13 +985,13 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
 
                 {(item.kind === "kimi" || item.kind === "copilot") && (
                   <div className="hint">
-                    Квота и план:{" "}
+                    Quota and plan:{" "}
                     {item.plan ||
                       (item.kind === "copilot"
                         ? "GitHub Copilot"
                         : "Coding / Pay-as-you-go")}
                     {item.oauth_expires_at
-                      ? ` · Токен до ${new Date(item.oauth_expires_at).toLocaleString("ru-RU")}`
+                      ? ` · Token until ${new Date(item.oauth_expires_at).toLocaleString("en-US")}`
                       : ""}
                   </div>
                 )}
@@ -1006,50 +1006,50 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
         <form className="vault-form" onSubmit={submit} data-testid="vault-form">
           <h4>
             {editId
-              ? "Изменить подключение"
-              : "Новое подключение AI-провайдера"}
+              ? "Edit connection"
+              : "New AI provider connection"}
           </h4>
           <label>
-            Название (для себя)
+            Name (for yourself)
             <input
               data-testid="vault-name"
               required
               maxLength={64}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Например: Claude Proxy, OpenRouter, DeepSeek"
+              placeholder="For example: Claude Proxy, OpenRouter, DeepSeek"
             />
           </label>
           <label>
-            Тип провайдера / протокол
+            Provider type / protocol
             <select
               data-testid="vault-kind"
               value={kind}
               onChange={(e) => applyKind(e.target.value)}
             >
-              <option value="openai">OpenAI / Совместимый API</option>
+              <option value="openai">OpenAI / Compatible API</option>
               <option value="openai_compat">
-                OpenAI-совместимый (кастомный URL: OpenRouter, DeepSeek, Groq…)
+                OpenAI-compatible (custom URL: OpenRouter, DeepSeek, Groq…)
               </option>
               <option value="anthropic">
-                Anthropic Claude (с Prompt Caching)
+                Anthropic Claude (with Prompt Caching)
               </option>
               <option value="anthropic_compat">
-                Anthropic-совместимый (кастомный URL + Prompt Caching)
+                Anthropic-compatible (custom URL + Prompt Caching)
               </option>
               <option value="gemini">Google Gemini API</option>
               <option value="openrouter">OpenRouter</option>
               <option value="xai">xAI Grok</option>
               <option value="kimi">Kimi Code (Moonshot)</option>
               <option value="copilot">GitHub Copilot (OAuth)</option>
-              <option value="muse">Muse от Meta (Meta Model API)</option>
+              <option value="muse">Muse by Meta (Meta Model API)</option>
             </select>
           </label>
           <label>
             Base URL{" "}
             {kind === "openai_compat" || kind === "anthropic_compat"
-              ? "(обязательно)"
-              : "(оставьте пустым для официального)"}
+              ? "(required)"
+              : "(leave empty for the official one)"}
             <input
               data-testid="vault-url"
               value={baseUrl}
@@ -1066,11 +1066,11 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
               checked={appendV1}
               onChange={(e) => setAppendV1(e.target.checked)}
             />
-            Автоматически добавлять /v1 (выключи для /v4, /api/v3 и т.п.)
+            Automatically add /v1 (turn off for /v4, /api/v3, etc.)
           </label>
           {supportsResponses && (
             <label>
-              Формат OpenAI API
+              OpenAI API format
               <select
                 value={apiFormat}
                 onChange={(e) =>
@@ -1085,7 +1085,7 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
             </label>
           )}
           <label>
-            ID модели
+            Model ID
             <input
               data-testid="vault-model"
               required
@@ -1099,8 +1099,8 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
           </label>
           <label>
             {editId
-              ? "Новый API-ключ (оставьте пустым, чтобы сохранить текущий)"
-              : "API-ключ (для Ollama/LM Studio можно оставить пустым)"}
+              ? "New API key (leave empty to keep the current one)"
+              : "API key (may be left empty for Ollama/LM Studio)"}
             <div className="key-row">
               <input
                 data-testid="vault-key"
@@ -1115,11 +1115,11 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
                 }
                 value={apiKey}
                 onChange={(e) => setApiKey(e.target.value)}
-                placeholder={editId ? "•••••••• (сохранён)" : "sk-..."}
+                placeholder={editId ? "•••••••• (saved)" : "sk-..."}
               />
               <button
                 type="button"
-                aria-label="Показать или скрыть ключ"
+                aria-label="Show or hide the key"
                 onClick={() => setShowKey((s) => !s)}
               >
                 {showKey ? <EyeOff /> : <Eye />}
@@ -1134,7 +1134,7 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
                 checked={promptCache}
                 onChange={(e) => setPromptCache(e.target.checked)}
               />
-              Включить Anthropic Prompt Caching (cache_control: ephemeral)
+              Enable Anthropic Prompt Caching (cache_control: ephemeral)
             </label>
           )}
           <label className="vault-check">
@@ -1144,7 +1144,7 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
               checked={isDefault}
               onChange={(e) => setIsDefault(e.target.checked)}
             />
-            Сделать основным провайдером для всех чатов
+            Make the default provider for all chats
           </label>
           <div className="actions">
             <button
@@ -1154,10 +1154,10 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
               data-testid="vault-save"
             >
               {busy
-                ? "Сохраняем…"
+                ? "Saving…"
                 : editId
-                  ? "Сохранить"
-                  : "Добавить провайдера"}
+                  ? "Save"
+                  : "Add provider"}
             </button>
             <button
               type="button"
@@ -1167,7 +1167,7 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
                 setEditId(null);
               }}
             >
-              Отмена
+              Cancel
             </button>
           </div>
         </form>
@@ -1180,10 +1180,10 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
         fullscreen
         title={
           wizardStep === "type"
-            ? "Добавить провайдера"
+            ? "Add provider"
             : wizardStep === "credential"
-              ? "Авторизация"
-              : "Настройка провайдера"
+              ? "Authorization"
+              : "Provider setup"
         }
       >
         {wizardStep === "type" && (
@@ -1191,9 +1191,9 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
             <SearchBar
               value={tplSearch}
               onChange={setTplSearch}
-              placeholder="Поиск провайдера или шаблона (DeepSeek, Groq, Ollama…)"
+              placeholder="Search for a provider or template (DeepSeek, Groq, Ollama…)"
             />
-            <Section title="Основные провайдеры">
+            <Section title="Main providers">
               {(
                 vault?.core_kinds || [
                   "openai",
@@ -1253,7 +1253,7 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
                         t.voice_only ? "var(--ios-purple)" : "var(--ios-teal)"
                       }
                       title={t.name}
-                      subtitle={`${t.voice_only ? "Голос" : "Chat"} · ${ep?.region === "cn" ? "China" : "International"} · ${ep?.plan_label || "API"} · ${ep?.protocol === "anthropic" ? "Anthropic" : "OpenAI"}`}
+                      subtitle={`${t.voice_only ? "Voice" : "Chat"} · ${ep?.region === "cn" ? "China" : "International"} · ${ep?.plan_label || "API"} · ${ep?.protocol === "anthropic" ? "Anthropic" : "OpenAI"}`}
                       chevron
                       onClick={() => pickTemplate(t)}
                     />
@@ -1263,7 +1263,7 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
 
             <Section
               title="Local Servers"
-              footer="Для Ollama и LM Studio разрешён http:// и пустой API-ключ."
+              footer="For Ollama and LM Studio, http:// and an empty API key are allowed."
             >
               {templates.local
                 .filter((t) => !qTpl || t.name.toLowerCase().includes(qTpl))
@@ -1291,12 +1291,12 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
             </h4>
             {supportsOAuth && (
               <SegmentedControl
-                label="Способ авторизации"
+                label="Authorization method"
                 value={authTab}
                 onChange={setAuthTab}
                 options={[
                   ...(kind !== "copilot"
-                    ? [{ value: "api_key" as const, label: "API-ключ" }]
+                    ? [{ value: "api_key" as const, label: "API key" }]
                     : []),
                   { value: "oauth" as const, label: "OAuth" },
                 ]}
@@ -1306,7 +1306,7 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
             {authTab === "api_key" ? (
               <>
                 <label>
-                  API-ключ
+                  API key
                   <div className="key-row">
                     <input
                       type={showKey ? "text" : "password"}
@@ -1314,8 +1314,8 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
                       onChange={(e) => setApiKey(e.target.value)}
                       placeholder={
                         activeTemplate?.allow_empty_key
-                          ? "Необязательно для локального сервера"
-                          : "Вставьте ключ sk-..."
+                          ? "Optional for a local server"
+                          : "Paste the sk-... key"
                       }
                     />
                     <button type="button" onClick={() => setShowKey((s) => !s)}>
@@ -1332,7 +1332,7 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
                     style={{ justifyContent: "flex-start" }}
                   >
                     <ExternalLink style={{ width: 15, height: 15 }} />
-                    Где получить ключ ({activeTemplate.name})
+                    Where to get a key ({activeTemplate.name})
                   </a>
                 )}
                 <div className="actions">
@@ -1341,14 +1341,14 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
                     className="ios-btn primary compact"
                     onClick={() => setWizardStep("configure")}
                   >
-                    Далее
+                    Next
                   </button>
                   <button
                     type="button"
                     className="ios-btn secondary compact"
                     onClick={() => setWizardStep("type")}
                   >
-                    Назад
+                    Back
                   </button>
                 </div>
               </>
@@ -1363,19 +1363,19 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
                       onClick={() => void startOAuth(canonKind)}
                     >
                       <KeyRound />
-                      Войти через {KIND_LABELS[canonKind] || canonKind}
+                      Sign in with {KIND_LABELS[canonKind] || canonKind}
                     </button>
                     {deviceInfo && (
                       <div className="meter">
                         <div className="sub-code">
-                          <span>Код устройства:</span>
+                          <span>Device code:</span>
                           <code>{deviceInfo.user_code}</code>
                           <a
                             href={deviceInfo.verification_uri}
                             target="_blank"
                             rel="noopener noreferrer"
                           >
-                            Открыть страницу входа
+                            Open the sign-in page
                           </a>
                         </div>
                         <button
@@ -1383,7 +1383,7 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
                           className="ios-btn primary compact"
                           onClick={() => void pollDevice()}
                         >
-                          Проверить подтверждение
+                          Check approval
                         </button>
                       </div>
                     )}
@@ -1392,13 +1392,13 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
                       className="ios-btn plain compact"
                       onClick={() => setOauthManual(true)}
                     >
-                      Ввести эндпоинт и Bearer-токен вручную
+                      Enter the endpoint and Bearer token manually
                     </button>
                   </>
                 ) : (
                   <>
                     <label>
-                      Эндпоинт (Base URL)
+                      Endpoint (Base URL)
                       <input
                         value={baseUrl}
                         onChange={(e) => setBaseUrl(e.target.value)}
@@ -1406,12 +1406,12 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
                       />
                     </label>
                     <label>
-                      Bearer-токен
+                      Bearer token
                       <input
                         type="password"
                         value={apiKey}
                         onChange={(e) => setApiKey(e.target.value)}
-                        placeholder="Bearer токен"
+                        placeholder="Bearer token"
                       />
                     </label>
                     <button
@@ -1419,7 +1419,7 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
                       className="ios-btn primary compact"
                       onClick={() => setWizardStep("configure")}
                     >
-                      Далее
+                      Next
                     </button>
                   </>
                 )}
@@ -1428,7 +1428,7 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
                   className="ios-btn secondary compact"
                   onClick={() => setWizardStep("type")}
                 >
-                  Назад
+                  Back
                 </button>
               </>
             )}
@@ -1437,10 +1437,10 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
 
         {wizardStep === "configure" && (
           <form className="vault-form" onSubmit={submit}>
-            <h4>Параметры подключения</h4>
+            <h4>Connection parameters</h4>
             {activeTemplate && activeTemplate.endpoints.length > 1 && (
               <label>
-                Вариант (регион / план / протокол)
+                Variant (region / plan / protocol)
                 <select
                   value={baseUrl}
                   onChange={(e) => {
@@ -1472,7 +1472,7 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
               </label>
             )}
             <label>
-              Название
+              Name
               <input
                 required
                 value={name}
@@ -1492,11 +1492,11 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
                 checked={appendV1}
                 onChange={(e) => setAppendV1(e.target.checked)}
               />
-              Авто-добавление /v1
+              Auto-add /v1
             </label>
             {supportsResponses && (
               <SegmentedControl
-                label="Формат OpenAI API"
+                label="OpenAI API format"
                 value={apiFormat}
                 onChange={setApiFormat}
                 options={[
@@ -1506,7 +1506,7 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
               />
             )}
             <label>
-              Модель по умолчанию
+              Default model
               <input
                 required
                 value={model}
@@ -1515,7 +1515,7 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
               />
             </label>
             <label>
-              Custom User-Agent (необязательно)
+              Custom User-Agent (optional)
               <input
                 value={customUA}
                 onChange={(e) => setCustomUA(e.target.value)}
@@ -1529,7 +1529,7 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
                   checked={promptCache}
                   onChange={(e) => setPromptCache(e.target.checked)}
                 />
-                Включить Anthropic Prompt Caching
+                Enable Anthropic Prompt Caching
               </label>
             )}
             <label className="vault-check">
@@ -1538,7 +1538,7 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
                 checked={isDefault}
                 onChange={(e) => setIsDefault(e.target.checked)}
               />
-              Сделать основным провайдером
+              Make the default provider
             </label>
             <div className="actions">
               <button
@@ -1546,14 +1546,14 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
                 className="ios-btn primary compact"
                 disabled={busy}
               >
-                {busy ? "Сохраняем…" : "Сохранить"}
+                {busy ? "Saving…" : "Save"}
               </button>
               <button
                 type="button"
                 className="ios-btn secondary compact"
                 onClick={() => setWizardStep("credential")}
               >
-                Назад
+                Back
               </button>
             </div>
           </form>
@@ -1564,18 +1564,18 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
       <Sheet
         open={Boolean(detailModel)}
         onClose={() => setDetailModel(null)}
-        title={detailModel?.name || "Модель"}
+        title={detailModel?.name || "Model"}
       >
         {detailModel && (
           <div className="vault-form">
             <div className="hint">ID: {detailModel.model_id}</div>
             <div className="hint">
-              Вход: {detailModel.input.join(", ")} · Выход:{" "}
-              {detailModel.output.join(", ")} · Источник:{" "}
-              {detailModel.source === "manual" ? "вручную" : "провайдер"}
+              Input: {detailModel.input.join(", ")} · Output:{" "}
+              {detailModel.output.join(", ")} · Source:{" "}
+              {detailModel.source === "manual" ? "manual" : "provider"}
             </div>
             <label>
-              Отображаемое имя
+              Display name
               <input
                 defaultValue={detailModel.name}
                 onBlur={(e) => {
@@ -1591,11 +1591,11 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
               />
             </label>
             <label>
-              Контекстное окно (токенов)
+              Context window (tokens)
               <input
                 type="number"
                 placeholder={
-                  detailModel.context_window ? "" : "Неизвестно (можно задать)"
+                  detailModel.context_window ? "" : "Unknown (can be set)"
                 }
                 defaultValue={detailModel.context_window ?? ""}
                 onBlur={(e) =>
@@ -1617,12 +1617,12 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
                   })
                 }
               />
-              Поддерживает рассуждения (thinking)
+              Supports reasoning (thinking)
             </label>
             {detailModel.supports_reasoning == null && (
               <p className="vault-hint">
-                Capability провайдера неизвестна. Установите флаг вручную, если
-                модель точно поддерживает reasoning.
+                Provider capability is unknown. Set the flag manually if the
+                model definitely supports reasoning.
               </p>
             )}
             <label className="vault-check">
@@ -1633,7 +1633,7 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
                   void patchModel(detailModel, { hidden: e.target.checked })
                 }
               />
-              Скрыть модель из быстрого выбора
+              Hide the model from quick selection
             </label>
             <div className="actions">
               <button
@@ -1643,7 +1643,7 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
                   void patchModel(detailModel, { reset_defaults: true })
                 }
               >
-                Сбросить к стандартным
+                Reset to defaults
               </button>
               {detailModel.source === "manual" && (
                 <button
@@ -1651,7 +1651,7 @@ function ProviderVault({ onChange }: { onChange: () => void }) {
                   className="ios-btn destructive compact"
                   onClick={() => void deleteManualModel(detailModel)}
                 >
-                  Удалить ручную модель
+                  Delete the manual model
                 </button>
               )}
             </div>
@@ -1683,15 +1683,15 @@ function SubscriptionsCard({ onChange }: { onChange: () => void }) {
     });
     setBusy("");
     if (!r.ok) {
-      setError((await r.json()).detail || "Не удалось выполнить запрос.");
+      setError((await r.json()).detail || "Failed to perform the request.");
       return;
     }
     const body = await r.json();
     if (body.status === "connected")
-      setNotice(`Подписка ${planNames[service]} подключена.`);
+      setNotice(`${planNames[service]} subscription connected.`);
     if (body.status === "pending")
-      setNotice("Сначала завершите вход на странице провайдера.");
-    if (action === "") setNotice(`Подписка ${planNames[service]} отключена.`);
+      setNotice("First complete sign-in on the provider page.");
+    if (action === "") setNotice(`${planNames[service]} subscription disconnected.`);
     await load();
     onChange();
   };
@@ -1702,13 +1702,13 @@ function SubscriptionsCard({ onChange }: { onChange: () => void }) {
   return (
     <div className="card">
       <div className="subs-head">
-        <h3>Подписки (Docker-адаптеры)</h3>
+        <h3>Subscriptions (Docker adapters)</h3>
         <button
           type="button"
           className="ios-btn plain compact"
           onClick={() => void load()}
         >
-          <RefreshCw style={{ width: 15, height: 15 }} /> Обновить
+          <RefreshCw style={{ width: 15, height: 15 }} /> Refresh
         </button>
       </div>
       {enabled.map((s) => (
@@ -1716,15 +1716,15 @@ function SubscriptionsCard({ onChange }: { onChange: () => void }) {
           <div className="sub-head">
             <strong>{planNames[s.service]}</strong>
             <span className="hint">
-              {s.connected ? "Подключено" : s.detail || "Не подключено"}
+              {s.connected ? "Connected" : s.detail || "Not connected"}
             </span>
           </div>
           {s.pending && (
             <div className="sub-code">
-              <span>Код:</span>
+              <span>Code:</span>
               <code>{s.pending.code}</code>
               <a href={s.pending.url} target="_blank" rel="noopener noreferrer">
-                Открыть страницу входа
+                Open the sign-in page
               </a>
             </div>
           )}
@@ -1736,7 +1736,7 @@ function SubscriptionsCard({ onChange }: { onChange: () => void }) {
                 disabled={!!busy}
                 onClick={() => void act(s.service, "start")}
               >
-                Войти через {planNames[s.service]}
+                Sign in with {planNames[s.service]}
               </button>
             )}
             {s.pending && (
@@ -1746,7 +1746,7 @@ function SubscriptionsCard({ onChange }: { onChange: () => void }) {
                 disabled={!!busy}
                 onClick={() => void act(s.service, "poll")}
               >
-                Проверить вход
+                Check sign-in
               </button>
             )}
             {s.connected && (
@@ -1756,7 +1756,7 @@ function SubscriptionsCard({ onChange }: { onChange: () => void }) {
                 disabled={!!busy}
                 onClick={() => void act(s.service, "", "DELETE")}
               >
-                Отключить
+                Disconnect
               </button>
             )}
           </div>
@@ -1825,7 +1825,7 @@ export default function Models({ chatId }: { chatId: string }) {
       }),
     });
     if (!r.ok) {
-      setError((await r.json()).detail || "Не удалось сохранить.");
+      setError((await r.json()).detail || "Failed to save.");
       return;
     }
     await load();
@@ -1836,7 +1836,7 @@ export default function Models({ chatId }: { chatId: string }) {
     if (!chatId) return;
     const r = await fetch(`/api/models/${chatId}/${id}`, { method: "DELETE" });
     if (!r.ok) {
-      setError((await r.json()).detail || "Нельзя удалить этот профиль.");
+      setError((await r.json()).detail || "This profile cannot be deleted.");
       return;
     }
     await load();
@@ -1845,13 +1845,13 @@ export default function Models({ chatId }: { chatId: string }) {
   const sourceLabel = (key: string, proto: string) => {
     const vm = data?.vault_sources?.[key];
     if (vm) {
-      return `${vm.name} (${KIND_LABELS[vm.kind] || vm.kind}${vm.prompt_cache ? " · кеш" : ""})`;
+      return `${vm.name} (${KIND_LABELS[vm.kind] || vm.kind}${vm.prompt_cache ? " · cache" : ""})`;
     }
     if (key === "default") {
       if (data?.default_connection) {
-        return `Основное (${data.default_connection.name})`;
+        return `Default (${data.default_connection.name})`;
       }
-      return `Основное (${labels[proto] || proto})`;
+      return `Default (${labels[proto] || proto})`;
     }
     if (key === "muse_api") return "Muse API (.env)";
     return `${key} (${labels[proto] || proto})`;
@@ -1901,14 +1901,14 @@ export default function Models({ chatId }: { chatId: string }) {
                 data-testid="muse-profile"
                 onClick={openMuse}
               >
-                Новый профиль Muse
+                New Muse profile
               </button>
             )}
           </div>
           <div className="hint">
             {museSource
-              ? "Подключение Meta Model API активно. Можно создать отдельный профиль Muse для чата."
-              : "Добавьте ключ Muse в блоке «Провайдеры и API-ключи» выше (или MUSE_API_KEY в .env)."}
+              ? "The Meta Model API connection is active. You can create a separate Muse profile for the chat."
+              : "Add a Muse key in the “Providers and API keys” section above (or MUSE_API_KEY in .env)."}
           </div>
         </div>
       )}
@@ -1917,26 +1917,26 @@ export default function Models({ chatId }: { chatId: string }) {
         <>
           <div className="meter">
             <div>
-              <strong>Чат · {data.totals.calls} отв.</strong>
+              <strong>Chat · {data.totals.calls} replies</strong>
               <b>{money(data.totals.spent)}</b>
             </div>
             <div className="hint">
-              Токены: {num(data.totals.inputs)} вход ·{" "}
-              {num(data.totals.outputs)} выход
+              Tokens: {num(data.totals.inputs)} input ·{" "}
+              {num(data.totals.outputs)} output
               {data.totals.cache_read || data.totals.cache_created ? (
                 <>
                   {" "}
-                  · кеш: чт. {num(data.totals.cache_read || 0)} / зап.{" "}
+                  · cache: read {num(data.totals.cache_read || 0)} / write{" "}
                   {num(data.totals.cache_created || 0)}
                 </>
               ) : null}
             </div>
             {data.last && (
               <div className="hint">
-                Последний · {data.last.model} · {num(data.last.input_tokens)} →{" "}
+                Last · {data.last.model} · {num(data.last.input_tokens)} →{" "}
                 {num(data.last.output_tokens)}
                 {data.last.cache_read_tokens
-                  ? ` (кеш ${num(data.last.cache_read_tokens)})`
+                  ? ` (cache ${num(data.last.cache_read_tokens)})`
                   : ""}{" "}
                 · {money(data.last.cost)}
               </div>
@@ -1945,29 +1945,29 @@ export default function Models({ chatId }: { chatId: string }) {
 
           <form className="card" onSubmit={submit}>
             <label>
-              Профиль для этого чата
+              Profile for this chat
               <select value={id} onChange={(e) => pick(data, e.target.value)}>
                 {data.profiles.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name} · {p.model}
                   </option>
                 ))}
-                <option value="">+ Новый профиль</option>
+                <option value="">+ New profile</option>
               </select>
             </label>
             {!id && (
               <>
                 <label>
-                  Название профиля
+                  Profile name
                   <input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Например: Claude с кешем"
+                    placeholder="For example: Claude with cache"
                     required
                   />
                 </label>
                 <label>
-                  Подключение
+                  Connection
                   <select
                     value={source}
                     onChange={(e) => {
@@ -1995,7 +1995,7 @@ export default function Models({ chatId }: { chatId: string }) {
                   </select>
                 </label>
                 <label>
-                  Модель
+                  Model
                   {isMuse && !source.startsWith("vault:") ? (
                     <select
                       data-testid="muse-model"
@@ -2023,7 +2023,7 @@ export default function Models({ chatId }: { chatId: string }) {
               <>
                 <div className="rates">
                   <label>
-                    Вход, USD / 1M токенов
+                    Input, USD / 1M tokens
                     <input
                       type="number"
                       step="any"
@@ -2033,7 +2033,7 @@ export default function Models({ chatId }: { chatId: string }) {
                     />
                   </label>
                   <label>
-                    Выход, USD / 1M токенов
+                    Output, USD / 1M tokens
                     <input
                       type="number"
                       step="any"
@@ -2044,14 +2044,14 @@ export default function Models({ chatId }: { chatId: string }) {
                   </label>
                 </div>
                 <label>
-                  Лимит чата, USD
+                  Chat limit, USD
                   <input
                     type="number"
                     step="any"
                     min="0"
                     value={budget}
                     onChange={(e) => setBudget(e.target.value)}
-                    placeholder="Без лимита"
+                    placeholder="No limit"
                   />
                 </label>
               </>
@@ -2059,12 +2059,12 @@ export default function Models({ chatId }: { chatId: string }) {
             {error && <div className="error">{error}</div>}
             {saved && (
               <div className="vault-test-ok" role="status">
-                Настройки чата сохранены.
+                Chat settings saved.
               </div>
             )}
             <div className="actions">
               <button className="ios-btn primary compact" type="submit">
-                Сохранить и выбрать
+                Save and select
               </button>
               {canDelete && (
                 <button
@@ -2072,7 +2072,7 @@ export default function Models({ chatId }: { chatId: string }) {
                   className="ios-btn destructive compact"
                   onClick={() => void remove()}
                 >
-                  Удалить профиль
+                  Delete profile
                 </button>
               )}
             </div>

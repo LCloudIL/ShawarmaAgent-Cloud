@@ -3,11 +3,11 @@ import { RefreshCw, GitFork, Send, Square, Combine } from "lucide-react";
 import "./Swarm.css";
 
 const labels = {
-  queued: "В очереди",
-  running: "Работает",
-  done: "Готово",
-  failed: "Ошибка",
-  cancelled: "Отменено",
+  queued: "Queued",
+  running: "Running",
+  done: "Done",
+  failed: "Error",
+  cancelled: "Cancelled",
 };
 type Agent = { id: string; name: string; instructions: string };
 type Turn = {
@@ -60,20 +60,20 @@ async function api(path: string, method = "GET", data?: object) {
     throw Error(
       typeof value?.detail === "string"
         ? value.detail
-        : "Ошибка запроса. Проверьте поля и обновите данные.",
+        : "Request error. Check the fields and refresh the data.",
     );
   return value;
 }
 const why = (e: unknown) =>
   e instanceof Error && e.name === "Error"
     ? e.message
-    : "Нет связи. Перед повторной отправкой обновите данные.";
+    : "No connection. Refresh the data before resending.";
 
 export default function Swarm({ chatId }: { chatId: string }) {
   return chatId ? (
     <Panel key={chatId} cid={encodeURIComponent(chatId)} />
   ) : (
-    <p>Откройте сохранённый чат, чтобы запустить субагентов.</p>
+    <p>Open a saved chat to run sub-agents.</p>
   );
 }
 function Panel({ cid }: { cid: string }) {
@@ -149,8 +149,8 @@ function Panel({ cid }: { cid: string }) {
   if (!state)
     return (
       <div className="swarm">
-        {error || "Загрузка…"}
-        {error && <button onClick={() => void load("")}>Повторить</button>}
+        {error || "Loading…"}
+        {error && <button onClick={() => void load("")}>Retry</button>}
       </div>
     );
   const { model: m } = state;
@@ -170,21 +170,21 @@ function Panel({ cid }: { cid: string }) {
     <div className="swarm" aria-busy={busy}>
       <div className="sw-line">
         <select
-          aria-label="Сессия"
+          aria-label="Session"
           value={sid}
           disabled={busy}
           onChange={(e) => void load(e.target.value)}
         >
-          <option value="">＋ Новая сессия</option>
+          <option value="">＋ New session</option>
           {state.sessions.map((r) => (
             <option value={r.id} key={r.id}>
-              {new Date(r.created_at).toLocaleString("ru-RU")} · {r.goal}
+              {new Date(r.created_at).toLocaleString("en-US")} · {r.goal}
             </option>
           ))}
         </select>
         <button
           type="button"
-          aria-label="Обновить сессии"
+          aria-label="Refresh sessions"
           disabled={busy}
           onClick={() => void load(sid)}
         >
@@ -198,18 +198,18 @@ function Panel({ cid }: { cid: string }) {
         </strong>{" "}
         ·{" "}
         {m.input_rate === null
-          ? "цена не задана"
-          : `$${m.input_rate} вход / $${m.output_rate} выход за 1 млн токенов`}
+          ? "price not set"
+          : `$${m.input_rate} input / $${m.output_rate} output per 1M tokens`}
         <br />
-        Учтено в чате: ${m.spent}
-        {m.unpriced ? ` · без оценки: ${m.unpriced}` : ""} ·{" "}
+        Accounted in chat: ${m.spent}
+        {m.unpriced ? ` · unpriced: ${m.unpriced}` : ""} ·{" "}
         {m.budget === null
-          ? "без лимита USD"
-          : `лимит $${m.budget}, вызовы по очереди; последний может превысить лимит`}
+          ? "no USD limit"
+          : `limit $${m.budget}, calls run one by one; the last may exceed the limit`}
         {m.blocked && (
-          <div role="alert">Проверьте лимит и тариф в «Моделях».</div>
+          <div role="alert">Check the limit and rate in "Models".</div>
         )}
-        {changed && <div role="alert">Верните модель сессии: {s?.profile}</div>}
+        {changed && <div role="alert">Restore the session model: {s?.profile}</div>}
       </div>
       {!s ? (
         <form
@@ -219,11 +219,11 @@ function Panel({ cid }: { cid: string }) {
           }}
         >
           <p>
-            Одна цель, отдельные диалоги. Каждый получает общий бриф и выбранные
-            снимки, без истории чата и инструментов.
+            One goal, separate dialogs. Each receives the shared brief and the selected
+            snapshots, without chat history or tools.
           </p>
           <label>
-            Цель
+            Goal
             <textarea
               required
               disabled={busy}
@@ -231,22 +231,22 @@ function Panel({ cid }: { cid: string }) {
               onChange={(e) => setGoal(e.target.value)}
               maxLength={2000}
               rows={2}
-              placeholder="Как запустить пилот за две недели?"
+              placeholder="How to launch a pilot in two weeks?"
             />
           </label>
           <label>
-            Общий бриф · необязательно
+            Shared brief · optional
             <textarea
               disabled={busy}
               value={brief}
               onChange={(e) => setBrief(e.target.value)}
               maxLength={8000}
               rows={3}
-              placeholder="Контекст, ограничения, формат ответа"
+              placeholder="Context, constraints, answer format"
             />
           </label>
           <fieldset disabled={busy}>
-            <legend>Специалисты · {agents.length} из 4, минимум 2</legend>
+            <legend>Specialists · {agents.length} of 4, minimum 2</legend>
             {state.agents.map((a) => (
               <label key={a.id} className="sw-choice">
                 <input
@@ -257,7 +257,7 @@ function Panel({ cid }: { cid: string }) {
                 />
                 <span>
                   {a.name}
-                  {a.id.length < 32 ? " · базовый" : ""}
+                  {a.id.length < 32 ? " · basic" : ""}
                   <small>{a.instructions}</small>
                 </span>
               </label>
@@ -265,10 +265,10 @@ function Panel({ cid }: { cid: string }) {
           </fieldset>
           {state.files.length > 0 && (
             <details>
-              <summary>Снимки файлов · {files.length} из 3</summary>
+              <summary>File snapshots · {files.length} of 3</summary>
               <p>
-                Первые 6 000 знаков текста каждого файла. Снимки сохранятся в
-                сессии даже после удаления оригинала.
+                The first 6,000 characters of each file's text. Snapshots will be kept in the
+                session even after the original is deleted.
               </p>
               {state.files.map((f) => (
                 <label key={f.id} className="sw-choice">
@@ -280,14 +280,14 @@ function Panel({ cid }: { cid: string }) {
                     }
                     onChange={() => attach(toggle(files, f.id))}
                   />
-                  {f.name} · {f.chars} зн.
+                  {f.name} · {f.chars} chars
                 </label>
               ))}
             </details>
           )}
           <small>
-            Запуск отправит данные выбранной модели. По вызову на специалиста,
-            синтез и уточнения оплачиваются отдельно.
+            Launching will send data to the selected model. One call per specialist;
+            synthesis and follow-ups are charged separately.
           </small>
           <button
             className="primary"
@@ -295,15 +295,15 @@ function Panel({ cid }: { cid: string }) {
             disabled={disabled || !goal.trim() || agents.length < 2}
           >
             <GitFork />
-            Запустить · {agents.length} выз.
+            Run · {agents.length} calls
           </button>
         </form>
       ) : (
         <>
           <strong className="sw-text">{s.goal}</strong>
           <details>
-            <summary>Общий бриф и снимки · {s.snapshots.length}</summary>
-            <div className="sw-text">{s.brief || "Без брифа"}</div>
+            <summary>Shared brief and snapshots · {s.snapshots.length}</summary>
+            <div className="sw-text">{s.brief || "No brief"}</div>
             {s.snapshots.map((f, i) => (
               <details key={i}>
                 <summary>{f.name}</summary>
@@ -313,24 +313,24 @@ function Panel({ cid }: { cid: string }) {
           </details>
           <div className="sw-line">
             <small aria-live="polite">
-              Шагов: {s.turns.length} / {state.limit} · в работе:{" "}
+              Steps: {s.turns.length} / {state.limit} · running:{" "}
               {pending.length}
             </small>
             {pending.length > 0 && (
               <button type="button" disabled={busy} onClick={() => void stop()}>
                 <Square />
-                Остановить всё
+                Stop all
               </button>
             )}
           </div>
           {pending.length > 0 && (
             <small>
-              Уже отправленные запросы могут быть оплачены и после отмены.
+              Requests already sent may still be charged after cancellation.
             </small>
           )}
           {[
             ...s.members,
-            { id: "summary", name: "Синтез", instructions: "" },
+            { id: "summary", name: "Synthesis", instructions: "" },
           ].map((a) => {
             const rows = s.turns.filter((t) => t.agent === a.id);
             const last = rows.at(-1);
@@ -349,7 +349,7 @@ function Panel({ cid }: { cid: string }) {
                 </div>
                 {!summary && (
                   <details>
-                    <summary>Роль специалиста</summary>
+                    <summary>Specialist role</summary>
                     <p>{a.instructions}</p>
                   </details>
                 )}
@@ -368,7 +368,7 @@ function Panel({ cid }: { cid: string }) {
                           onClick={() => void stop(t.id)}
                         >
                           <Square />
-                          Остановить
+                          Stop
                         </button>
                       )}
                     </>
@@ -378,9 +378,9 @@ function Panel({ cid }: { cid: string }) {
                   ) : (
                     <details key={t.id}>
                       <summary>
-                        Шаг {i + 1} · {labels[t.status]} ·{" "}
+                        Step {i + 1} · {labels[t.status]} ·{" "}
                         {t.question.slice(0, 50) ||
-                          (summary ? "Синтез" : "Общая цель")}
+                          (summary ? "Synthesis" : "Shared goal")}
                       </summary>
                       {body}
                     </details>
@@ -389,9 +389,9 @@ function Panel({ cid }: { cid: string }) {
                 {summary ? (
                   <>
                     <small>
-                      Последний успешный ответ каждого участника и его вопрос
-                      получит та же модель. Нужны ответы минимум двух
-                      специалистов.
+                      The same model will receive the latest successful answer of each participant
+                      and their question. Answers from at least two
+                      specialists are required.
                     </small>
                     <button
                       type="button"
@@ -404,7 +404,7 @@ function Panel({ cid }: { cid: string }) {
                       }
                     >
                       <Combine />
-                      {last ? "Обновить" : "Собрать"} синтез · 1 выз.
+                      {last ? "Update" : "Build"} synthesis · 1 call
                     </button>
                   </>
                 ) : (
@@ -423,8 +423,8 @@ function Panel({ cid }: { cid: string }) {
                       maxLength={4000}
                       disabled={busy || full}
                       value={question}
-                      aria-label={"Уточнение: " + a.name}
-                      placeholder="Уточнить только у этого специалиста…"
+                      aria-label={"Follow-up: " + a.name}
+                      placeholder="Ask only this specialist…"
                       onChange={(e) =>
                         write({ ...drafts, [key]: e.target.value })
                       }
@@ -441,14 +441,14 @@ function Panel({ cid }: { cid: string }) {
                       }
                     >
                       <Send />
-                      Отправить · 1 выз.
+                      Send · 1 call
                     </button>
                   </form>
                 )}
               </div>
             );
           })}
-          {full && <p>Лимит шагов исчерпан. Начните новую сессию.</p>}
+          {full && <p>Step limit reached. Start a new session.</p>}
         </>
       )}
     </div>

@@ -53,7 +53,7 @@ def install(app, cache, secret, password):
                 return sid
         except BadData:
             pass
-        raise HTTPException(401, "Требуется вход")
+        raise HTTPException(401, "Sign-in required")
 
     def clear(response):
         response.delete_cookie(COOKIE, secure=True, httponly=True, samesite="strict")
@@ -70,7 +70,7 @@ def install(app, cache, secret, password):
                 for v in ("iPhone", "iPad", "Android", "Windows", "Macintosh", "Linux")
                 if v in ua
             ),
-            "Браузер",
+            "Browser",
         )
         info = {
             "id": secrets.token_hex(16),
@@ -101,8 +101,8 @@ def install(app, cache, secret, password):
         if ttl_left < 0:
             cache.expire(limiter, 300)
         if n > 8:
-            raise HTTPException(429, "Слишком много попыток. Подождите пять минут.")
-        fail = HTTPException(401, "Проверьте пароль и новый код Google Authenticator.")
+            raise HTTPException(429, "Too many attempts. Wait five minutes.")
+        fail = HTTPException(401, "Check your password and a new Google Authenticator code.")
         if not hmac.compare_digest(password.encode(), data.password.encode()):
             raise fail
         factor = pyotp.TOTP(seed())

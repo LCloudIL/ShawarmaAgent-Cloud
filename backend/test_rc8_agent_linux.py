@@ -122,7 +122,7 @@ def test_autonomous_chat_python_and_files_roundtrip(app_ctx, monkeypatch):
                 }
             ),
             json.dumps({"tool": "run_shell", "args": {"command": "ls -1"}}),
-            "Готово! Сумма равна **150**, график построен:\n\n![chart.png](/api/lab/file/" + cid + "/chart.png)",
+            "Done! The sum is **150**, the chart is built:\n\n![chart.png](/api/lab/file/" + cid + "/chart.png)",
         ]
     )
 
@@ -134,7 +134,7 @@ def test_autonomous_chat_python_and_files_roundtrip(app_ctx, monkeypatch):
     # Enqueue a completely normal Russian user message
     with m.db.begin() as c:
         c.execute(
-            text("INSERT INTO jobs(id,chat_id,prompt) VALUES('rc8job1',:cid,'Посчитай сумму в data.csv на Python и нарисуй график')"),
+            text("INSERT INTO jobs(id,chat_id,prompt) VALUES('rc8job1',:cid,'Calculate the sum in data.csv in Python and draw a chart')"),
             dict(cid=cid),
         )
     m.execute("rc8job1")
@@ -181,12 +181,12 @@ def test_chat_tools_toggle_off_and_single_turn_plain_reply(app_ctx, monkeypatch)
 
     def plain_generate(db, chat_id, turns, **kw):
         calls.append(turns)
-        return "Привет! Всё отлично, чем помочь?"
+        return "Hi! Everything is great, how can I help?"
 
     monkeypatch.setattr(m.models_ui, "generate", plain_generate)
     with m.db.begin() as c:
         c.execute(
-            text("INSERT INTO jobs(id,chat_id,prompt) VALUES('rc8plain1',:cid,'Привет, как дела?')"),
+            text("INSERT INTO jobs(id,chat_id,prompt) VALUES('rc8plain1',:cid,'Hi, how are you?')"),
             dict(cid=cid),
         )
     m.execute("rc8plain1")
@@ -201,7 +201,7 @@ def test_chat_tools_toggle_off_and_single_turn_plain_reply(app_ctx, monkeypatch)
     calls.clear()
     with m.db.begin() as c:
         c.execute(
-            text("INSERT INTO jobs(id,chat_id,prompt) VALUES('rc8plain2',:cid,'Просто ответь')"),
+            text("INSERT INTO jobs(id,chat_id,prompt) VALUES('rc8plain2',:cid,'Just answer')"),
             dict(cid=cid),
         )
     m.execute("rc8plain2")

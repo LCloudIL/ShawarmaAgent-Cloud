@@ -20,17 +20,17 @@ import "./Pilot.css";
 import Remote from "./Remote";
 
 const actions = {
-  point: "Нажать в точке",
-  click: "Нажать",
-  fill: "Ввести текст",
-  select: "Выбрать вариант",
-  wait: "Дождаться элемента",
-  scroll: "Прокрутить",
-  extract: "Извлечь текст",
-  snapshot: "Сделать снимок",
-  tab: "Перейти на вкладку",
-  back: "Назад",
-  newtab: "Открыть вкладку",
+  point: "Tap at a point",
+  click: "Tap",
+  fill: "Enter text",
+  select: "Choose an option",
+  wait: "Wait for an element",
+  scroll: "Scroll",
+  extract: "Extract text",
+  snapshot: "Take a snapshot",
+  tab: "Go to tab",
+  back: "Back",
+  newtab: "Open a tab",
 };
 type Action = keyof typeof actions;
 type Step = { action: Action; selector: string; value: string };
@@ -64,12 +64,12 @@ type Data = {
 type Props = { chatId: string; onInsert: (s: string) => void };
 const empty: Draft = { name: "", url: "", steps: [] };
 const valueLabels: Partial<Record<Action, string>> = {
-  point: "Координаты X,Y · 1366×840",
-  fill: "Текст или поисковый запрос",
-  select: "Значение варианта (value)",
-  scroll: "Пиксели · от −4000 до 4000",
-  tab: "Номер вкладки · от 0",
-  newtab: "Адрес новой вкладки",
+  point: "X,Y coordinates · 1366×840",
+  fill: "Text or search query",
+  select: "Option value (value)",
+  scroll: "Pixels · from −4000 to 4000",
+  tab: "Tab number · from 0",
+  newtab: "New tab address",
 };
 const needsSelector = (action: Action) =>
   ["click", "fill", "select", "wait", "extract"].includes(action);
@@ -79,14 +79,14 @@ const newStep = (action: Action): Step => ({
   value: action === "scroll" ? "600" : action === "tab" ? "0" : "",
 });
 const statuses: Record<string, string> = {
-  queued: "В очереди",
-  running: "В работе",
-  done: "Готово",
-  failed: "Ошибка",
-  cancelled: "Отменено",
+  queued: "Queued",
+  running: "Running",
+  done: "Done",
+  failed: "Error",
+  cancelled: "Cancelled",
 };
 const date = (iso: string) =>
-  new Date(iso).toLocaleString("ru-RU", {
+  new Date(iso).toLocaleString("en-US", {
     day: "numeric",
     month: "short",
     hour: "2-digit",
@@ -110,35 +110,35 @@ function allowed(address: string, hosts: string[], policy = "public") {
 
 function validate(flow: Draft, hosts: string[], policy = "public") {
   if (!flow.name.trim() || flow.name.length > 64)
-    return "Введите название до 64 символов.";
+    return "Enter a name of up to 64 characters.";
   const urlError =
     policy === "allowlist"
-      ? "Нужен HTTPS-адрес с точным именем из списка, без логина и нестандартного порта."
-      : "Нужен публичный HTTPS-адрес (порт 443), без логина и пароля в URL.";
+      ? "An HTTPS address with an exact name from the list is required, without a login or a non-standard port."
+      : "A public HTTPS address (port 443) is required, without a login or password in the URL.";
   if (!allowed(flow.url.trim(), hosts, policy)) return urlError;
-  if (flow.steps.length > 20) return "В сценарии не больше 20 шагов.";
+  if (flow.steps.length > 20) return "A scenario can have at most 20 steps.";
   if (flow.steps.filter((s) => s.action === "snapshot").length > 3)
-    return "Оставьте до трёх снимков: четвёртый делается в конце.";
+    return "Keep up to three snapshots: the fourth is taken at the end.";
   for (const [i, { action, selector, value }] of flow.steps.entries()) {
-    const at = `Шаг ${i + 1}. `;
+    const at = `Step ${i + 1}. `;
     if (needsSelector(action) && (!selector.trim() || selector.length > 250))
-      return at + "Укажите CSS-селектор до 250 символов.";
+      return at + "Enter a CSS selector of up to 250 characters.";
     if (valueLabels[action] && (!value.trim() || value.length > 500))
-      return at + "Введите значение до 500 символов.";
-    if (action === "fill" && /password|passwd|пароль/i.test(selector))
-      return at + "Нельзя заполнять поля паролей.";
+      return at + "Enter a value of up to 500 characters.";
+    if (action === "fill" && /password|passwd|\u043f\u0430\u0440\u043e\u043b\u044c/i.test(selector))
+      return at + "Password fields must not be filled.";
     if (action === "newtab" && !allowed(value.trim(), hosts, policy))
       return at + urlError;
     if (
       action === "scroll" &&
       (!/^-?\d+$/.test(value) || Math.abs(Number(value)) > 4000)
     )
-      return at + "Введите целое число от −4000 до 4000.";
+      return at + "Enter an integer from −4000 to 4000.";
     if (
       action === "tab" &&
       (!/^\d+$/.test(value) || !Number.isSafeInteger(Number(value)))
     )
-      return at + "Нумерация вкладок начинается с 0.";
+      return at + "Tab numbering starts at 0.";
   }
   return "";
 }
@@ -162,21 +162,21 @@ async function request<T>(
     throw new Error(
       typeof data?.detail === "string"
         ? data.detail
-        : `Ошибка сервера (${res.status})`,
+        : `Server error (${res.status})`,
     );
-  if (method !== "DELETE" && !data) throw new Error("Нет ответа от сервера.");
+  if (method !== "DELETE" && !data) throw new Error("No response from the server.");
   return data;
 }
 const message = (e: unknown) =>
   e instanceof Error && !(e instanceof TypeError || e instanceof DOMException)
     ? e.message
-    : "Проверьте соединение и обновите данные.";
+    : "Check your connection and refresh the data.";
 
 export default function Pilot({ chatId, onInsert }: Props) {
   return chatId ? (
     <Console key={chatId} chatId={chatId} onInsert={onInsert} />
   ) : (
-    <p>Создайте чат, чтобы настроить сценарии браузера.</p>
+    <p>Create a chat to set up browser scenarios.</p>
   );
 }
 
@@ -238,7 +238,7 @@ function Console({ chatId, onInsert }: Props) {
 
   async function verifyAddress() {
     if (!checkUrl.trim()) return;
-    setCheckMsg("Проверяем…");
+    setCheckMsg("Checking…");
     try {
       const r = await fetch("/api/browser/validate", {
         method: "POST",
@@ -248,11 +248,11 @@ function Console({ chatId, onInsert }: Props) {
       const d = await r.json();
       setCheckMsg(
         d.ok
-          ? `✅ Адрес разрешён (${d.host}, политика: ${d.policy})`
-          : `⛔ Отклонён: ${d.reason || "запрещён политикой"}`,
+          ? `✅ Address allowed (${d.host}, policy: ${d.policy})`
+          : `⛔ Rejected: ${d.reason || "denied by policy"}`,
       );
     } catch {
-      setCheckMsg("Не удалось проверить адрес.");
+      setCheckMsg("Failed to check the address.");
     }
   }
 
@@ -262,7 +262,7 @@ function Console({ chatId, onInsert }: Props) {
     setNotice("");
   }
   function choose(id: string) {
-    if (dirty && !window.confirm("Отменить несохранённые изменения?")) return;
+    if (dirty && !window.confirm("Discard unsaved changes?")) return;
     clear();
     setDraft(undefined);
     setFlowId(id);
@@ -299,7 +299,7 @@ function Console({ chatId, onInsert }: Props) {
         );
         setData({ ...data, flows: flows.filter((f) => f.id !== flow.id) });
         setFlowId(undefined);
-        setNotice("Сценарий удалён.");
+        setNotice("Scenario deleted.");
       } else {
         const body = {
           ...flow,
@@ -317,7 +317,7 @@ function Console({ chatId, onInsert }: Props) {
           signal,
           body,
         );
-        if (!id) throw new Error("Не получен номер сценария. Обновите список.");
+        if (!id) throw new Error("No scenario ID was returned. Refresh the list.");
         const saved = { ...body, id };
         setData({
           ...data,
@@ -326,7 +326,7 @@ function Console({ chatId, onInsert }: Props) {
             : [saved, ...flows],
         });
         setFlowId(id);
-        setNotice("Сценарий сохранён.");
+        setNotice("Scenario saved.");
       }
       setDraft(undefined);
     } catch (e) {
@@ -355,7 +355,7 @@ function Console({ chatId, onInsert }: Props) {
           className="primary"
           onClick={() => setRemoteView(true)}
         >
-          Открыть живое окно
+          Open the live window
         </button>
       )}
       <div className="pl-bar">
@@ -369,7 +369,7 @@ function Console({ chatId, onInsert }: Props) {
             }}
           >
             <ListOrdered />
-            Сценарии
+            Scenarios
           </button>
           <button
             type="button"
@@ -380,19 +380,19 @@ function Console({ chatId, onInsert }: Props) {
             }}
           >
             <History />
-            Запуски
+            Runs
           </button>
         </div>
         {data && (
           <span className="pl-state" data-ready={ready}>
-            {ready ? "Браузер доступен" : "Запуск недоступен"}
+            {ready ? "Browser available" : "Running is unavailable"}
           </span>
         )}
         <button
           type="button"
           className="pl-icon"
-          title="Обновить"
-          aria-label="Обновить"
+          title="Refresh"
+          aria-label="Refresh"
           disabled={busy}
           onClick={() => {
             setDeleting(false);
@@ -402,7 +402,7 @@ function Console({ chatId, onInsert }: Props) {
           <RefreshCw className={busy ? "pl-spin" : ""} />
         </button>
       </div>
-      {!data && busy && <p role="status">Загрузка…</p>}
+      {!data && busy && <p role="status">Loading…</p>}
       {data && (
         <div
           style={{
@@ -417,27 +417,27 @@ function Console({ chatId, onInsert }: Props) {
         >
           <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
             <strong>
-              Политика браузера:{" "}
+              Browser policy:{" "}
               {policy === "public"
-                ? "public (любой публичный HTTPS)"
+                ? "public (any public HTTPS)"
                 : policy === "allowlist"
-                  ? `allowlist (${hosts.length} дом.)`
-                  : "off (отключён)"}
+                  ? `allowlist (${hosts.length} domains)`
+                  : "off (disabled)"}
             </strong>
             <span style={{ color: "var(--ios-label-secondary)" }}>
-              Меняется в .env (BROWSER_POLICY) + ./cloud.sh up
+              Changed in .env (BROWSER_POLICY) + ./cloud.sh up
             </span>
           </div>
           {policy === "allowlist" && hosts.length > 0 && (
             <div style={{ color: "var(--ios-label-secondary)" }}>
-              Разрешённые домены: {hosts.join(", ")}
+              Allowed domains: {hosts.join(", ")}
             </div>
           )}
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             <input
               value={checkUrl}
               onChange={(e) => setCheckUrl(e.target.value)}
-              placeholder="https://example.org/ — проверить доступность адреса"
+              placeholder="https://example.org/ — check whether an address is reachable"
               style={{
                 flex: "1 1 200px",
                 minHeight: 38,
@@ -452,14 +452,14 @@ function Console({ chatId, onInsert }: Props) {
               className="ios-btn secondary compact"
               onClick={() => void verifyAddress()}
             >
-              Проверить адрес
+              Check address
             </button>
           </div>
           {checkMsg && <div>{checkMsg}</div>}
           {sessions.length > 0 && (
             <details style={{ marginTop: 8 }}>
               <summary style={{ cursor: "pointer", fontSize: 13 }}>
-                Сохранённые сессии и куки ({sessions.length})
+                Saved sessions and cookies ({sessions.length})
               </summary>
               <div style={{ display: "grid", gap: 6, marginTop: 6, fontSize: 12.5 }}>
                 {sessions.map((s) => (
@@ -473,7 +473,7 @@ function Console({ chatId, onInsert }: Props) {
                     }}
                   >
                     <span>
-                      <strong>{s.name}</strong> · {s.domain} ({s.cookie_count} кук)
+                      <strong>{s.name}</strong> · {s.domain} ({s.cookie_count} cookies)
                     </span>
                     <button
                       type="button"
@@ -482,7 +482,7 @@ function Console({ chatId, onInsert }: Props) {
                         refresh((r) => r + 1);
                       }}
                     >
-                      Удалить
+                      Delete
                     </button>
                   </div>
                 ))}
@@ -492,7 +492,7 @@ function Console({ chatId, onInsert }: Props) {
           {blocked.length > 0 && (
             <details>
               <summary style={{ cursor: "pointer", color: "var(--ios-orange)" }}>
-                Журнал блокировок ({blocked.length})
+                Blocked log ({blocked.length})
               </summary>
               <div style={{ display: "grid", gap: 4, marginTop: 6 }}>
                 {blocked.slice(0, 10).map((b) => (
@@ -508,9 +508,9 @@ function Console({ chatId, onInsert }: Props) {
       {data && !ready && (
         <p className="pl-warning">
           {!enabled
-            ? "Браузер отключён на сервере."
-            : "На сервере нет разрешённых сайтов."}{" "}
-          Попросите администратора настроить доступ.
+            ? "The browser is disabled on the server."
+            : "There are no allowed sites on the server."}{" "}
+          Ask the administrator to set up access.
         </p>
       )}
       {(!data || history) && error && <p role="alert">{error}</p>}
@@ -518,10 +518,10 @@ function Console({ chatId, onInsert }: Props) {
         (history && !run ? (
           <div className="pl-empty">
             <History />
-            <h3>Запусков пока нет</h3>
+            <h3>No runs yet</h3>
             <p>
-              Отправьте команду из черновика, затем обновите список. Здесь
-              появятся снимки, текст и журнал.
+              Send the command from the draft, then refresh the list. Snapshots,
+              text, and the log will appear here.
             </p>
           </div>
         ) : (
@@ -535,7 +535,7 @@ function Console({ chatId, onInsert }: Props) {
                   onClick={() => choose("")}
                 >
                   <Plus />
-                  Новый сценарий
+                  New scenario
                 </button>
               )}
               <div className="pl-list">
@@ -577,13 +577,13 @@ function Console({ chatId, onInsert }: Props) {
                       </button>
                     ))}
                 {!history && !flows.length && (
-                  <p>Здесь будут сохранённые сценарии этого чата.</p>
+                  <p>Saved scenarios for this chat will appear here.</p>
                 )}
               </div>
               {history ? (
                 <select
                   className="pl-picker"
-                  aria-label="Выбрать запуск"
+                  aria-label="Choose a run"
                   value={run?.job_id}
                   onChange={(e) => setRunId(e.target.value)}
                 >
@@ -597,12 +597,12 @@ function Console({ chatId, onInsert }: Props) {
                 !!flows.length && (
                   <select
                     className="pl-picker"
-                    aria-label="Выбрать сценарий"
+                    aria-label="Choose a scenario"
                     value={flow.id || ""}
                     disabled={busy}
                     onChange={(e) => choose(e.target.value)}
                   >
-                    <option value="">Новый сценарий</option>
+                    <option value="">New scenario</option>
                     {flows.map((f) => (
                       <option key={f.id} value={f.id}>
                         {f.name}
@@ -625,13 +625,13 @@ function Console({ chatId, onInsert }: Props) {
                 }}
               >
                 <div className="pl-row">
-                  <h3>{flow.id ? "Настройка сценария" : "Новый сценарий"}</h3>
+                  <h3>{flow.id ? "Scenario settings" : "New scenario"}</h3>
                   {flow.id && (
                     <button
                       type="button"
                       className="pl-icon"
-                      title="Удалить сценарий"
-                      aria-label="Удалить сценарий"
+                      title="Delete scenario"
+                      aria-label="Delete scenario"
                       disabled={busy}
                       onClick={() => setDeleting(true)}
                     >
@@ -641,32 +641,32 @@ function Console({ chatId, onInsert }: Props) {
                 </div>
                 {deleting && (
                   <div className="pl-row pl-warning">
-                    Удалить сценарий «{flow.name}»?
+                    Delete the scenario "{flow.name}"?
                     <button type="button" onClick={() => setDeleting(false)}>
-                      Отмена
+                      Cancel
                     </button>
                     <button type="button" onClick={() => void commit(true)}>
-                      Удалить
+                      Delete
                     </button>
                   </div>
                 )}
                 <p className="pl-safety">
                   <ShieldCheck />
-                  Только открытые страницы и GET-запросы. Не входите на сайты и
-                  не вводите пароли или другие секреты.
+                  Public pages and GET requests only. Do not sign in to sites or
+                  enter passwords or other secrets.
                 </p>
                 <fieldset disabled={busy}>
                   <label>
-                    Название
+                    Name
                     <input
                       value={flow.name}
                       maxLength={64}
-                      placeholder="Например, Новости за день"
+                      placeholder="For example, News of the day"
                       onChange={(e) => edit({ name: e.target.value })}
                     />
                   </label>
                   <label>
-                    Стартовый адрес
+                    Start address
                     <input
                       type="url"
                       value={flow.url}
@@ -677,7 +677,7 @@ function Console({ chatId, onInsert }: Props) {
                   </label>
                   {!!hosts.length && (
                     <div className="pl-hosts">
-                      Разрешены только:
+                      Allowed only:
                       {hosts.map((h) => (
                         <button
                           type="button"
@@ -691,11 +691,11 @@ function Console({ chatId, onInsert }: Props) {
                   )}
                   <div className="pl-row">
                     <h3>
-                      Шаги <small>{flow.steps.length} / 20</small>
+                      Steps <small>{flow.steps.length} / 20</small>
                     </h3>
                     <small className="pl-count">
                       <Camera />
-                      {snapshots + 1} / 4 с финальным
+                      {snapshots + 1} / 4 including the final one
                     </small>
                   </div>
                   {flow.steps.map((s, i) => (
@@ -703,7 +703,7 @@ function Console({ chatId, onInsert }: Props) {
                       <div className="pl-stepbar">
                         <span>{String(i + 1).padStart(2, "0")}</span>
                         <select
-                          aria-label={`Действие ${i + 1}`}
+                          aria-label={`Action ${i + 1}`}
                           value={s.action}
                           onChange={(e) =>
                             updateStep(i, newStep(e.target.value as Action))
@@ -726,8 +726,8 @@ function Console({ chatId, onInsert }: Props) {
                         <button
                           type="button"
                           className="pl-icon"
-                          title="Выше"
-                          aria-label={`Шаг ${i + 1} выше`}
+                          title="Move up"
+                          aria-label={`Step ${i + 1} up`}
                           disabled={!i}
                           onClick={() => move(i, i - 1)}
                         >
@@ -736,8 +736,8 @@ function Console({ chatId, onInsert }: Props) {
                         <button
                           type="button"
                           className="pl-icon"
-                          title="Ниже"
-                          aria-label={`Шаг ${i + 1} ниже`}
+                          title="Move down"
+                          aria-label={`Step ${i + 1} down`}
                           disabled={i === flow.steps.length - 1}
                           onClick={() => move(i, i + 1)}
                         >
@@ -746,8 +746,8 @@ function Console({ chatId, onInsert }: Props) {
                         <button
                           type="button"
                           className="pl-icon"
-                          title="Удалить шаг"
-                          aria-label={`Удалить шаг ${i + 1}`}
+                          title="Delete step"
+                          aria-label={`Delete step ${i + 1}`}
                           onClick={() =>
                             edit({
                               steps: flow.steps.filter((_, n) => n !== i),
@@ -760,7 +760,7 @@ function Console({ chatId, onInsert }: Props) {
                       <div className="pl-fields">
                         {needsSelector(s.action) && (
                           <label>
-                            CSS-селектор
+                            CSS selector
                             <input
                               spellCheck={false}
                               maxLength={250}
@@ -809,7 +809,7 @@ function Console({ chatId, onInsert }: Props) {
                     }
                   >
                     <Plus />
-                    Добавить шаг
+                    Add step
                   </button>
                 </fieldset>
                 {error && <p role="alert">{error}</p>}
@@ -829,7 +829,7 @@ function Console({ chatId, onInsert }: Props) {
                         setDraft(undefined);
                       }}
                     >
-                      Сбросить
+                      Reset
                     </button>
                   )}
                   <button
@@ -838,7 +838,7 @@ function Console({ chatId, onInsert }: Props) {
                     disabled={busy || !dirty || !hosts.length || deleting}
                   >
                     <Save />
-                    Сохранить
+                    Save
                   </button>
                   {flow.id && (
                     <button
@@ -848,7 +848,7 @@ function Console({ chatId, onInsert }: Props) {
                       }
                       onClick={() => onInsert("/guide " + flow.id + " ")}
                     >
-                      С паузой в начале
+                      With a pause at the start
                     </button>
                   )}
                   {flow.id && (
@@ -860,14 +860,14 @@ function Console({ chatId, onInsert }: Props) {
                       }
                       onClick={() => onInsert("/browse " + flow.id + " ")}
                     >
-                      <SquarePen />В черновик
+                      <SquarePen />To draft
                     </button>
                   )}
                 </div>
                 <p>
                   {flow.id && !dirty && ready && problem
                     ? problem
-                    : "После отправки нажмите «Смотреть браузер» в чате. Для коротких сценариев выберите «С паузой в начале». Для запуска по расписанию используйте «В черновик»."}
+                    : "After sending, tap 'Watch browser' in the chat. For short scenarios, choose 'With a pause at the start'. To run on a schedule, use 'To draft'."}
                 </p>
               </form>
             )}
@@ -894,13 +894,13 @@ function Report({ run }: { run: Run }) {
       {run.images > 0 && (
         <div className="pl-shots">
           <div className="pl-row">
-            <h3>Снимки</h3>
+            <h3>Snapshots</h3>
             <div className="pl-switch">
               {Array.from({ length: Math.min(4, run.images) }, (_, n) => (
                 <button
                   type="button"
                   key={n}
-                  aria-label={`Снимок ${n + 1}`}
+                  aria-label={`Snapshot ${n + 1}`}
                   aria-pressed={n === index}
                   onClick={() => {
                     setBroken(false);
@@ -913,33 +913,33 @@ function Report({ run }: { run: Run }) {
             </div>
           </div>
           {broken ? (
-            <p role="alert">Снимок недоступен. Обновите список.</p>
+            <p role="alert">The snapshot is unavailable. Refresh the list.</p>
           ) : (
             <a
               href={src}
               target="_blank"
               rel="noopener noreferrer"
-              title="Открыть в полном размере"
+              title="Open full size"
             >
               <img
                 key={src}
                 src={src}
-                alt={`Снимок ${index + 1} из ${run.images}`}
+                alt={`Snapshot ${index + 1} of ${run.images}`}
                 onError={() => setBroken(true)}
               />
             </a>
           )}
         </div>
       )}
-      <h3>Журнал</h3>
+      <h3>Log</h3>
       {run.log.length ? (
         <pre>{run.log.join("\n")}</pre>
       ) : (
-        <p>Записей пока нет.</p>
+        <p>No entries yet.</p>
       )}
       {run.text && (
         <>
-          <h3>Текст страницы</h3>
+          <h3>Page text</h3>
           <pre dir="auto">{run.text}</pre>
         </>
       )}

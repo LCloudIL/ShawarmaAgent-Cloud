@@ -25,7 +25,7 @@ def vault_ui(m, tmp, redis):
             return httpx.Response(
                 200,
                 json={
-                    "content": [{"type": "text", "text": "Ответ от Anthropic с кешем"}],
+                    "content": [{"type": "text", "text": "Anthropic response with cache"}],
                     "usage": {
                         "input_tokens": 40,
                         "cache_creation_input_tokens": 120,
@@ -41,7 +41,7 @@ def vault_ui(m, tmp, redis):
                 200,
                 json={
                     "choices": [
-                        {"message": {"content": "Ответ от кастомного OpenAI API"}}
+                        {"message": {"content": "Custom OpenAI API response"}}
                     ],
                     "usage": {"prompt_tokens": 22, "completion_tokens": 11},
                 },

@@ -114,7 +114,7 @@ class TeamTest(unittest.TestCase):
         self.assertEqual(self.call(fake), "summary")
         self.assertEqual(self.messages, [{"role": "user", "content": "prompt"}])
         rows = self.state()["trace"]
-        self.assertEqual([r["name"] for r in rows], ["one", "two", "Синтез"])
+        self.assertEqual([r["name"] for r in rows], ["one", "two", "Synthesis"])
         self.assertEqual(len(rows[0]["output"]), 4000)
 
     def test_validation_rollback_delete(self):
@@ -153,7 +153,7 @@ class TeamTest(unittest.TestCase):
 
         try:
             with patch.object(teams, "ROUND_SECONDS", 0.15):
-                self.assertIn("1 из 2", self.call(fake))
+                self.assertIn("1 of 2", self.call(fake))
                 self.assertFalse(gate.is_set())
         finally:
             gate.set()
@@ -169,6 +169,6 @@ class TeamTest(unittest.TestCase):
                 return "answer"
             raise RuntimeError("upstream detail")
 
-        self.assertIn("Синтез недоступен", self.call(fake))
+        self.assertIn("Synthesis unavailable", self.call(fake))
         self.assertNotIn("upstream detail", str(self.state()))
         self.assertEqual(self.state()["trace"][-1]["status"], "failed")

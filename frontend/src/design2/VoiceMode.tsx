@@ -63,7 +63,7 @@ export default function VoiceMode({
       })
       .catch(() => {
         if (!ac.signal.aborted)
-          setError("Не удалось загрузить настройки голоса.");
+          setError("Failed to load voice settings.");
       });
     return () => {
       ac.abort();
@@ -99,7 +99,7 @@ export default function VoiceMode({
       audio?.pause();
       if (url) URL.revokeObjectURL(url);
       cancel.current = null;
-      if (failed) setError("Не удалось озвучить ответ.");
+      if (failed) setError("Failed to speak the response.");
       setPhase("idle");
     };
     cancel.current = () => finish();
@@ -107,7 +107,7 @@ export default function VoiceMode({
     void (async () => {
       if (browser) {
         const u = new SpeechSynthesisUtterance(text);
-        u.lang = cfg.asr_language === "en" ? "en-US" : "ru-RU";
+        u.lang = cfg.asr_language === "en" ? "en-US" : "en-US";
         u.onend = () => finish();
         u.onerror = () => finish(true);
         window.speechSynthesis.cancel();
@@ -139,7 +139,7 @@ export default function VoiceMode({
       !navigator.mediaDevices?.getUserMedia ||
       typeof MediaRecorder === "undefined"
     ) {
-      setError("Запись недоступна. Проверьте поддержку микрофона и HTTPS.");
+      setError("Recording is unavailable. Check microphone support and HTTPS.");
       return;
     }
     setPhase("request");
@@ -181,12 +181,12 @@ export default function VoiceMode({
       rec.ondataavailable = (e) => {
         if (e.data.size) chunks.push(e.data);
       };
-      rec.onerror = () => finish("Ошибка записи. Попробуйте ещё раз.");
+      rec.onerror = () => finish("Recording error. Try again.");
       rec.onstop = async () => {
         if (signal.aborted) return;
         release();
         const blob = new Blob(chunks, { type: rec.mimeType || "audio/webm" });
-        if (blob.size < 400) return finish("Слишком короткая запись.");
+        if (blob.size < 400) return finish("Recording is too short.");
         setPhase("recognize");
         const body = new FormData();
         body.append("file", blob, "voice.webm");
@@ -202,14 +202,14 @@ export default function VoiceMode({
             return finish(
               typeof data.detail === "string"
                 ? data.detail
-                : "Ошибка распознавания речи.",
+                : "Speech recognition error.",
             );
-          if (!data.text) return finish("Речь не распознана.");
+          if (!data.text) return finish("Speech not recognized.");
           finish();
-          setNote(`Распознано: «${data.text.slice(0, 60)}»`);
+          setNote(`Recognized: "${data.text.slice(0, 60)}"`);
           onTranscript(data.text);
         } catch {
-          finish("Сбой отправки аудио на сервер.");
+          finish("Failed to send audio to the server.");
         }
       };
       rec.start();
@@ -243,7 +243,7 @@ export default function VoiceMode({
       }
       frame = requestAnimationFrame(tick);
     } catch {
-      finish("Не удалось включить микрофон. Проверьте разрешение на запись.");
+      finish("Failed to enable the microphone. Check recording permission.");
     }
   }
 
@@ -258,12 +258,12 @@ export default function VoiceMode({
     setPhase(paused ? "record" : "pause");
   }
   const status = {
-    idle: "Готов к записи",
-    request: "Ожидаю доступ к микрофону…",
-    record: "Слушаю…",
-    pause: "Запись приостановлена",
-    recognize: "Распознаю речь…",
-    speak: "Озвучиваю ответ…",
+    idle: "Ready to record",
+    request: "Waiting for microphone access…",
+    record: "Listening…",
+    pause: "Recording paused",
+    recognize: "Recognizing speech…",
+    speak: "Speaking the response…",
   }[phase];
   const Icon = idle ? Mic : paused ? Pause : phase === "record" ? Mic : Square;
   function close() {
@@ -274,14 +274,14 @@ export default function VoiceMode({
   return (
     <Sheet
       open={open}
-      title={settings ? "Настройки голоса" : "Голосовой режим"}
+      title={settings ? "Voice settings" : "Voice mode"}
       backLabel={backLabel}
       onClose={close}
       right={
         <button
           type="button"
           className="d2s-tool"
-          aria-label={settings ? "Вернуться к записи" : "Настроить голос"}
+          aria-label={settings ? "Back to recording" : "Configure voice"}
           disabled={!idle || !cfg}
           onClick={() => setSettings((v) => !v)}
         >
@@ -307,9 +307,9 @@ export default function VoiceMode({
           </div>
           <h2 role="status">{status}</h2>
           <p>
-            После паузы в{" "}
-            {((cfg?.vad_silence_ms || 1400) / 1000).toLocaleString("ru-RU")} с
-            запись завершится автоматически.
+            After a pause of{" "}
+            {((cfg?.vad_silence_ms || 1400) / 1000).toLocaleString("en-US")} s
+            recording will finish automatically.
           </p>
           {note && <p>{note}</p>}
           {error && (
@@ -323,13 +323,13 @@ export default function VoiceMode({
               type="button"
               onClick={() => setRetry((r) => r + 1)}
             >
-              Повторить загрузку
+              Retry loading
             </button>
           )}
           {active && (
             <button type="button" className="d2s-action" onClick={togglePause}>
               {paused ? <Play /> : <Pause />}
-              {paused ? "Продолжить" : "Пауза"}
+              {paused ? "Resume" : "Pause"}
             </button>
           )}
           <button
@@ -342,12 +342,12 @@ export default function VoiceMode({
             }}
           >
             {idle
-              ? "Начать запись"
+              ? "Start recording"
               : active
-                ? "Завершить запись"
+                ? "Finish recording"
                 : phase === "speak"
-                  ? "Остановить озвучку"
-                  : "Отменить"}
+                  ? "Stop speech"
+                  : "Cancel"}
           </button>
         </div>
       )}
@@ -426,9 +426,9 @@ function VoiceForm({
       onChange={() => done(false)}
     >
       <fieldset disabled={saving}>
-        <legend>Распознавание речи</legend>
+        <legend>Speech recognition</legend>
         <label>
-          Провайдер ASR
+          ASR provider
           <select
             value={cfg.asr_provider}
             onChange={(e) =>
@@ -441,29 +441,29 @@ function VoiceForm({
             <option value="openai">OpenAI Whisper</option>
             <option value="groq">Groq Whisper Turbo</option>
             <option value="deepgram">Deepgram Nova-2</option>
-            <option value="custom">Свой URL (OpenAI)</option>
+            <option value="custom">Custom URL (OpenAI)</option>
           </select>
         </label>
         <label>
-          Модель ASR
+          ASR model
           <input
             value={cfg.asr_model}
             onChange={(e) => set({ ...cfg, asr_model: e.target.value })}
           />
         </label>
         <label>
-          API-ключ ASR{" "}
-          {cfg.asr_has_key ? cfg.asr_key_masked : "(по умолчанию OpenAI)"}
+          ASR API key{" "}
+          {cfg.asr_has_key ? cfg.asr_key_masked : "(OpenAI by default)"}
           <input
             type="password"
             autoComplete="off"
-            placeholder="Пусто — не менять"
+            placeholder="Empty — do not change"
             value={asr}
             onChange={(e) => setAsr(e.target.value)}
           />
         </label>
         <label>
-          Пауза для автостопа, мс
+          Auto-stop pause, ms
           <input
             type="number"
             min={500}
@@ -477,17 +477,17 @@ function VoiceForm({
         </label>
       </fieldset>
       <fieldset disabled={saving}>
-        <legend>Озвучка ответов</legend>
+        <legend>Speaking responses</legend>
         <label className="d2s-check">
           <input
             type="checkbox"
             checked={cfg.auto_speak}
             onChange={(e) => set({ ...cfg, auto_speak: e.target.checked })}
           />
-          Автоматически озвучивать ответы
+          Speak responses automatically
         </label>
         <label>
-          Провайдер TTS
+          TTS provider
           <select
             value={cfg.tts_provider}
             onChange={(e) =>
@@ -497,27 +497,27 @@ function VoiceForm({
               })
             }
           >
-            <option value="browser">Голос браузера</option>
+            <option value="browser">Browser voice</option>
             <option value="openai">OpenAI TTS</option>
             <option value="elevenlabs">ElevenLabs</option>
-            <option value="custom">Свой URL</option>
+            <option value="custom">Custom URL</option>
           </select>
         </label>
         {cfg.tts_provider !== "browser" && (
           <>
             <label>
-              Голос / Voice ID
+              Voice / Voice ID
               <input
                 value={cfg.tts_voice}
                 onChange={(e) => set({ ...cfg, tts_voice: e.target.value })}
               />
             </label>
             <label>
-              API-ключ TTS {cfg.tts_has_key && cfg.tts_key_masked}
+              TTS API key {cfg.tts_has_key && cfg.tts_key_masked}
               <input
                 type="password"
                 autoComplete="off"
-                placeholder="Пусто — не менять"
+                placeholder="Empty — do not change"
                 value={tts}
                 onChange={(e) => setTts(e.target.value)}
               />
@@ -525,14 +525,14 @@ function VoiceForm({
           </>
         )}
       </fieldset>
-      {saved && <div role="status">Настройки голоса сохранены.</div>}
+      {saved && <div role="status">Voice settings saved.</div>}
       {error && (
         <div role="alert" className="d2s-error">
-          Не удалось сохранить настройки. Проверьте значения и повторите.
+          Failed to save settings. Check the values and retry.
         </div>
       )}
       <button type="submit" className="d2s-primary" disabled={saving}>
-        {saving ? "Сохранение…" : "Сохранить настройки голоса"}
+        {saving ? "Saving…" : "Save voice settings"}
       </button>
     </form>
   );

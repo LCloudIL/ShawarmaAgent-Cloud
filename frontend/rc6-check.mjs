@@ -24,51 +24,51 @@ try {
     await p.setViewportSize({ width: 1366, height: 860 });
     await p.waitForTimeout(200);
   }
-  await p.getByLabel("Пароль").fill(process.env.APP_PASSWORD);
+  await p.getByLabel("Password").fill(process.env.APP_PASSWORD);
   await p.getByLabel("Google Authenticator").fill(process.env.TEST_OTP);
-  await p.getByRole("button", { name: "Войти" }).click();
-  await p.getByText("Демо возможностей RC6").first().waitFor();
-  await p.getByText("Демо возможностей RC6").first().click();
+  await p.getByRole("button", { name: "Sign in" }).click();
+  await p.getByText("RC6 feature demo").first().waitFor();
+  await p.getByText("RC6 feature demo").first().click();
 
   // 1. RichMarkdown: KaTeX + Mermaid SVG + HTML Widget + Code Copy
   await p.getByTestId("katex-block").waitFor();
-  await p.getByText("Mermaid диаграмма").waitFor();
+  await p.getByText("Mermaid diagram").waitFor();
   await p.getByTestId("html-widget-card").waitFor();
-  await p.getByRole("button", { name: "Копировать" }).first().waitFor();
+  await p.getByRole("button", { name: "Copy" }).first().waitFor();
 
   // 2. ThinkingBlock expand
   await p.getByTestId("thinking-block").locator("button").click();
-  await p.getByText("Шаг 1: Проверил формулу Эйнштейна.").waitFor();
+  await p.getByText("Step 1: Checked Einstein's formula.").waitFor();
 
   // 3. RC8 Linux Autonomous Tools toggle + ToolLiveSheet open & close
   const linuxToggle = p.getByTestId("chat-tools-toggle");
   await linuxToggle.waitFor();
-  if (!(await linuxToggle.innerText()).includes("Авто")) {
-    throw new Error("Expected Linux Авто toggle");
+  if (!(await linuxToggle.innerText()).includes("Auto")) {
+    throw new Error("Expected Linux Auto toggle");
   }
   await linuxToggle.click();
-  await p.waitForFunction(() => document.querySelector('[data-testid="chat-tools-toggle"]')?.textContent?.includes("Выкл"));
+  await p.waitForFunction(() => document.querySelector('[data-testid="chat-tools-toggle"]')?.textContent?.includes("Off"));
   await linuxToggle.click();
-  await p.waitForFunction(() => document.querySelector('[data-testid="chat-tools-toggle"]')?.textContent?.includes("Авто"));
+  await p.waitForFunction(() => document.querySelector('[data-testid="chat-tools-toggle"]')?.textContent?.includes("Auto"));
 
   await p.getByTestId("tool-live-pill").click();
-  await p.getByText("Инструменты в работе").waitFor();
+  await p.getByText("Tools at work").waitFor();
   await p.getByText(/Python \(Linux\)/).waitFor();
-  await p.getByText(/Linux-команда/).waitFor();
+  await p.getByText(/Linux command/).waitFor();
   if (process.env.SCREEN_DIR) {
     await p.screenshot({ path: process.env.SCREEN_DIR + "/rc8-chat-linux.png" });
   }
-  await p.getByRole("button", { name: "Назад" }).click();
+  await p.getByRole("button", { name: "Back" }).click();
 
   // 4. UserAskCard answer
   await p.getByTestId("user-ask-card").waitFor();
-  await p.getByRole("button", { name: /PDF-отчёт/ }).click();
-  await p.getByText("Ответ: PDF-отчёт").waitFor();
+  await p.getByRole("button", { name: /PDF report/ }).click();
+  await p.getByText("Answer: PDF report").waitFor();
 
   // 5. 1-tap MemoryWriteRevoker
   await p.getByTestId("memory-revoker-chip").waitFor();
-  await p.getByTestId("memory-revoker-chip").getByRole("button", { name: "Отменить" }).click();
-  await p.getByText("Отменено: Тон общения").waitFor();
+  await p.getByTestId("memory-revoker-chip").getByRole("button", { name: "Cancel" }).click();
+  await p.getByText("Undone: Communication tone").waitFor();
 
   // Save desktop 2.0 RC1 Telegram Liquid Glass Chat screenshot
   if (process.env.SCREEN_DIR) {
@@ -76,17 +76,17 @@ try {
   }
 
   // 6. Message selection share bar + Reply quote bar
-  await p.getByRole("button", { name: "Ответить с цитатой" }).first().click();
+  await p.getByRole("button", { name: "Reply with quote" }).first().click();
   await p.getByTestId("reply-quote-bar").waitFor();
-  await p.getByRole("button", { name: "Убрать цитату" }).click();
+  await p.getByRole("button", { name: "Remove quote" }).click();
 
   await p.getByTestId("header-select-btn").click();
-  await p.getByText("Выбрать это сообщение").first().click();
+  await p.getByText("Select this message").first().click();
   await p.getByTestId("chat-share-bar").waitFor();
-  await p.getByTestId("chat-share-bar").getByRole("button", { name: "Готово" }).click();
+  await p.getByTestId("chat-share-bar").getByRole("button", { name: "Done" }).click();
 
   // 6b. RC7 Live Browser Watch overlay (LIVE CDP badge, direct keyboard bar, +5 min, Save session)
-  await p.getByRole("button", { name: "Смотреть браузер" }).click();
+  await p.getByRole("button", { name: "Watch browser" }).click();
   await p.getByTestId("watch-live-badge").waitFor();
   await p.getByTestId("watch-direct-kbd").waitFor();
   await p.getByTestId("watch-extend-btn").waitFor();
@@ -96,7 +96,7 @@ try {
     await p.screenshot({ path: process.env.SCREEN_DIR + "/rc7-live-browser.png" });
   }
   p.once("dialog", (d) => d.accept());
-  await p.getByRole("button", { name: "Закрыть просмотр" }).click();
+  await p.getByRole("button", { name: "Close viewing" }).click();
 
   // 7. Mobile viewport (390px) -> check zero horizontal overflow + screenshot iPhone Liquid Glass Chat
   await p.setViewportSize({ width: 390, height: 844 });
@@ -118,7 +118,7 @@ try {
   // Open Usage Analytics -> Back returns straight to Settings!
   await p.getByTestId("settings-usage").click();
   await p.getByTestId("usage-stats-sheet").waitFor();
-  await p.getByText("Экономия кеша").waitFor();
+  await p.getByText("Cache savings").waitFor();
   await p.waitForTimeout(350);
   if (process.env.SCREEN_DIR) {
     await p.screenshot({ path: process.env.SCREEN_DIR + "/rc6-usage-stats.png" });
@@ -153,17 +153,17 @@ try {
   // Verify OLED + Solid Glass + Reduced Motion toggles (Shawarma-Native-Kit)
   await p.getByRole("tab", { name: "OLED" }).click();
   await p.waitForFunction(() => document.documentElement.dataset.theme === "oled");
-  await p.getByRole("tab", { name: "Непрозрачный" }).click();
+  await p.getByRole("tab", { name: "Opaque" }).click();
   await p.waitForFunction(() => document.documentElement.dataset.glass === "off");
   await p.getByRole("tab", { name: "Liquid Glass" }).click();
   await p.waitForFunction(() => !document.documentElement.dataset.glass);
-  await p.getByRole("tab", { name: "Уменьшенные" }).click();
+  await p.getByRole("tab", { name: "Reduced" }).click();
   await p.waitForFunction(() => document.documentElement.dataset.motion === "reduced");
-  await p.getByRole("tab", { name: "Плавные пружины" }).click();
+  await p.getByRole("tab", { name: "Smooth springs" }).click();
   await p.waitForFunction(() => !document.documentElement.dataset.motion);
 
   // Switch to Dark theme & capture Desktop Dark Liquid Glass screenshot
-  await p.getByRole("tab", { name: "Тёмная" }).click();
+  await p.getByRole("tab", { name: "Dark" }).click();
   await p.locator(".ios-sheet-backdrop:not(.closing) .ios-navbar-back").last().click();
   await p.setViewportSize({ width: 1366, height: 840 });
   await p.waitForTimeout(350);

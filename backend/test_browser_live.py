@@ -50,7 +50,7 @@ def test_encrypted_browser_sessions_roundtrip(pg_engine, monkeypatch):
         "cookies": [{"name": "session_token", "value": "top-secret-cookie-999", "domain": "example.com", "path": "/"}],
         "origins": [{"origin": "https://example.com", "localStorage": [{"name": "k", "value": "v"}]}],
     }
-    sid = pilot.save_browser_session(pg_engine, "Мой GitHub", "example.com", state)
+    sid = pilot.save_browser_session(pg_engine, "My GitHub", "example.com", state)
     loaded = pilot.load_browser_session(pg_engine, sid)
     assert loaded == state
 

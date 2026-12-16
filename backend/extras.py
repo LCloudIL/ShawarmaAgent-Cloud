@@ -35,7 +35,7 @@ def sources():
 def read_page(alias):
     url = sources().get(alias)
     if not url:
-        raise JobError("Нет источника с таким именем. Проверьте список в Студии.")
+        raise JobError("No source with that name. Check the list in Studio.")
     host = urlsplit(url).hostname
     try:
         ips = [
@@ -88,24 +88,24 @@ def read_page(alias):
         return url, content
     except Exception:
         raise JobError(
-            "Не удалось прочитать источник. Нужен прямой публичный HTTPS-адрес статической страницы или RSS без перенаправлений."
+            "Could not read the source. A direct public HTTPS URL of a static page or RSS feed without redirects is required."
         ) from None
 
 
 def compute(language, code, *, db=None, chat_id=None, job_id=None):
     if os.getenv("ENABLE_COMPUTE") != "1":
-        raise JobError("Вычислительный контейнер отключён.")
+        raise JobError("The compute container is disabled.")
     if language not in ("python", "js", "sh") or not db or not chat_id or not job_id:
-        raise JobError("Нужно задание выбранного чата.")
+        raise JobError("A task from the selected chat is required.")
     import lab
     from pydantic import ValidationError
 
     try:
         rc, message = lab.execute(db, chat_id, job_id, language, code)
     except ValidationError:
-        raise JobError("Укажите код до 64 КиБ на следующей строке.") from None
+        raise JobError("Provide code up to 64 KiB on the next line.") from None
     except Exception:
-        raise JobError("Не удалось получить ответ из изолированной среды.") from None
+        raise JobError("Could not get a response from the isolated environment.") from None
     if rc:
         raise JobError(message)
     return message

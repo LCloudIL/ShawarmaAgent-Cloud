@@ -17,20 +17,20 @@ def enroll():
                 )
             ).save(f, format="PNG")
         print(
-            "Сканируйте локальный файл",
+            "Scan the local file",
             image,
-            "в Google Authenticator. QR никому не отправляйте.",
+            "in Google Authenticator. Do not send the QR to anyone.",
         )
         if not factor.verify(
             getpass.getpass(
-                "Введите текущий шестизначный код здесь, в локальном терминале: "
+                "Enter the current six-digit code here, in the local terminal: "
             ).strip()
         ):
-            raise SystemExit("Код не подтверждён. Ключ не сохранён.")
+            raise SystemExit("The code was not confirmed. The key was not saved.")
         with (base / "owner_totp").open("x") as f:
             f.write(factor.secret)
         print(
-            "Привязка подтверждена. Защитите локальный файл owner_totp и сделайте отдельную зашифрованную копию."
+            "Enrollment confirmed. Protect the local owner_totp file and make a separate encrypted copy."
         )
     finally:
         image.unlink(missing_ok=True)
@@ -40,6 +40,6 @@ def enroll():
 
 if __name__ == "__main__":
     if not sys.stdin.isatty():
-        raise SystemExit("Требуется доверенный интерактивный терминал")
+        raise SystemExit("A trusted interactive terminal is required")
     os.umask(0o077)
     enroll()

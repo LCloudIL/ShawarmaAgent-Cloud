@@ -169,9 +169,9 @@ if __name__ == "__main__":
 
 def _preview(data, kind, lang, first, last):
     if not 0 < len(data) <= MAX_BYTES:
-        raise HTTPException(413, "Нужен непустой файл до 5 МиБ")
+        raise HTTPException(413, "A non-empty file up to 5 MiB is required")
     if kind != "PDF" and last != 1:
-        raise HTTPException(422, "Для изображения выберите страницу 1")
+        raise HTTPException(422, "For an image, choose page 1")
     with tempfile.TemporaryDirectory(prefix="ocr-") as tmp:
         directory = Path(tmp)
         (directory / "source").write_bytes(data)
@@ -209,28 +209,28 @@ def _preview(data, kind, lang, first, last):
                     pass
                 code = 6
         if code == 3:
-            raise HTTPException(422, "В PDF меньше страниц. Уменьшите диапазон.")
+            raise HTTPException(422, "The PDF has fewer pages. Reduce the range.")
         if code == 4:
             raise HTTPException(
                 503,
-                "На сервере не установлены компоненты распознавания или выбранный язык",
+                "The recognition components or the selected language are not installed on the server",
             )
         if code == 5:
             raise HTTPException(
-                422, "Результат длиннее 100 000 символов. Выберите меньше страниц."
+                422, "The result is longer than 100,000 characters. Choose fewer pages."
             )
         if code == 6:
             raise HTTPException(
                 504,
-                "Превышено время обработки. Попробуйте одну страницу или файл меньше.",
+                "Processing time exceeded. Try a single page or a smaller file.",
             )
         if code:
             raise HTTPException(
                 422,
                 (
-                    "Нужен корректный PDF до 100 страниц без пароля, ссылок и активного содержимого"
+                    "A valid PDF of up to 100 pages without a password, links, or active content is required"
                     if kind == "PDF"
-                    else "Нужен статичный PNG, JPEG или WebP до 16 Мп и 8000 пикселей по стороне"
+                    else "A static PNG, JPEG, or WebP up to 16 MP and 8000 pixels per side is required"
                 ),
             )
         return json.loads((directory / "preview.json").read_text(encoding="utf-8"))
@@ -240,7 +240,7 @@ async def _upload(request):
     data = bytearray()
     async for chunk in request.stream():
         if len(data) + len(chunk) > MAX_BYTES:
-            raise HTTPException(413, "Файл больше 5 МиБ")
+            raise HTTPException(413, "The file is larger than 5 MiB")
         data.extend(chunk)
     return data
 
@@ -261,9 +261,9 @@ def install(app, db, owner):
                 fid=fid,
             ).first()
             if not row:
-                raise HTTPException(404, "Файл не найден в этом чате")
+                raise HTTPException(404, "File not found in this chat")
             if not row.name.lower().endswith(".pdf"):
-                raise HTTPException(415, "Выберите PDF из файлов чата")
+                raise HTTPException(415, "Choose a PDF from the chat files")
             return row.body
 
     def options(
@@ -273,9 +273,9 @@ def install(app, db, owner):
     ):
         last = last if last is not None else first
         if not 0 <= last - first < MAX_PAGES:
-            raise HTTPException(422, "Выберите от 1 до 5 последовательных страниц")
+            raise HTTPException(422, "Choose 1 to 5 consecutive pages")
         if not SLOT.acquire(blocking=False):
-            raise HTTPException(429, "Распознавание уже идёт. Повторите позже.")
+            raise HTTPException(429, "Recognition is already in progress. Try again later.")
         try:
             yield language, first, last
         finally:
@@ -287,11 +287,11 @@ def install(app, db, owner):
             request.headers.get("content-type", "").split(";")[0].strip().lower()
         )
         if not kind:
-            raise HTTPException(415, "Выберите PDF, PNG, JPEG или WebP")
+            raise HTTPException(415, "Choose a PDF, PNG, JPEG, or WebP")
         try:
             data = await asyncio.wait_for(_upload(request), timeout=30)
         except asyncio.TimeoutError:
-            raise HTTPException(408, "Истекло время загрузки файла") from None
+            raise HTTPException(408, "File upload timed out") from None
         return await run_in_threadpool(_preview, data, kind, *opts)
 
     @api.post("/chats/{cid}/files/{fid}")

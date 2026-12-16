@@ -39,16 +39,16 @@ export function Header(props: {
   collapsed: boolean;
 }) {
   const { mode, count, wide, collapsed } = props;
-  const title = props.title.trim() || "Новый чат";
-  const model = props.model.trim() || "Настроить модель";
+  const title = props.title.trim() || "New chat";
+  const model = props.model.trim() || "Set up a model";
   const toggle = wide && mode === "chat";
   const back = toggle
     ? collapsed
-      ? "Показать список чатов"
-      : "Скрыть список чатов"
+      ? "Show the chat list"
+      : "Hide the chat list"
     : mode === "chat"
-      ? "Назад к списку чатов"
-      : "Назад";
+      ? "Back to the chat list"
+      : "Back";
   const Back = !toggle
     ? ChevronLeft
     : collapsed
@@ -62,20 +62,20 @@ export function Header(props: {
           <button
             type="button"
             className="d2c-round"
-            aria-label="Отмена"
-            title="Отмена"
+            aria-label="Cancel"
+            title="Cancel"
             onClick={props.cancel}
           >
             <X aria-hidden="true" />
           </button>
           <h2 className="d2c-heading" aria-live="polite">
-            Выбрано: {count}
+            Selected: {count}
           </h2>
           <button
             type="button"
             className="d2c-round"
-            aria-label="Экспорт"
-            title="Экспорт"
+            aria-label="Export"
+            title="Export"
             disabled={!count}
             onClick={props.share}
           >
@@ -102,7 +102,7 @@ export function Header(props: {
                 data-d2-center=""
                 data-testid="header-model-picker"
                 title={`${title} · ${model}`}
-                aria-label={`${title}. ${model}. Выбрать модель`}
+                aria-label={`${title}. ${model}. Choose a model`}
                 aria-haspopup="dialog"
                 onClick={props.pick}
               >
@@ -117,8 +117,8 @@ export function Header(props: {
               <button
                 type="button"
                 className="d2c-round"
-                aria-label="Действия чата"
-                title="Действия чата"
+                aria-label="Chat actions"
+                title="Chat actions"
                 data-testid="header-more"
                 aria-haspopup="dialog"
                 onClick={props.more}
@@ -129,10 +129,10 @@ export function Header(props: {
           ) : (
             <>
               <h2 className="d2c-heading">
-                {"Расписание"}
+                {"Schedule"}
               </h2>
               {mode === "schedule" && (
-                <span className="d2c-context-hint">Задания</span>
+                <span className="d2c-context-hint">Tasks</span>
               )}
             </>
           )}
@@ -143,9 +143,9 @@ export function Header(props: {
 }
 
 const sections = [
-  ["chats", "Чаты", MessagesSquare, "tab-chats"],
-  ["tools", "Инструменты", LayoutGrid, "tab-tools"],
-  ["settings", "Настройки", Settings, "sidebar-settings"],
+  ["chats", "Chats", MessagesSquare, "tab-chats"],
+  ["tools", "Tools", LayoutGrid, "tab-tools"],
+  ["settings", "Settings", Settings, "sidebar-settings"],
 ] as const;
 
 function initials(name: string) {
@@ -183,7 +183,7 @@ export function ChatList(props: {
   const rows = term
     ? props.rows.filter(
         (row) =>
-          (row.title || "Без названия").toLowerCase().includes(term) ||
+          (row.title || "Untitled").toLowerCase().includes(term) ||
           row.preview.toLowerCase().includes(term),
       )
     : props.rows;
@@ -223,14 +223,14 @@ export function ChatList(props: {
   }
 
   return (
-    <section className="d2c-inbox" aria-label="Чаты">
+    <section className="d2c-inbox" aria-label="Chats">
       <div className="d2c-top">
-        <h1>Чаты</h1>
+        <h1>Chats</h1>
         <button
           type="button"
           className="d2c-round"
-          aria-label="Расписание"
-          title="Расписание"
+          aria-label="Schedule"
+          title="Schedule"
           onClick={props.schedule}
         >
           <CalendarClock aria-hidden="true" />
@@ -238,8 +238,8 @@ export function ChatList(props: {
         <button
           type="button"
           className="d2c-round d2c-add"
-          aria-label="Новый чат"
-          title="Новый чат"
+          aria-label="New chat"
+          title="New chat"
           onClick={props.create}
         >
           <Plus aria-hidden="true" />
@@ -249,8 +249,8 @@ export function ChatList(props: {
         <Search size={19} aria-hidden="true" />
         <input
           type="search"
-          placeholder="Поиск чатов"
-          aria-label="Поиск чатов"
+          placeholder="Search chats"
+          aria-label="Search chats"
           ref={search}
           value={query}
           onChange={(e) => filter(e.target.value)}
@@ -273,7 +273,7 @@ export function ChatList(props: {
         {query && (
           <button
             type="button"
-            aria-label="Очистить поиск"
+            aria-label="Clear search"
             onClick={() => {
               filter("");
               search.current?.focus();
@@ -283,9 +283,9 @@ export function ChatList(props: {
           </button>
         )}
       </div>
-      <nav className="d2c-feed" aria-label="Список чатов" ref={feed}>
+      <nav className="d2c-feed" aria-label="Chat list" ref={feed}>
         {rows.map((row) => {
-          const name = row.title.trim() || "Без названия";
+          const name = row.title.trim() || "Untitled";
           const selected = row.id === props.active;
           return (
             <button
@@ -294,7 +294,7 @@ export function ChatList(props: {
               key={row.id}
               title={name}
               aria-current={selected ? "page" : undefined}
-              aria-label={selected ? `${name}, текущий чат` : name}
+              aria-label={selected ? `${name}, current chat` : name}
               onClick={() => props.choose(row.id)}
               onContextMenu={(e) => {
                 e.preventDefault();
@@ -313,14 +313,14 @@ export function ChatList(props: {
                   {selected && (
                     <span className="d2c-current" aria-hidden="true">
                       <Check aria-hidden="true" size={13} strokeWidth={2.6} />
-                      <span>Текущий</span>
+                      <span>Current</span>
                     </span>
                   )}
                   {row.busy ? (
-                    <span className="d2c-busy">Агент работает…</span>
+                    <span className="d2c-busy">The agent is working…</span>
                   ) : (
                     <span className="d2c-preview" dir="auto">
-                      {row.preview || "Нет сообщений"}
+                      {row.preview || "No messages"}
                     </span>
                   )}
                 </span>
@@ -335,14 +335,14 @@ export function ChatList(props: {
             ) : (
               <MessagesSquare aria-hidden="true" />
             )}
-            <strong>{term ? "Чаты не найдены" : "Пока нет чатов"}</strong>
+            <strong>{term ? "No chats found" : "No chats yet"}</strong>
             {term
-              ? "Попробуйте другой запрос"
-              : "Нажмите «+», чтобы начать разговор"}
+              ? "Try a different search"
+              : "Tap "+" to start a conversation"}
           </div>
         )}
       </nav>
-      <nav className="d2c-sections" aria-label="Разделы">
+      <nav className="d2c-sections" aria-label="Sections">
         {sections.map(([id, label, Icon, testId]) => (
           <button
             key={id}

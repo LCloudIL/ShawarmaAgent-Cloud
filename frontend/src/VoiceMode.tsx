@@ -36,7 +36,7 @@ export default function VoiceMode({
   const [cfg, setCfg] = useState<VoiceCfg | null>(null);
   const [showSettings, setShowSettings] = useState(false);
   const [listening, setListening] = useState(false);
-  const [status, setStatus] = useState("Нажми на микрофон и говори");
+  const [status, setStatus] = useState("Tap the microphone and speak");
   const [error, setError] = useState("");
   const [asrKey, setAsrKey] = useState("");
   const [ttsKey, setTtsKey] = useState("");
@@ -91,13 +91,13 @@ export default function VoiceMode({
       if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(clean);
-        u.lang = cfg?.asr_language === "en" ? "en-US" : "ru-RU";
+        u.lang = cfg?.asr_language === "en" ? "en-US" : "en-US";
         window.speechSynthesis.speak(u);
       }
       return;
     }
     try {
-      setStatus("Озвучиваю ответ…");
+      setStatus("Reading the reply aloud…");
       const r = await fetch("/api/voice/speak", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -109,18 +109,18 @@ export default function VoiceMode({
       const audio = new Audio(url);
       audio.onended = () => {
         URL.revokeObjectURL(url);
-        setStatus("Нажми на микрофон и говори");
+        setStatus("Tap the microphone and speak");
       };
       await audio.play();
     } catch {
-      setStatus("Нажми на микрофон и говори");
+      setStatus("Tap the microphone and speak");
     }
   }
 
   async function startListening() {
     setError("");
     if (!navigator.mediaDevices?.getUserMedia) {
-      setError("Браузер не даёт доступ к микрофону (нужен HTTPS).");
+      setError("The browser does not grant microphone access (HTTPS is required).");
       return;
     }
     try {
@@ -142,35 +142,35 @@ export default function VoiceMode({
         audioCtx.close().catch(() => {});
         const blob = new Blob(chunksRef.current, { type: rec.mimeType || "audio/webm" });
         if (blob.size < 400) {
-          setStatus("Слишком короткая запись");
+          setStatus("Recording too short");
           return;
         }
-        setStatus("Распознаю речь…");
+        setStatus("Recognizing speech…");
         const fd = new FormData();
         fd.append("file", blob, "voice.webm");
         try {
           const r = await fetch("/api/voice/transcribe", { method: "POST", body: fd });
           const d = await r.json();
           if (!r.ok) {
-            setError(d.detail || "Ошибка распознавания речи");
-            setStatus("Нажми на микрофон и говори");
+            setError(d.detail || "Speech recognition error");
+            setStatus("Tap the microphone and speak");
             return;
           }
           if (d.text) {
-            setStatus(`Отправлено: «${d.text.slice(0, 60)}»`);
+            setStatus(`Sent: “${d.text.slice(0, 60)}”`);
             onTranscript(d.text);
           } else {
-            setStatus("Речь не распознана");
+            setStatus("Speech was not recognized");
           }
         } catch {
-          setError("Сбой отправки аудио на сервер.");
-          setStatus("Нажми на микрофон и говори");
+          setError("Failed to send audio to the server.");
+          setStatus("Tap the microphone and speak");
         }
       };
 
       rec.start();
       setListening(true);
-      setStatus("Слушаю… (автостоп при паузе)");
+      setStatus("Listening… (auto-stop on pause)");
 
       const dataArr = new Uint8Array(analyser.frequencyBinCount);
       let heardSpeech = false;
@@ -211,7 +211,7 @@ export default function VoiceMode({
       };
       rafRef.current = requestAnimationFrame(draw);
     } catch {
-      setError("Не удалось включить микрофон.");
+      setError("Could not turn on the microphone.");
     }
   }
 
@@ -241,7 +241,7 @@ export default function VoiceMode({
       setCfg(await r.json());
       setAsrKey("");
       setTtsKey("");
-      setSavedNote("Настройки голоса сохранены.");
+      setSavedNote("Voice settings saved.");
     }
   }
 
@@ -252,7 +252,7 @@ export default function VoiceMode({
         stopAll();
         onClose();
       }}
-      title="Голосовой режим"
+      title="Voice mode"
       backLabel={backLabel}
       right={
         <button
@@ -261,16 +261,16 @@ export default function VoiceMode({
           onClick={() => setShowSettings((v) => !v)}
         >
           {showSettings ? <X size={16} /> : <Settings2 size={16} />}
-          {showSettings ? "Назад" : "Настроить"}
+          {showSettings ? "Back" : "Configure"}
         </button>
       }
     >
       {showSettings && cfg ? (
         <div style={{ display: "grid", gap: 10 }}>
-          <Section title="Распознавание речи (ASR)">
+          <Section title="Speech recognition (ASR)">
             <div className="rc6-form-pad">
               <label className="rc6-field">
-                <span>Провайдер ASR</span>
+                <span>ASR provider</span>
                 <select
                   value={cfg.asr_provider}
                   onChange={(e) =>
@@ -280,27 +280,27 @@ export default function VoiceMode({
                   <option value="openai">OpenAI Whisper</option>
                   <option value="groq">Groq Whisper Turbo</option>
                   <option value="deepgram">Deepgram Nova-2</option>
-                  <option value="custom">Свой URL (OpenAI-совместимый)</option>
+                  <option value="custom">Custom URL (OpenAI-compatible)</option>
                 </select>
               </label>
               <label className="rc6-field">
-                <span>Модель ASR</span>
+                <span>ASR model</span>
                 <input
                   value={cfg.asr_model}
                   onChange={(e) => setCfg({ ...cfg, asr_model: e.target.value })}
                 />
               </label>
               <label className="rc6-field">
-                <span>API-ключ ASR {cfg.asr_has_key ? `(${cfg.asr_key_masked})` : "(подхватит ключ OpenAI)"}</span>
+                <span>ASR API key {cfg.asr_has_key ? `(${cfg.asr_key_masked})` : "(will use the OpenAI key)"}</span>
                 <input
                   type="password"
-                  placeholder="Оставь пустым, чтобы не менять"
+                  placeholder="Leave empty to keep unchanged"
                   value={asrKey}
                   onChange={(e) => setAsrKey(e.target.value)}
                 />
               </label>
               <label className="rc6-field">
-                <span>Пауза тишины VAD (мс)</span>
+                <span>VAD silence pause (ms)</span>
                 <input
                   type="number"
                   min={500}
@@ -313,36 +313,36 @@ export default function VoiceMode({
             </div>
           </Section>
 
-          <Section title="Озвучка ответов (TTS)">
+          <Section title="Reply speech (TTS)">
             <div className="rc6-form-pad">
               <label className="rc6-field">
-                <span>Провайдер TTS</span>
+                <span>TTS provider</span>
                 <select
                   value={cfg.tts_provider}
                   onChange={(e) =>
                     setCfg({ ...cfg, tts_provider: e.target.value as VoiceCfg["tts_provider"] })
                   }
                 >
-                  <option value="browser">Встроенный голос браузера (бесплатно)</option>
+                  <option value="browser">Built-in browser voice (free)</option>
                   <option value="openai">OpenAI TTS (gpt-4o-mini-tts)</option>
                   <option value="elevenlabs">ElevenLabs</option>
-                  <option value="custom">Свой URL</option>
+                  <option value="custom">Custom URL</option>
                 </select>
               </label>
               {cfg.tts_provider !== "browser" && (
                 <>
                   <label className="rc6-field">
-                    <span>Голос / Voice ID</span>
+                    <span>Voice / Voice ID</span>
                     <input
                       value={cfg.tts_voice}
                       onChange={(e) => setCfg({ ...cfg, tts_voice: e.target.value })}
                     />
                   </label>
                   <label className="rc6-field">
-                    <span>API-ключ TTS {cfg.tts_has_key ? `(${cfg.tts_key_masked})` : ""}</span>
+                    <span>TTS API key {cfg.tts_has_key ? `(${cfg.tts_key_masked})` : ""}</span>
                     <input
                       type="password"
-                      placeholder="Оставь пустым, чтобы не менять"
+                      placeholder="Leave empty to keep unchanged"
                       value={ttsKey}
                       onChange={(e) => setTtsKey(e.target.value)}
                     />
@@ -353,12 +353,12 @@ export default function VoiceMode({
             <Row
               icon={<Volume2 />}
               iconBg="#34c759"
-              title="Автоматически озвучивать ответы"
+              title="Automatically read replies aloud"
               trailing={
                 <Toggle
                   checked={cfg.auto_speak}
                   onChange={(v) => setCfg({ ...cfg, auto_speak: v })}
-                  label="Автоозвучка"
+                  label="Auto-speech"
                 />
               }
             />
@@ -366,7 +366,7 @@ export default function VoiceMode({
 
           {savedNote && <div className="vault-test-ok">{savedNote}</div>}
           <button type="button" className="ios-btn primary" onClick={() => void saveConfig()}>
-            Сохранить настройки голоса
+            Save voice settings
           </button>
         </div>
       ) : (
@@ -388,7 +388,7 @@ export default function VoiceMode({
             {listening ? <MicOff size={28} /> : <Mic size={28} />}
           </button>
           <p style={{ fontSize: 12, color: "var(--ios-label-secondary)", textAlign: "center" }}>
-            VAD автоматически завершит запись после паузы {(cfg?.vad_silence_ms || 1400) / 1000} с
+            VAD will automatically end the recording after a pause of {(cfg?.vad_silence_ms || 1400) / 1000} s
           </p>
         </div>
       )}

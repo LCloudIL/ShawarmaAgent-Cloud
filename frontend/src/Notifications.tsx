@@ -3,10 +3,10 @@ import { Bell, Send } from "lucide-react";
 import "./Notifications.css";
 
 const states = {
-  pending: "Отправка",
-  sent: "Принято сервисом",
-  failed: "Ошибка",
-  expired: "Подписка истекла",
+  pending: "Sending",
+  sent: "Accepted by the service",
+  failed: "Error",
+  expired: "Subscription expired",
 };
 type Settings = {
   publicKey: string | null;
@@ -52,7 +52,7 @@ async function device(settings: Settings): Promise<Device> {
 }
 
 export default function Notifications({ chatId }: { chatId: string }) {
-  if (!chatId) return <p className="tn-notify">Сначала начните чат.</p>;
+  if (!chatId) return <p className="tn-notify">Start a chat first.</p>;
   return (
     <Panel
       key={chatId}
@@ -78,7 +78,7 @@ function Panel({ url }: { url: string }) {
       if (active) setData({ settings, local });
     })()
       .catch(() => {
-        if (active) setError("Не удалось загрузить настройки.");
+        if (active) setError("Could not load settings.");
       })
       .finally(() => {
         if (active) setBusy(false);
@@ -103,7 +103,7 @@ function Panel({ url }: { url: string }) {
         if (enabled) {
           if ((await Notification.requestPermission()) !== "granted") {
             setError(
-              "Разрешите уведомления для этого сайта в настройках браузера.",
+              "Allow notifications for this site in your browser settings.",
             );
             return;
           }
@@ -124,7 +124,7 @@ function Panel({ url }: { url: string }) {
       });
       if (!response.ok) {
         if (response.status === 422 && channel === "push") {
-          setError("Этот сервис Push или формат подписки не поддерживается.");
+          setError("This Push service or subscription format is not supported.");
           return;
         }
         throw Error();
@@ -132,7 +132,7 @@ function Panel({ url }: { url: string }) {
       reload((r) => r + 1);
     } catch {
       setError(
-        "Не удалось изменить настройку. Проверьте соединение и разрешения.",
+        "Could not change the setting. Check the connection and permissions.",
       );
     } finally {
       setBusy(false);
@@ -141,17 +141,17 @@ function Panel({ url }: { url: string }) {
   const s = data?.settings,
     d = data?.local;
   const pushHint = !s?.publicKey
-    ? "Не настроено на сервере"
+    ? "Not configured on the server"
     : !d?.registration?.active
-      ? "Недоступно. На iPhone откройте приложение с экрана «Домой»."
+      ? "Unavailable. On iPhone, open the app from the Home Screen."
       : Notification.permission === "denied"
-        ? "Заблокировано в браузере"
-        : "На этом устройстве";
+        ? "Blocked in the browser"
+        : "On this device";
   return (
     <div className="tn-notify" aria-busy={busy}>
       <p>
-        Для этого чата сообщим о завершении задачи или ошибке. Текст чата не
-        отправляем.
+        For this chat, we will report task completion or an error. We do not send
+        chat text.
       </p>
       {s && d && (
         <>
@@ -182,13 +182,13 @@ function Panel({ url }: { url: string }) {
               onClick={() => {
                 if (
                   window.confirm(
-                    "Отключить Push для этого чата на всех устройствах?",
+                    "Disable Push for this chat on all devices?",
                   )
                 )
                   void save("push", false, true);
               }}
             >
-              Отключить Push на всех устройствах ({s.devices.length})
+              Disable Push on all devices ({s.devices.length})
             </button>
           )}
           <button
@@ -203,19 +203,19 @@ function Panel({ url }: { url: string }) {
               Telegram
               <small>
                 {s.telegramReady
-                  ? "В чат, заданный на сервере"
-                  : "Не настроено на сервере"}
+                  ? "To the chat set on the server"
+                  : "Not configured on the server"}
               </small>
             </span>
             <i />
           </button>
           <details>
-            <summary>Последние отправки</summary>
-            {!s.records.length && <p>Пока нет отправок.</p>}
+            <summary>Recent sends</summary>
+            {!s.records.length && <p>No sends yet.</p>}
             {s.records.map((record, i) => (
               <div className="tn-record" key={i}>
                 <time>
-                  {new Date(record.attempted_at).toLocaleString("ru-RU", {
+                  {new Date(record.attempted_at).toLocaleString("en-US", {
                     day: "numeric",
                     month: "short",
                     hour: "2-digit",
@@ -229,7 +229,7 @@ function Panel({ url }: { url: string }) {
           </details>
         </>
       )}
-      {busy && !s && <p role="status">Загружаем…</p>}
+      {busy && !s && <p role="status">Loading…</p>}
       {error && <p role="alert">{error}</p>}
       {(s || error) && (
         <button
@@ -238,7 +238,7 @@ function Panel({ url }: { url: string }) {
           disabled={busy}
           onClick={() => reload((r) => r + 1)}
         >
-          Обновить
+          Refresh
         </button>
       )}
     </div>

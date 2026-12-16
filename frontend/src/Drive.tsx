@@ -58,12 +58,12 @@ const enc = encodeURIComponent;
 const root = (id: string) => "/api/drive/" + enc(id);
 const size = (n: number) =>
   n < 1024
-    ? n + " Б"
+    ? n + " B"
     : n < 1048576
-      ? (n / 1024).toFixed(1) + " КиБ"
-      : (n / 1048576).toFixed(1) + " МиБ";
+      ? (n / 1024).toFixed(1) + " KiB"
+      : (n / 1048576).toFixed(1) + " MiB";
 const date = (s: string) =>
-  new Date(s).toLocaleString("ru", { dateStyle: "short", timeStyle: "short" });
+  new Date(s).toLocaleString("en-US", { dateStyle: "short", timeStyle: "short" });
 const allowed = /\.(?:txt|csv|json|md|pdf|docx|xlsx)$/i;
 // The server orders siblings by name. Traverse only the current chat’s roots.
 function tree(folders: Folder[]) {
@@ -80,10 +80,10 @@ function tree(folders: Folder[]) {
   return nodes;
 }
 function badge(f: Folder) {
-  return !f.watch ? "" : f.watch === "agent" ? " · ИИ" : " · Авто";
+  return !f.watch ? "" : f.watch === "agent" ? " · AI" : " · Auto";
 }
 function warning(f: Branch) {
-  return `Автопилот «${f.path}»: ${f.watch === "agent" ? "текст может быть отправлен выбранной модели" : f.watch === "csv" ? "расчёт CSV в Linux" : "извлечение текста без ИИ"}. Подпапки не отслеживаются этим правилом.`;
+  return `Autopilot "${f.path}": ${f.watch === "agent" ? "text may be sent to the selected model" : f.watch === "csv" ? "CSV calculation in Linux" : "text extraction without AI"}. Subfolders are not watched by this rule.`;
 }
 async function request<T>(
   url: string,
@@ -104,22 +104,22 @@ async function request<T>(
     throw Error(
       typeof payload?.detail === "string"
         ? payload.detail
-        : "Проверьте имя, размер файла и доступ к чату.",
+        : "Check the name, file size, and access to the chat.",
     );
   return payload;
 }
 function error(e: unknown) {
   return e instanceof TypeError
-    ? "Нет связи с сервером. Проверьте подключение."
+    ? "No connection to the server. Check your connection."
     : e instanceof Error
       ? e.message
-      : "Не удалось открыть файлы.";
+      : "Failed to open files.";
 }
 export default function Drive({ chatId }: { chatId: string }) {
   return chatId ? (
     <Manager key={chatId} cid={chatId} />
   ) : (
-    <p>Создайте или выберите чат, чтобы открыть его файлы.</p>
+    <p>Create or choose a chat to open its files.</p>
   );
 }
 function Manager({ cid }: { cid: string }) {
@@ -237,7 +237,7 @@ function Manager({ cid }: { cid: string }) {
     panel("list");
   }
   function back() {
-    if (!dirty || confirm("Закрыть без сохранения изменений?")) panel("list");
+    if (!dirty || confirm("Close without saving changes?")) panel("list");
   }
   function done(message: string, v = view) {
     panel("list");
@@ -259,7 +259,7 @@ function Manager({ cid }: { cid: string }) {
   function open(d: Doc) {
     void work(async () => {
       const info = await request<Detail>(url + "/files/" + enc(d.id));
-      if (d.rev !== info.rev) throw Error("Файл изменился. Обновите список.");
+      if (d.rev !== info.rev) throw Error("The file has changed. Refresh the list.");
       pick(d);
       display(info);
       write(info.text);
@@ -268,13 +268,13 @@ function Manager({ cid }: { cid: string }) {
     });
   }
   function history(id: string) {
-    if (dirty && !confirm("Открыть версию без сохранения изменений?")) return;
+    if (dirty && !confirm("Open the version without saving changes?")) return;
     void work(async () => {
       const old = id
         ? await request<Detail>(path + "?version=" + enc(id))
         : detail!;
       if (old.rev !== detail?.rev)
-        throw Error("Обновите список и откройте файл заново.");
+        throw Error("Refresh the list and open the file again.");
       choose(id);
       write(old.text);
     });
@@ -294,7 +294,7 @@ function Manager({ cid }: { cid: string }) {
     const base =
       d.name
         .replace(/\.[^.]+$/, "")
-        .replace(/[^a-zA-Z0-9а-яА-ЯёЁіІїЇєЄґҐ_-]+/g, "_")
+        .replace(/[^a-zA-Z0-9\u0430-\u044f\u0410-\u042f\u0451\u0401\u0456\u0406\u0457\u0407\u0454\u0404\u0491\u0490_-]+/g, "_")
         .replace(/^[-_]+/, "")
         .slice(0, 55) || "file";
     return base + (txt ? ".txt" : d.name.slice(d.name.lastIndexOf(".")));
@@ -307,8 +307,8 @@ function Manager({ cid }: { cid: string }) {
     if (
       !confirm(
         trash
-          ? `Удалить «${d.name}» и все версии навсегда?`
-          : `Переместить «${d.name}» в корзину? Выбранная цитата отключится.`,
+          ? `Delete "${d.name}" and all versions permanently?`
+          : `Move "${d.name}" to the trash? The selected quote will be disconnected.`,
       )
     )
       return;
@@ -317,18 +317,18 @@ function Manager({ cid }: { cid: string }) {
         (trash ? "/trash/" : "/files/") + enc(d.id) + "?rev=" + enc(d.rev),
         "DELETE",
         undefined,
-        trash ? "Файл удалён навсегда." : "Файл перемещён в корзину.",
+        trash ? "File deleted permanently." : "File moved to the trash.",
       ),
     );
   }
   function upload(file: File) {
     void work(async () => {
       if (!file.size || file.size > 5242880 || !allowed.test(file.name))
-        throw Error("Выберите поддерживаемый документ до 5 МиБ.");
+        throw Error("Choose a supported document of up to 5 MiB.");
       const body = new FormData();
       body.append("file", file);
       await request(uploads, "POST", body);
-      done("Файл загружен без папки. Откройте его, чтобы переместить.", "root");
+      done("File uploaded without a folder. Open it to move it.", "root");
     });
   }
   function save() {
@@ -337,7 +337,7 @@ function Manager({ cid }: { cid: string }) {
       mode !== "export" &&
       targetFolder?.watch === "agent" &&
       !confirm(
-        `Для папки «${targetFolder.path}» настроена отправка текста в ИИ. Продолжить?`,
+        `Sending text to AI is configured for the folder "${targetFolder.path}". Continue?`,
       )
     )
       return;
@@ -345,7 +345,7 @@ function Manager({ cid }: { cid: string }) {
       mode === "read" &&
       version &&
       !confirm(
-        "Заменить текущий текст этой версией? Текущий текст останется в истории.",
+        "Replace the current text with this version? The current text will remain in the history.",
       )
     )
       return;
@@ -360,7 +360,7 @@ function Manager({ cid }: { cid: string }) {
             "POST",
             { name, parent: folder || null },
           );
-          done("Папка создана.", created.id);
+          done("Folder created.", created.id);
           return;
         }
         case "rename":
@@ -368,14 +368,14 @@ function Manager({ cid }: { cid: string }) {
             "/folders/" + current!.id,
             "PATCH",
             { name, parent: folder || null, rev: current!.rev },
-            "Изменения папки сохранены.",
+            "Folder changes saved.",
           );
         case "new":
           return change(
             "/files",
             "POST",
             { ...dest, text },
-            "Файл создан.",
+            "File created.",
             folder || "root",
           );
         case "read":
@@ -384,16 +384,16 @@ function Manager({ cid }: { cid: string }) {
                 id + "/versions/" + enc(version),
                 "POST",
                 { rev },
-                "Версия восстановлена.",
+                "Version restored.",
               )
-            : change(id, "PUT", { rev, text }, "Изменения сохранены.");
+            : change(id, "PUT", { rev, text }, "Changes saved.");
         case "move":
         case "copy":
           return change(
             id + (mode === "copy" ? "/copy" : ""),
             mode === "copy" ? "POST" : "PATCH",
             { ...dest, rev, chat: target },
-            mode === "copy" ? "Копия создана." : "Изменения сохранены.",
+            mode === "copy" ? "Copy created." : "Changes saved.",
             target === cid ? folder || "root" : view,
           );
         case "export": {
@@ -404,8 +404,8 @@ function Manager({ cid }: { cid: string }) {
           );
           done(
             result.truncated
-              ? "Начало текста (до 64 КиБ) скопировано в лабораторию."
-              : "Копия создана в лаборатории.",
+              ? "The beginning of the text (up to 64 KiB) has been copied to the lab."
+              : "Copy created in the lab.",
           );
           return;
         }
@@ -414,7 +414,7 @@ function Manager({ cid }: { cid: string }) {
             "/lab",
             "POST",
             { ...dest, source, version: data!.lab.version },
-            "Копия из лаборатории создана.",
+            "Copy from the lab created.",
             folder || "root",
           );
         case "restore":
@@ -422,35 +422,35 @@ function Manager({ cid }: { cid: string }) {
             "/trash/" + enc(file!.id),
             "POST",
             { name, rev },
-            "Файл восстановлен без цитаты.",
+            "File restored without the quote.",
             "all",
           );
       }
     });
   }
   const labels = {
-    list: "Файлы",
-    new: "Новый текст",
-    read: "Файл",
-    move: "Имя и расположение",
-    copy: "Копировать файл",
-    import: "Из лаборатории",
-    export: "В лабораторию",
-    restore: "Восстановить файл",
-    folder: "Новая папка",
-    rename: "Имя и расположение папки",
+    list: "Files",
+    new: "New text",
+    read: "File",
+    move: "Name and location",
+    copy: "Copy file",
+    import: "From lab",
+    export: "To lab",
+    restore: "Restore file",
+    folder: "New folder",
+    rename: "Folder name and location",
   };
   const buttons = {
     list: "",
-    new: "Создать",
-    read: version ? "Восстановить версию" : "Сохранить",
-    move: "Применить",
-    copy: "Копировать",
-    import: "Копировать",
-    export: "Копировать",
-    restore: "Восстановить",
-    folder: "Создать",
-    rename: "Сохранить",
+    new: "Create",
+    read: version ? "Restore version" : "Save",
+    move: "Apply",
+    copy: "Copy",
+    import: "Copy",
+    export: "Copy",
+    restore: "Restore",
+    folder: "Create",
+    rename: "Save",
   };
   const bytes =
     mode === "new" || mode === "read"
@@ -460,8 +460,8 @@ function Manager({ cid }: { cid: string }) {
     mode === "new" || (mode === "read" && detail?.editable && !version);
   const download = (d: Doc) => (
     <a
-      title={"Скачать " + d.name}
-      aria-label={"Скачать " + d.name}
+      title={"Download " + d.name}
+      aria-label={"Download " + d.name}
       href={uploads + "/" + enc(d.id) + "?download=true"}
       download
     >
@@ -480,8 +480,8 @@ function Manager({ cid }: { cid: string }) {
                 <Search />
                 <input
                   type="search"
-                  aria-label="Поиск файлов"
-                  placeholder="Имя или текст"
+                  aria-label="Search files"
+                  placeholder="Name or text"
                   value={term}
                   maxLength={160}
                   onChange={(e) => {
@@ -492,8 +492,8 @@ function Manager({ cid }: { cid: string }) {
                 />
               </label>
               <button
-                title="Обновить список"
-                aria-label="Обновить список"
+                title="Refresh list"
+                aria-label="Refresh list"
                 onClick={() => {
                   warn("");
                   tell("");
@@ -508,15 +508,15 @@ function Manager({ cid }: { cid: string }) {
                 <div className="dvLine">
                   <select
                     className="dvGrow"
-                    aria-label="Папка"
+                    aria-label="Folder"
                     value={view}
                     onChange={(e) => browse(e.target.value)}
                   >
                     <option value="all">
-                      Все файлы · {data.files.length}/20
+                      All files · {data.files.length}/20
                     </option>
                     <option value="root">
-                      Корень · {data.files.filter((f) => !f.folder).length}
+                      Root · {data.files.filter((f) => !f.folder).length}
                     </option>
                     {nodes.map((f) => (
                       <option key={f.id} value={f.id}>
@@ -525,12 +525,12 @@ function Manager({ cid }: { cid: string }) {
                         {data.files.filter((d) => d.folder === f.id).length}
                       </option>
                     ))}
-                    <option value="trash">Корзина · {data.trash.length}</option>
+                    <option value="trash">Trash · {data.trash.length}</option>
                   </select>
                   {current && (
                     <>
                       <button
-                        title="Переименовать или переместить папку"
+                        title="Rename or move folder"
                         disabled={loading}
                         onClick={() => {
                           put(current.parent || "");
@@ -541,11 +541,11 @@ function Manager({ cid }: { cid: string }) {
                         <Pencil />
                       </button>
                       <button
-                        title="Удалить пустую папку"
+                        title="Delete empty folder"
                         onClick={() => {
                           if (
                             confirm(
-                              `Удалить пустую папку «${current.path}»?${current.watch ? " Автопилот перестанет отслеживать эту папку." : ""}`,
+                              `Delete the empty folder "${current.path}"?${current.watch ? " Autopilot will stop watching this folder." : ""}`,
                             )
                           )
                             void work(() =>
@@ -556,7 +556,7 @@ function Manager({ cid }: { cid: string }) {
                                   current.rev,
                                 "DELETE",
                                 undefined,
-                                "Папка удалена.",
+                                "Folder deleted.",
                                 current.parent || "root",
                               ),
                             );
@@ -577,12 +577,12 @@ function Manager({ cid }: { cid: string }) {
                     {trash ? (
                       <>
                         <FolderOpen />
-                        Все файлы
+                        All files
                       </>
                     ) : (
                       <>
                         <Trash2 />
-                        Корзина · {data.trash.length}
+                        Trash · {data.trash.length}
                       </>
                     )}
                   </button>
@@ -591,9 +591,9 @@ function Manager({ cid }: { cid: string }) {
                   <div
                     role="navigation"
                     className="dvCrumbs dvLine"
-                    aria-label="Путь к папке"
+                    aria-label="Folder path"
                   >
-                    <button onClick={() => browse("root")}>Корень</button>
+                    <button onClick={() => browse("root")}>Root</button>
                     {current.trail.map((a) => (
                       <span key={a.id}>
                         <span aria-hidden="true">/</span>
@@ -611,8 +611,8 @@ function Manager({ cid }: { cid: string }) {
                 )}
                 {trash ? (
                   <small>
-                    Здесь файлы не участвуют в чате. Автоочистки нет. Удаление
-                    из корзины необратимо, включая версии.
+                    Files here do not take part in the chat. There is no auto-cleanup. Deleting
+                    from the trash is irreversible, including versions.
                   </small>
                 ) : (
                   <>
@@ -621,17 +621,17 @@ function Manager({ cid }: { cid: string }) {
                         className="primary"
                         onClick={() => {
                           write("");
-                          rename("Заметка.txt");
+                          rename("Note.txt");
                           put(current?.id || "");
                           panel("new");
                         }}
                       >
                         <FilePlus2 />
-                        Текст
+                        Text
                       </button>
                       <label className="dvUpload">
                         <Upload />
-                        Загрузить
+                        Upload
                         <input
                           type="file"
                           accept=".txt,.md,.csv,.json,.pdf,.docx,.xlsx"
@@ -650,7 +650,7 @@ function Manager({ cid }: { cid: string }) {
                         }}
                       >
                         <FolderPlus />
-                        Папка
+                        Folder
                       </button>
                       <button
                         onClick={() => {
@@ -660,12 +660,12 @@ function Manager({ cid }: { cid: string }) {
                         }}
                       >
                         <FlaskConical />
-                        Из лаборатории
+                        From lab
                       </button>
                     </div>
                     <small>
-                      PDF, DOCX, XLSX, TXT, MD, CSV и JSON до 5 МиБ. Загрузка —
-                      без папки. Поиск — по имени и предварительному просмотру.
+                      PDF, DOCX, XLSX, TXT, MD, CSV, and JSON up to 5 MiB. Uploads go
+                      without a folder. Search covers names and previews.
                     </small>
                   </>
                 )}
@@ -705,8 +705,8 @@ function Manager({ cid }: { cid: string }) {
                             <small>
                               {size(d.size)} · {date(d.date)} ·{" "}
                               {nodes.find((f) => f.id === d.folder)?.path ||
-                                "Без папки"}
-                              {d.linked ? " · Есть цитата" : ""}
+                                "No folder"}
+                              {d.linked ? " · Has a quote" : ""}
                             </small>
                           </span>
                         </button>
@@ -718,15 +718,15 @@ function Manager({ cid }: { cid: string }) {
                               panel("restore");
                             }}
                           >
-                            Вернуть
+                            Restore
                           </button>
                         ) : (
                           download(d)
                         )}
                         <button
-                          title={trash ? "Удалить навсегда" : "В корзину"}
+                          title={trash ? "Delete permanently" : "Move to trash"}
                           aria-label={
-                            (trash ? "Удалить навсегда: " : "В корзину: ") +
+                            (trash ? "Delete permanently: " : "Move to trash: ") +
                             d.name
                           }
                           onClick={() => remove(d)}
@@ -738,25 +738,25 @@ function Manager({ cid }: { cid: string }) {
                     {!rows.length && !children.length && (
                       <p className="dvEmpty">
                         {term
-                          ? "Совпадений нет. Измените запрос или папку."
+                          ? "No matches. Change the search or folder."
                           : trash
-                            ? "Корзина пуста."
+                            ? "The trash is empty."
                             : current
-                              ? "В этой папке пока нет файлов. Создайте текст или переместите сюда документ."
-                              : "Пока нет файлов. Создайте заметку, загрузите документ или скопируйте результат лаборатории."}
+                              ? "There are no files in this folder yet. Create a text or move a document here."
+                              : "No files yet. Create a note, upload a document, or copy a lab result."}
                       </p>
                     )}
                   </div>
                 )}
               </>
             )}
-            {loading && <p role="status">Загружаем файлы…</p>}
+            {loading && <p role="status">Loading files…</p>}
           </>
         ) : (
           <>
             <div className="dvLine">
               <button onClick={back}>
-                <ArrowLeft />К списку
+                <ArrowLeft />Back to list
               </button>
               <strong className="dvGrow">
                 {mode === "read" ? file?.name : labels[mode]}
@@ -771,14 +771,14 @@ function Manager({ cid }: { cid: string }) {
                     disabled={dirty || !!version}
                   >
                     <Pencil />
-                    Имя и папка
+                    Name and folder
                   </button>
                   <button
                     onClick={() => destination("copy")}
                     disabled={dirty || !!version}
                   >
                     <Copy />
-                    Копировать
+                    Copy
                   </button>
                   <button
                     disabled={dirty || !!version}
@@ -789,16 +789,16 @@ function Manager({ cid }: { cid: string }) {
                       panel("export");
                     }}
                   >
-                    <FlaskConical />В лабораторию
+                    <FlaskConical />To lab
                   </button>
                 </div>
                 {detail.history.length > 0 && (
                   <select
-                    aria-label="История версий"
+                    aria-label="Version history"
                     value={version}
                     onChange={(e) => history(e.target.value)}
                   >
-                    <option value="">Текущая версия</option>
+                    <option value="">Current version</option>
                     {detail.history.map((v, i) => (
                       <option key={v.id} value={v.id}>
                         −{i + 1} · {date(v.date)} · {size(v.size)}
@@ -808,15 +808,15 @@ function Manager({ cid }: { cid: string }) {
                 )}
                 <small>
                   {detail.editable
-                    ? "Сохраняются 5 предыдущих версий. Изменение текста отключит цитату."
-                    : "Только просмотр: до 100 000 символов. Для полного файла скачайте оригинал."}
+                    ? "The 5 previous versions are kept. Changing the text will disconnect the quote."
+                    : "Preview only: up to 100,000 characters. Download the original for the full file."}
                 </small>
               </>
             )}
             {mode === "import" &&
               (data!.lab.files.length ? (
                 <label>
-                  Сохранённый файл лаборатории
+                  Saved lab file
                   <select
                     value={source}
                     onChange={(e) => startImport(e.target.value)}
@@ -830,14 +830,14 @@ function Manager({ cid }: { cid: string }) {
                 </label>
               ) : (
                 <p className="dvEmpty">
-                  В лаборатории нет файлов. Сначала сохраните результат в её
-                  рабочей области.
+                  There are no files in the lab. First save a result in its
+                  workspace.
                 </p>
               ))}
             {mode === "export" && file && (
               <>
                 <select
-                  aria-label="Содержимое копии"
+                  aria-label="Copy contents"
                   value={preview ? "txt" : "original"}
                   onChange={(e) => {
                     const txt = e.target.value === "txt";
@@ -846,29 +846,29 @@ function Manager({ cid }: { cid: string }) {
                   }}
                 >
                   <option value="original" disabled={file.size > 65536}>
-                    Оригинал · {size(file.size)}
+                    Original · {size(file.size)}
                   </option>
-                  <option value="txt">Текст просмотра · до 64 КиБ</option>
+                  <option value="txt">Preview text · up to 64 KiB</option>
                 </select>
                 {preview && detail && (
                   <small>
                     {detail.preview_size > 65536
-                      ? "Будет скопировано только начало текста — до 64 КиБ."
+                      ? "Only the beginning of the text will be copied — up to 64 KiB."
                       : detail.preview_size
-                        ? "Размер текста: " + size(detail.preview_size)
-                        : "Текста для копирования нет. Сначала распознайте документ."}
+                        ? "Text size: " + size(detail.preview_size)
+                        : "There is no text to copy. Recognize the document first."}
                   </small>
                 )}
                 <small>
-                  Копия в лаборатории этого чата без запуска кода. Имя до 64
-                  символов: буквы, цифры, дефис, точка и подчёркивание. Лимит —
-                  16 файлов и 256 КиБ.
+                  A copy in this chat's lab without running code. Name up to 64
+                  characters: letters, digits, hyphens, dots, and underscores. Limit:
+                  16 files and 256 KiB.
                 </small>
               </>
             )}
             {mode !== "read" && (mode !== "import" || source) && (
               <label>
-                {isFolder ? "Название папки" : "Имя с расширением"}
+                {isFolder ? "Folder name" : "Name with extension"}
                 <input
                   value={name}
                   maxLength={isFolder ? 60 : mode === "export" ? 64 : 120}
@@ -879,7 +879,7 @@ function Manager({ cid }: { cid: string }) {
             {transfer && (
               <>
                 <label>
-                  Чат
+                  Chat
                   <select
                     value={target}
                     onChange={(e) => {
@@ -898,15 +898,15 @@ function Manager({ cid }: { cid: string }) {
                     {chats.map((c) => (
                       <option key={c.id} value={c.id}>
                         {c.title} ·{" "}
-                        {c.id === cid ? "текущий" : c.id.slice(0, 8)}
+                        {c.id === cid ? "current" : c.id.slice(0, 8)}
                       </option>
                     ))}
                   </select>
                 </label>
                 <small>
                   {mode === "copy"
-                    ? "Копируется только текущая версия без цитаты."
-                    : "При переносе в другой чат версии сохранятся, а цитата отключится."}
+                    ? "Only the current version is copied, without the quote."
+                    : "When moving to another chat, versions are kept and the quote is disconnected."}
                 </small>
               </>
             )}
@@ -915,9 +915,9 @@ function Manager({ cid }: { cid: string }) {
               mode === "new" ||
               (mode === "import" && source)) && (
               <label>
-                {isFolder ? "Родительская папка" : "Папка"}
+                {isFolder ? "Parent folder" : "Folder"}
                 <select value={folder} onChange={(e) => put(e.target.value)}>
-                  <option value="">{isFolder ? "Корень" : "Без папки"}</option>
+                  <option value="">{isFolder ? "Root" : "No folder"}</option>
                   {choices.map((f) => (
                     <option
                       key={f.id}
@@ -937,17 +937,17 @@ function Manager({ cid }: { cid: string }) {
             )}
             {isFolder && (
               <small>
-                До 32 папок в чате и {depthLimit} уровней вложенности.
+                Up to 32 folders per chat and {depthLimit} nesting levels.
                 {mode === "rename" &&
-                  " Файлы и вложенные папки переместятся вместе с папкой."}
+                  " Files and nested folders will move together with the folder."}
                 {targetFolder?.watch &&
-                  " Правило родительской папки не распространяется на подпапки."}
+                  " The parent folder's rule does not apply to subfolders."}
               </small>
             )}
             {subtree.some((f) => f.watch) && (
               <small className="dvWatch">
-                Активные правила автопилота сохранятся после переноса или
-                переименования:{" "}
+                Active Autopilot rules will be kept after moving or
+                renaming:{" "}
                 {subtree
                   .filter((f) => f.watch)
                   .map((f) => f.path + badge(f))
@@ -961,26 +961,26 @@ function Manager({ cid }: { cid: string }) {
             {(mode === "new" || mode === "read") && (
               <>
                 <textarea
-                  aria-label="Текст документа"
+                  aria-label="Document text"
                   value={text}
                   readOnly={!writing}
                   onChange={(e) => write(e.target.value)}
                   placeholder={
-                    writing ? "Введите текст…" : "Нет текста для просмотра"
+                    writing ? "Enter text…" : "No text to preview"
                   }
                 />
                 {writing && (
                   <small>
-                    TXT, MD, CSV, JSON · {bytes.toLocaleString("ru")} / 100 000
-                    байт · UTF-8{dirty ? " · Не сохранено" : ""}
+                    TXT, MD, CSV, JSON · {bytes.toLocaleString("en-US")} / 100 000
+                    bytes · UTF-8{dirty ? " · Unsaved" : ""}
                   </small>
                 )}
               </>
             )}
             {mode === "restore" && (
               <small>
-                Вернётся в исходную папку, если она существует. Цитата останется
-                отключённой.
+                It will return to its original folder if it exists. The quote will remain
+                disconnected.
               </small>
             )}
             {(mode !== "read" || detail?.editable) &&
@@ -1004,7 +1004,7 @@ function Manager({ cid }: { cid: string }) {
                   >
                     {buttons[mode]}
                   </button>
-                  <button onClick={back}>Отмена</button>
+                  <button onClick={back}>Cancel</button>
                 </div>
               )}
           </>

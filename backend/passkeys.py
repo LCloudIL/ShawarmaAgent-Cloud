@@ -290,7 +290,7 @@ def install(app, db, owner, *, cache=None, issue_session=None):
             "user": {
                 "id": b64u_encode(b"shawarma-owner"),
                 "name": f"owner@{rp_id}",
-                "displayName": "Владелец ShawarmaAgent",
+                "displayName": "ShawarmaAgent owner",
             },
             "pubKeyCredParams": [
                 {"type": "public-key", "alg": -7},
@@ -311,13 +311,13 @@ def install(app, db, owner, *, cache=None, issue_session=None):
             cd_bytes = b64u_decode(data.client_data_json)
             cd = json.loads(cd_bytes.decode("utf-8"))
         except Exception:
-            raise HTTPException(422, "Некорректные данные clientDataJSON.")
+            raise HTTPException(422, "Invalid clientDataJSON data.")
         if cd.get("type") != "webauthn.create":
-            raise HTTPException(422, "Неверный тип WebAuthn-операции.")
+            raise HTTPException(422, "Wrong WebAuthn operation type.")
         if not _consume_challenge(cache, "reg", str(cd.get("challenge") or "")):
-            raise HTTPException(400, "Истёк challenge регистрации. Попробуйте снова.")
+            raise HTTPException(400, "The registration challenge has expired. Try again.")
         if str(cd.get("origin") or "").rstrip("/") != _expected_origin(request):
-            raise HTTPException(403, "Несовпадение домена (origin).")
+            raise HTTPException(403, "Domain (origin) mismatch.")
 
         pem = ""
         alg = data.alg
@@ -329,16 +329,16 @@ def install(app, db, owner, *, cache=None, issue_session=None):
                 parsed = parse_auth_data(att_obj["authData"])
                 expected_rp_hash = hashlib.sha256(_rp_id(request).encode("utf-8")).digest()
                 if parsed["rp_id_hash"] != expected_rp_hash:
-                    raise HTTPException(403, "Несовпадение RP ID.")
+                    raise HTTPException(403, "RP ID mismatch.")
                 if not parsed["up"]:
-                    raise HTTPException(400, "Не подтверждено присутствие пользователя.")
+                    raise HTTPException(400, "User presence not confirmed.")
                 pem, alg = cose_to_public_key_pem(parsed["cose_key"])
                 sign_count = parsed["sign_count"]
                 cred_id = b64u_encode(parsed["credential_id"])
             except HTTPException:
                 raise
             except Exception:
-                raise HTTPException(422, "Не удалось разобрать attestationObject ключа.")
+                raise HTTPException(422, "Failed to parse the key attestationObject.")
         elif data.public_key_spki:
             try:
                 pub = serialization.load_der_public_key(b64u_decode(data.public_key_spki))
@@ -347,9 +347,9 @@ def install(app, db, owner, *, cache=None, issue_session=None):
                     serialization.PublicFormat.SubjectPublicKeyInfo,
                 ).decode("ascii")
             except Exception:
-                raise HTTPException(422, "Некорректный открытый ключ SPKI.")
+                raise HTTPException(422, "Invalid SPKI public key.")
         else:
-            raise HTTPException(422, "Требуется attestation_object или public_key_spki.")
+            raise HTTPException(422, "attestation_object or public_key_spki is required.")
 
         pid = uuid4().hex
         with db.begin() as c:
@@ -370,7 +370,7 @@ def install(app, db, owner, *, cache=None, issue_session=None):
     def api_delete(pid: str, auth=Depends(owner)):
         with db.begin() as c:
             if not _q(c, "DELETE FROM passkeys WHERE id=:id", id=pid).rowcount:
-                raise HTTPException(404, "Passkey не найден")
+                raise HTTPException(404, "Passkey not found")
             return {"ok": True}
 
     @app.post("/api/auth/passkeys/login/options")
@@ -383,7 +383,7 @@ def install(app, db, owner, *, cache=None, issue_session=None):
                 for r in _q(c, "SELECT credential_id FROM passkeys").all()
             ]
         if not creds:
-            raise HTTPException(404, "Passkeys ещё не привязаны.")
+            raise HTTPException(404, "No Passkeys linked yet.")
         return {
             "challenge": challenge,
             "rpId": _rp_id(request),
@@ -400,18 +400,18 @@ def install(app, db, owner, *, cache=None, issue_session=None):
             auth_data = b64u_decode(data.authenticator_data)
             signature = b64u_decode(data.signature)
         except Exception:
-            raise HTTPException(401, "Некорректные данные Passkey.")
+            raise HTTPException(401, "Invalid Passkey data.")
         if cd.get("type") != "webauthn.get":
-            raise HTTPException(401, "Неверный тип WebAuthn-входа.")
+            raise HTTPException(401, "Wrong WebAuthn sign-in type.")
         if not _consume_challenge(cache, "auth", str(cd.get("challenge") or "")):
-            raise HTTPException(401, "Истёк challenge входа. Попробуйте снова.")
+            raise HTTPException(401, "The sign-in challenge has expired. Try again.")
         if str(cd.get("origin") or "").rstrip("/") != _expected_origin(request):
-            raise HTTPException(403, "Несовпадение домена (origin).")
+            raise HTTPException(403, "Domain (origin) mismatch.")
 
         parsed = parse_auth_data(auth_data)
         expected_rp_hash = hashlib.sha256(_rp_id(request).encode("utf-8")).digest()
         if parsed["rp_id_hash"] != expected_rp_hash or not parsed["up"]:
-            raise HTTPException(401, "Проверка подлинности устройства не пройдена.")
+            raise HTTPException(401, "Device authenticity check failed.")
 
         with db.begin() as c:
             row = _q(
@@ -420,14 +420,14 @@ def install(app, db, owner, *, cache=None, issue_session=None):
                 cid=data.credential_id,
             ).first()
             if not row:
-                raise HTTPException(401, "Неизвестный Passkey.")
+                raise HTTPException(401, "Unknown Passkey.")
             if not verify_assertion_signature(
                 row.public_key_pem, int(row.alg), auth_data, cd_bytes, signature
             ):
-                raise HTTPException(401, "Подпись Passkey недействительна.")
+                raise HTTPException(401, "Passkey signature is invalid.")
             # Anti-replay sign_count check (when authenticator uses a non-zero counter)
             if parsed["sign_count"] > 0 and parsed["sign_count"] <= int(row.sign_count):
-                raise HTTPException(401, "Подозрение на повторное использование ключа.")
+                raise HTTPException(401, "Suspected key reuse.")
             _q(
                 c,
                 "UPDATE passkeys SET sign_count=:sc, last_used=now() WHERE id=:id",

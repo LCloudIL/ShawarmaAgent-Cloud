@@ -2,18 +2,18 @@
 # Run explicitly on Ubuntu only after a successful manual recovery drill.
 set -euo pipefail
 umask 077
-[[ $# == 1 && $1 == --install ]] || { echo 'Использование: sudo bash ops/install-timer.sh --install' >&2; exit 2; }
-[[ $EUID == 0 ]] || { echo 'Нужен root' >&2; exit 1; }
+[[ $# == 1 && $1 == --install ]] || { echo 'Usage: sudo bash ops/install-timer.sh --install' >&2; exit 2; }
+[[ $EUID == 0 ]] || { echo 'Root required' >&2; exit 1; }
 cd -- "$(dirname -- "$0")/.."
 root=$(pwd -P)
 [[ $root != *[[:space:]]* && -x backup.sh && -r /etc/lavash/backup.recipient ]] || {
-    echo 'Проверьте каталог установки (без пробелов в пути), права backup.sh и публичный ключ' >&2; exit 1;
+    echo 'Check the install directory (no spaces in the path), backup.sh permissions and the public key' >&2; exit 1;
 }
 for tool in docker age flock systemctl; do command -v "$tool" >/dev/null; done
 units=/etc/systemd/system
 for ext in service timer; do
     file="$units/lavash-backup.$ext"
-    [[ ! -e $file && ! -L $file ]] || { echo "Уже существует: $file" >&2; exit 1; }
+    [[ ! -e $file && ! -L $file ]] || { echo "Already exists: $file" >&2; exit 1; }
 done
 install -d -m 0700 -o root -g root /var/backups/lavash
 install -m 0644 /dev/stdin "$units/lavash-backup.service" <<UNIT

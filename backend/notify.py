@@ -19,11 +19,11 @@ PROVIDERS = {
     "updates.push.services.mozilla.com",
     "web.push.apple.com",
 }
-MESSAGES = {"done": "Задача завершена.", "failed": "Не удалось завершить задачу.",
-            "task_done": "Долгая задача завершена.", "task_failed": "Долгая задача завершилась с ошибкой.",
-            "service_down": "Сервис 24/7 упал и перезапускается.",
-            "approval": "Требуется подтверждение действия.",
-            "health": "Проверка здоровья нашла проблему."}
+MESSAGES = {"done": "Job completed.", "failed": "Failed to complete the job.",
+            "task_done": "Long job completed.", "task_failed": "Long job finished with an error.",
+            "service_down": "The 24/7 service crashed and is restarting.",
+            "approval": "Action approval required.",
+            "health": "The health check found a problem."}
 
 
 def init(c):
@@ -113,7 +113,7 @@ def _seal(pref):
         }
         return _cipher().encrypt(json.dumps(sub).encode()).decode()
     except Exception:
-        raise HTTPException(422, "Неверные данные подписки") from None
+        raise HTTPException(422, "Invalid subscription data") from None
 
 
 def install(app, db, owner):
@@ -124,7 +124,7 @@ def install(app, db, owner):
             if not c.execute(
                 text("SELECT 1 FROM chats WHERE id=:chat"), params
             ).scalar():
-                raise HTTPException(404, "Чат не найден")
+                raise HTTPException(404, "Chat not found")
             targets = (
                 c.execute(
                     text("SELECT target FROM notification_targets WHERE chat_id=:chat"),
@@ -162,21 +162,21 @@ def install(app, db, owner):
                     _endpoint(pref.endpoint or "")
                 except ValueError:
                     raise HTTPException(
-                        422, "Этот сервис Push не поддерживается"
+                        422, "This Push service is not supported"
                     ) from None
                 target = hashlib.sha256(pref.endpoint.encode()).hexdigest()
             if pref.enabled:
                 if not _public_key():
-                    raise HTTPException(409, "Push не настроен")
+                    raise HTTPException(409, "Push is not configured")
                 sealed = _seal(pref)
         elif pref.enabled and not _telegram_ready():
-            raise HTTPException(409, "Telegram не настроен")
+            raise HTTPException(409, "Telegram is not configured")
         with db.begin() as c:
             params = {"chat": chat_id, "target": target, "sub": sealed}
             if not c.execute(
                 text("SELECT 1 FROM chats WHERE id=:chat"), params
             ).scalar():
-                raise HTTPException(404, "Чат не найден")
+                raise HTTPException(404, "Chat not found")
             if pref.enabled:
                 c.execute(
                     text(

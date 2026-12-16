@@ -118,7 +118,7 @@ class Rc3Test(unittest.TestCase):
         spec = self.create(
             name="spec",
             instructions="do spec",
-            description="Специалист",
+            description="Specialist",
             provider_id="conn1",
             model_id="spec-model",
         )
@@ -126,7 +126,7 @@ class Rc3Test(unittest.TestCase):
         self.assertIsNone(by_id[old]["description"])
         self.assertIsNone(by_id[old]["provider_id"])
         self.assertIsNone(by_id[old]["model_id"])
-        self.assertEqual(by_id[spec]["description"], "Специалист")
+        self.assertEqual(by_id[spec]["description"], "Specialist")
         self.assertEqual(by_id[spec]["provider_id"], "conn1")
         self.assertEqual(by_id[spec]["model_id"], "spec-model")
         base = "/api/teams/profiles"
@@ -135,7 +135,7 @@ class Rc3Test(unittest.TestCase):
             dict(name="x2", instructions="i", model_id="spec-model"),
             dict(name="x3", instructions="i", provider_id="nope", model_id="spec-model"),
             dict(name="x4", instructions="i", provider_id="conn1", model_id="nope"),
-            dict(name="x5", instructions="i", description="я" * 201),
+            dict(name="x5", instructions="i", description="x" * 201),
             dict(name="x6", members=[old, spec], provider_id="conn1", model_id="spec-model"),
         ]
         for payload in bad:
@@ -145,7 +145,7 @@ class Rc3Test(unittest.TestCase):
         self.assertEqual(r.status_code, 200, r.text)
         kept = {p["id"]: p for p in self.profiles()}[spec]
         self.assertEqual(kept["model_id"], "spec-model")
-        self.assertEqual(kept["description"], "Специалист")
+        self.assertEqual(kept["description"], "Specialist")
         # Explicit nulls clear the pair back to the chat model.
         r = self.api.put(
             base + "/" + spec,
@@ -193,16 +193,16 @@ class Rc3Test(unittest.TestCase):
 
         def fake(messages, model_override=None):
             calls.append((messages[0]["content"], model_override))
-            if messages[0]["content"].startswith("Дай единый"):
+            if messages[0]["content"].startswith("Give a single"):
                 return "summary"
             return "answer:" + messages[0]["content"]
 
         out = teams.run(self.db, "a", "job", self.messages, fake)
         self.assertEqual(out, "summary")
-        specialist = {c[0]: c[1] for c in calls if not c[0].startswith("Дай")}
+        specialist = {c[0]: c[1] for c in calls if not c[0].startswith("Give")}
         self.assertEqual(specialist["original"], ("conn1", "spec-model"))
         self.assertIsNone(specialist["plain work"])
-        synthesis = [c for c in calls if c[0].startswith("Дай единый")]
+        synthesis = [c for c in calls if c[0].startswith("Give a single")]
         self.assertEqual(synthesis[0][1], None)  # synthesis = chat model
 
     def test_empty_snapshot_and_legacy_job(self):

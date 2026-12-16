@@ -27,18 +27,18 @@ try {
 
   // 1. Login with ZERO AI keys in .env
   await p.goto(base, { waitUntil: "domcontentloaded" });
-  await p.getByLabel("Пароль").fill(process.env.APP_PASSWORD);
+  await p.getByLabel("Password").fill(process.env.APP_PASSWORD);
   await p.getByLabel("Google Authenticator").fill(process.env.TEST_OTP);
-  await p.getByRole("button", { name: "Войти" }).click();
+  await p.getByRole("button", { name: "Sign in" }).click();
 
-  // Welcome screen shows the one-click "Настроить AI-провайдера и ключ" CTA
+  // Welcome screen shows the one-click "Set up an AI provider and key" CTA
   const cta = p.getByTestId("setup-provider-cta");
   await cta.waitFor({ timeout: 15000 });
   await cta.click();
 
-  // 2. Studio opens straight on "Модели и расходы" with the add-provider form already open
+  // 2. Studio opens straight on "Models and costs" with the add-provider form already open
   await p.getByTestId("vault-form").waitFor({ state: "visible", timeout: 15000 });
-  await p.getByTestId("vault-name").fill("Claude Proxy (кеш)");
+  await p.getByTestId("vault-name").fill("Claude Proxy (cache)");
   await p.getByTestId("vault-kind").selectOption("anthropic_compat");
   await p.getByTestId("vault-url").fill("https://ant-proxy.example/v1/messages");
   await p.getByTestId("vault-model").fill("claude-sonnet-4-6");
@@ -47,13 +47,13 @@ try {
   await p.getByTestId("vault-save").click();
 
   // Verify card appears with Prompt Cache badge, masked key, and active default badge
-  await p.getByText("Claude Proxy (кеш)", { exact: true }).waitFor();
+  await p.getByText("Claude Proxy (cache)", { exact: true }).waitFor();
   await p.getByText("Prompt Cache", { exact: true }).waitFor();
-  await p.getByText("★ Основной", { exact: true }).waitFor();
+  await p.getByText("★ Default", { exact: true }).waitFor();
 
-  // 3. Click "Проверить" -> mock verifies anthropic-beta + cache_control ephemeral
+  // 3. Click "Check" -> mock verifies anthropic-beta + cache_control ephemeral
   await p.getByTestId("vault-test").first().click();
-  await p.getByText(/OK · .*кеш: \+120 \/ чт\. 840/).waitFor({ timeout: 10000 });
+  await p.getByText(/OK · .*cache: \+120 \/ read 840/).waitFor({ timeout: 10000 });
 
   // 4. Add a second provider: Custom OpenAI-compatible (OpenRouter / DeepSeek)
   await p.getByTestId("vault-add").click();
@@ -69,20 +69,20 @@ try {
   await p.getByText("OpenRouter DeepSeek", { exact: true }).waitFor();
 
   // 5. Close Studio and send a chat message -> routed to Anthropic-compatible with Prompt Caching
-  await p.getByRole("button", { name: "Закрыть студию" }).click();
-  await p.getByLabel("Задание").fill("Первый тест с кешем");
-  await p.getByRole("button", { name: "Отправить" }).click();
+  await p.getByRole("button", { name: "Close Studio" }).click();
+  await p.getByLabel("Task").fill("First cache test");
+  await p.getByRole("button", { name: "Send" }).click();
   await p
     .locator(".history")
-    .getByText("Ответ от Anthropic с кешем", { exact: true })
+    .getByText("Reply from Anthropic with cache", { exact: true })
     .waitFor({ timeout: 25000 });
 
-  // 6. Open Settings -> "Провайдеры и API-ключи", verify cached tokens recorded, refresh /models & capture desktop screenshot
+  // 6. Open Settings -> "Providers and API keys", verify cached tokens recorded, refresh /models & capture desktop screenshot
   await p.getByTestId("sidebar-settings").click();
   await p.getByTestId("settings-providers").click();
-  await p.getByText(/кеш: чт\. 840 \/ зап\. 120/).waitFor({ timeout: 10000 });
+  await p.getByText(/cache: read 840 \/ write 120/).waitFor({ timeout: 10000 });
   await p.getByTestId("vault-refresh-models").first().click();
-  await p.getByText("Получено 2 моделей").waitFor({ timeout: 10000 });
+  await p.getByText("Received 2 models").waitFor({ timeout: 10000 });
 
   if (process.env.SCREEN_DIR) {
     await p.screenshot({ path: process.env.SCREEN_DIR + "/rc5-ios-providers.png" });
@@ -98,17 +98,17 @@ try {
 
   // Switch default to OpenRouter DeepSeek with 1 click (zero server restart)
   await p.getByTestId("vault-make-default").first().click();
-  await p.getByText("Основной провайдер переключён мгновенно.").waitFor();
+  await p.getByText("Default provider switched immediately.").waitFor();
   await p.getByTestId("studio-back-btn").click();
   await p.getByTestId("settings-providers").waitFor();
   await p.locator(".ios-navbar-back").click();
 
   // Send a second message -> routed immediately to OpenAI-compatible custom endpoint
-  await p.getByLabel("Задание").fill("Второй тест через OpenRouter");
-  await p.getByRole("button", { name: "Отправить" }).click();
+  await p.getByLabel("Task").fill("Second test via OpenRouter");
+  await p.getByRole("button", { name: "Send" }).click();
   await p
     .locator(".history")
-    .getByText("Ответ от кастомного OpenAI API", { exact: true })
+    .getByText("Reply from the custom OpenAI API", { exact: true })
     .waitFor({ timeout: 25000 });
 
   // 7. Verify iPhone 390px layout (no horizontal overflow, 5-tab iOS TabBar + iOS Settings sheet)
@@ -125,7 +125,7 @@ try {
     await p.screenshot({ path: process.env.SCREEN_DIR + "/rc5-ios-mobile-chat.png" });
   }
   await p.getByTestId("ios-tab-settings").click();
-  await p.getByText("Оформление и физика", { exact: true }).waitFor();
+  await p.getByText("Appearance and physics", { exact: true }).waitFor();
   await p.waitForTimeout(450);
   if (process.env.SCREEN_DIR) {
     await p.screenshot({ path: process.env.SCREEN_DIR + "/rc5-ios-settings.png" });

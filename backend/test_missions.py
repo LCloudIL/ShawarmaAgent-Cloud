@@ -44,11 +44,11 @@ class Missions(unittest.TestCase):
             q(c, "TRUNCATE chats CASCADE")
             q(c, "INSERT INTO chats(id) VALUES('a'),('b')")
         self.goal = {
-            "goal": "Сравни варианты",
+            "goal": "Compare the options",
             "consent": True,
             "profile": self.ui.get(self.url).json()["profile"],
         }
-        self.plan = '{"steps":["Анализ","Вывод"]}'
+        self.plan = '{"steps":["Analysis","Conclusion"]}'
 
     def start(self, **kw):
         r = self.ui.post(self.url, json=dict(self.goal, **kw))
@@ -119,19 +119,19 @@ class Missions(unittest.TestCase):
         self.assertNotIn("new value", prompt)
         self.assertIsNone(self.pending())
         self.action("approve", 409, steps=["x"], revision=1)
-        self.action("approve", steps=["Обзор", "Отчёт"])
+        self.action("approve", steps=["Review", "Report"])
         self.answer("fact A")
         self.db.dispose()
         with self.db.begin() as c:
             missions.init(c)
         self.assertEqual(self.state()["results"], ["fact A"])
-        self.assertIn("fact A", self.answer("# Готово"))
+        self.assertIn("fact A", self.answer("# Done"))
         m = self.state()
         self.assertEqual(m["calls"], 3)
         self.assertEqual(m["status"], "done")
         self.assertIsNone(self.pending())
         self.assertEqual(
-            self.ui.get("/api/drive/a/files/" + m["output"]).json()["text"], "# Готово"
+            self.ui.get("/api/drive/a/files/" + m["output"]).json()["text"], "# Done"
         )
 
     def test_pause_adjust(self):
@@ -146,11 +146,11 @@ class Missions(unittest.TestCase):
         with patch.object(provider, "generate", side_effect=pause):
             missions.execute(self.db, job)
         self.assertEqual(self.state()["results"], ["draft"])
-        self.action("adjust", feedback="Короче")
-        self.answer('["Проверка","Итог"]')
-        self.assertEqual(self.state()["steps"][0], "Анализ")
-        self.action("adjust", 422, feedback="Иначе")
-        self.action("approve", 422, steps=["замена", "новое"])
+        self.action("adjust", feedback="Shorter")
+        self.answer('["Check","Summary"]')
+        self.assertEqual(self.state()["steps"][0], "Analysis")
+        self.action("adjust", 422, feedback="Differently")
+        self.action("approve", 422, steps=["replacement", "new"])
         self.action("approve", steps=self.state()["steps"])
         self.action("pause")
         self.action("resume")

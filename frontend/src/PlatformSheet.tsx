@@ -26,16 +26,16 @@ import { api, message } from "./design2/data";
 import { Sheet } from "./ui/components";
 
 /**
- * Платформа RC4: терминал, длинные задачи/сервисы, разрешения, интернет и
- * пакеты, здоровье сервера. Подключение (координатор, design2/App.tsx):
+ * RC4 platform: terminal, long tasks/services, permissions, internet and
+ * packages, server health. Wiring (coordinator, design2/App.tsx):
  *
  *   const PlatformSheet = lazy(() => import("../PlatformSheet"));
  *   const [platformOpen, setPlatformOpen] = useState(false);
- *   <button type="button" onClick={() => setPlatformOpen(true)}>Платформа</button>
+ *   <button type="button" onClick={() => setPlatformOpen(true)}>Platform</button>
  *   <PlatformSheet open={platformOpen} chatId={chatId} onClose={() => setPlatformOpen(false)} />
  *
- * chatId может быть пустой строкой: тогда чат-скоупные настройки недоступны,
- * глобальные и задачи без чата работают как обычно.
+ * chatId may be an empty string: then chat-scoped settings are unavailable,
+ * global ones and tasks without a chat work as usual.
  */
 
 type Decision = "auto" | "approval" | "deny";
@@ -74,27 +74,27 @@ type Approval = {
 };
 
 const TOOLS: { id: Tool; label: string; hint: string }[] = [
-  { id: "shell", label: "Shell", hint: "команды в песочнице" },
-  { id: "python", label: "Python", hint: "выполнение кода" },
-  { id: "js", label: "JavaScript", hint: "выполнение кода" },
-  { id: "internet", label: "Интернет", hint: "исходящие запросы" },
-  { id: "mcp", label: "MCP", hint: "внешние инструменты" },
-  { id: "browser", label: "Браузер", hint: "живой браузер" },
-  { id: "files", label: "Файлы", hint: "чтение и запись файлов" },
-  { id: "long_tasks", label: "Длинные задачи", hint: "фон и сервисы" },
+  { id: "shell", label: "Shell", hint: "commands in the sandbox" },
+  { id: "python", label: "Python", hint: "code execution" },
+  { id: "js", label: "JavaScript", hint: "code execution" },
+  { id: "internet", label: "Internet", hint: "outgoing requests" },
+  { id: "mcp", label: "MCP", hint: "external tools" },
+  { id: "browser", label: "Browser", hint: "live browser" },
+  { id: "files", label: "Files", hint: "reading and writing files" },
+  { id: "long_tasks", label: "Long tasks", hint: "background and services" },
 ];
 const toolLabel = (tool: string) =>
   TOOLS.find((t) => t.id === tool)?.label ?? tool;
 
 const DECISIONS: { id: Decision; label: string }[] = [
-  { id: "auto", label: "Автоматически" },
-  { id: "approval", label: "Спрашивать" },
-  { id: "deny", label: "Запрещено" },
+  { id: "auto", label: "Automatically" },
+  { id: "approval", label: "Ask" },
+  { id: "deny", label: "Denied" },
 ];
 const DECISION_EXTRA: Record<string, string> = {
-  allow: "Разрешено",
-  approved: "Одобрено",
-  rejected: "Отклонено",
+  allow: "Allowed",
+  approved: "Approved",
+  rejected: "Rejected",
 };
 const decisionLabel = (d: string | null | undefined) =>
   DECISIONS.find((x) => x.id === d)?.label ??
@@ -103,55 +103,55 @@ const decisionLabel = (d: string | null | undefined) =>
 const INTERNET_MODES: { id: InternetMode; label: string; hint: string }[] = [
   {
     id: "off",
-    label: "Выключен",
-    hint: "Никаких исходящих соединений из песочницы.",
+    label: "Off",
+    hint: "No outgoing connections from the sandbox.",
   },
   {
     id: "packages",
-    label: "Только пакеты",
-    hint: "Доступны лишь реестры pip/npm для установки пакетов.",
+    label: "Packages only",
+    hint: "Only the pip/npm registries are available for installing packages.",
   },
   {
     id: "approval",
-    label: "С подтверждением",
-    hint: "Каждый новый хост требует вашего разрешения.",
+    label: "With approval",
+    hint: "Every new host requires your approval.",
   },
   {
     id: "full",
-    label: "Полный доступ",
-    hint: "Исходящие соединения разрешены, трафик пишется в журнал.",
+    label: "Full access",
+    hint: "Outgoing connections are allowed; traffic is logged.",
   },
 ];
 const internetLabel = (m: string | null | undefined) =>
   INTERNET_MODES.find((x) => x.id === m)?.label ?? m ?? "—";
 
 const STATUS_LABELS: Record<string, string> = {
-  pending: "В очереди",
-  queued: "В очереди",
-  running: "Работает",
-  done: "Завершено",
-  completed: "Завершено",
-  succeeded: "Завершено",
-  failed: "Ошибка",
-  error: "Ошибка",
-  cancelled: "Отменено",
-  canceled: "Отменено",
-  stopped: "Остановлено",
-  timeout: "Время вышло",
+  pending: "Queued",
+  queued: "Queued",
+  running: "Running",
+  done: "Completed",
+  completed: "Completed",
+  succeeded: "Completed",
+  failed: "Error",
+  error: "Error",
+  cancelled: "Cancelled",
+  canceled: "Cancelled",
+  stopped: "Stopped",
+  timeout: "Timed out",
 };
 const statusLabel = (s: string) => STATUS_LABELS[s] ?? s;
 const isRunning = (s: string) =>
   s === "running" || s === "pending" || s === "queued";
 
 const RESTART_POLICIES: { id: RestartPolicy; label: string }[] = [
-  { id: "never", label: "Не перезапускать" },
-  { id: "on-failure", label: "При ошибке" },
-  { id: "always", label: "Всегда (сервис)" },
+  { id: "never", label: "Do not restart" },
+  { id: "on-failure", label: "On failure" },
+  { id: "always", label: "Always (service)" },
 ];
 
 const fmtTime = (iso: string | null | undefined) =>
   iso
-    ? new Date(iso).toLocaleString("ru-RU", {
+    ? new Date(iso).toLocaleString("en-US", {
         day: "numeric",
         month: "short",
         hour: "2-digit",
@@ -160,10 +160,10 @@ const fmtTime = (iso: string | null | undefined) =>
     : "—";
 const fmtBytes = (n: number | null | undefined) => {
   if (n === null || n === undefined) return "—";
-  if (n < 1024) return `${n} Б`;
-  if (n < 1024 ** 2) return `${(n / 1024).toFixed(1)} КБ`;
-  if (n < 1024 ** 3) return `${(n / 1024 ** 2).toFixed(1)} МБ`;
-  return `${(n / 1024 ** 3).toFixed(2)} ГБ`;
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 ** 2) return `${(n / 1024).toFixed(1)} KiB`;
+  if (n < 1024 ** 3) return `${(n / 1024 ** 2).toFixed(1)} MiB`;
+  return `${(n / 1024 ** 3).toFixed(2)} GiB`;
 };
 
 function usePoll(fn: () => void, ms: number, active: boolean) {
@@ -192,28 +192,28 @@ function LoadState({
       <div className="pf-error" role="alert">
         <span>{error}</span>
         <button type="button" onClick={onRetry}>
-          Повторить
+          Retry
         </button>
       </div>
     );
   if (loading)
     return (
       <p className="pf-muted" role="status">
-        Загрузка…
+        Loading…
       </p>
     );
   return null;
 }
 
-/** Произвольный ответ backend (backup-verify / update-info / pre-update). */
+/** Arbitrary backend response (backup-verify / update-info / pre-update). */
 function ResultView({ data }: { data: unknown }) {
   if (data === null || data === undefined)
-    return <p className="pf-muted">Готово.</p>;
+    return <p className="pf-muted">Done.</p>;
   if (typeof data === "object") {
     const obj = data as Record<string, unknown>;
     const lines: string[] = [];
     if (typeof obj.ok === "boolean")
-      lines.push(obj.ok ? "✓ Всё в порядке" : "✗ Есть проблемы");
+      lines.push(obj.ok ? "✓ All good" : "✗ There are problems");
     for (const key of ["message", "detail", "status", "version"]) {
       if (typeof obj[key] === "string") lines.push(String(obj[key]));
     }
@@ -236,7 +236,7 @@ function ResultView({ data }: { data: unknown }) {
   return <p>{String(data)}</p>;
 }
 
-/* ---------------- Терминал ---------------- */
+/* ---------------- Terminal ---------------- */
 
 function TerminalTab({ chatId, active }: { chatId: string; active: boolean }) {
   const [taskId, setTaskId] = useState<string | null>(null);
@@ -253,7 +253,7 @@ function TerminalTab({ chatId, active }: { chatId: string; active: boolean }) {
 
   const measureCols = useCallback(() => {
     const width = preRef.current?.clientWidth ?? 360;
-    // ~7.8px на символ при шрифте 13px monospace.
+    // ~7.8px per character at 13px monospace font.
     return Math.max(40, Math.min(220, Math.floor((width - 24) / 7.8)));
   }, []);
 
@@ -267,7 +267,7 @@ function TerminalTab({ chatId, active }: { chatId: string; active: boolean }) {
     else if (data.text) setLog((prev) => prev + data.text);
   }, []);
 
-  // При первом открытии подхватываем уже работающую сессию этого чата.
+  // On first open, pick up this chat's already running session.
   useEffect(() => {
     if (!active || lookedUp.current) return;
     lookedUp.current = true;
@@ -286,7 +286,7 @@ function TerminalTab({ chatId, active }: { chatId: string; active: boolean }) {
           await fetchLog(running.id, true);
         }
       } catch {
-        /* Нет сессии или backend ещё не готов — покажем кнопку создания. */
+        /* No session or the backend is not ready yet — show the create button. */
       }
     })();
   }, [active, chatId, fetchLog]);
@@ -314,7 +314,7 @@ function TerminalTab({ chatId, active }: { chatId: string; active: boolean }) {
     if (pre && stickBottom.current) pre.scrollTop = pre.scrollHeight;
   }, [log]);
 
-  // Resize по ширине контейнера (поворот экрана, изменение окна).
+  // Resize by container width (screen rotation, window resize).
   useEffect(() => {
     if (!taskId || !preRef.current || typeof ResizeObserver === "undefined")
       return;
@@ -349,14 +349,14 @@ function TerminalTab({ chatId, active }: { chatId: string; active: boolean }) {
       const data = await api<any>("platform/tasks", "POST", {
         chat_id: chatId || null,
         kind: "terminal",
-        name: "Терминал",
+        name: "Terminal",
         command: "sh",
         restart_policy: "never",
         cols,
         rows: 24,
       });
       const id = data?.id ?? data?.task?.id ?? data?.item?.id;
-      if (!id) throw Error("Сервер не вернул идентификатор сессии");
+      if (!id) throw Error("The server did not return a session id");
       offset.current = 0;
       setLog("");
       setStatus("running");
@@ -424,16 +424,16 @@ function TerminalTab({ chatId, active }: { chatId: string; active: boolean }) {
         <div className="pf-error" role="alert">
           <span>{error}</span>
           <button type="button" onClick={() => setError("")}>
-            Скрыть
+            Hide
           </button>
         </div>
       )}
       {!taskId ? (
         <div className="pf-card pf-stack">
           <p>
-            Интерактивная shell-сессия в песочнице
-            {chatId ? " этого чата" : ""}. Вывод обновляется каждые полторы
-            секунды.
+            Interactive shell session in the sandbox
+            {chatId ? " of this chat" : ""}. Output updates every one and a half
+            seconds.
           </p>
           <button
             type="button"
@@ -441,14 +441,14 @@ function TerminalTab({ chatId, active }: { chatId: string; active: boolean }) {
             disabled={busy}
             onClick={() => void create()}
           >
-            <Terminal size={18} /> {busy ? "Запуск…" : "Создать сессию"}
+            <Terminal size={18} /> {busy ? "Starting…" : "Create session"}
           </button>
         </div>
       ) : (
         <>
           <div className="pf-row">
             <span className="pf-muted">
-              Сессия · {status ? statusLabel(status) : "работает"}
+              Session · {status ? statusLabel(status) : "running"}
             </span>
             <span className="pf-spacer" />
             <button
@@ -456,7 +456,7 @@ function TerminalTab({ chatId, active }: { chatId: string; active: boolean }) {
               className="pf-touch"
               onClick={() => void reconnect()}
             >
-              <RefreshCw size={16} /> Перечитать
+              <RefreshCw size={16} /> Re-read
             </button>
             {running ? (
               <button
@@ -465,7 +465,7 @@ function TerminalTab({ chatId, active }: { chatId: string; active: boolean }) {
                 disabled={busy}
                 onClick={() => void stop()}
               >
-                <Square size={16} /> Стоп
+                <Square size={16} /> Stop
               </button>
             ) : (
               <button
@@ -479,14 +479,14 @@ function TerminalTab({ chatId, active }: { chatId: string; active: boolean }) {
                   offset.current = 0;
                 }}
               >
-                <Plus size={16} /> Новая сессия
+                <Plus size={16} /> New session
               </button>
             )}
           </div>
           <pre
             ref={preRef}
             className="pf-term"
-            aria-label="Вывод терминала"
+            aria-label="Terminal output"
             onScroll={(e) => {
               const el = e.currentTarget;
               stickBottom.current =
@@ -500,11 +500,11 @@ function TerminalTab({ chatId, active }: { chatId: string; active: boolean }) {
               className="pf-input pf-mono"
               value={input}
               disabled={!running}
-              placeholder={running ? "Команда и Enter" : "Сессия завершена"}
+              placeholder={running ? "Command and Enter" : "Session ended"}
               autoCapitalize="off"
               autoCorrect="off"
               spellCheck={false}
-              aria-label="Ввод в терминал"
+              aria-label="Terminal input"
               onChange={(e) => setInput(e.target.value)}
             />
             <button
@@ -518,7 +518,7 @@ function TerminalTab({ chatId, active }: { chatId: string; active: boolean }) {
               type="button"
               className="pf-touch"
               disabled={!running}
-              aria-label="Ctrl+C — прервать"
+              aria-label="Ctrl+C — interrupt"
               onClick={() => void send("\u0003")}
             >
               Ctrl+C
@@ -530,7 +530,7 @@ function TerminalTab({ chatId, active }: { chatId: string; active: boolean }) {
   );
 }
 
-/* ---------------- Задачи ---------------- */
+/* ---------------- Tasks ---------------- */
 
 function TaskLog({ task, active }: { task: PlatformTask; active: boolean }) {
   const [log, setLog] = useState("");
@@ -560,7 +560,7 @@ function TaskLog({ task, active }: { task: PlatformTask; active: boolean }) {
   usePoll(() => void load(), 1500, active && isRunning(task.status));
   if (error) return <p role="alert">{error}</p>;
   return (
-    <pre className="pf-term pf-term-small">{log || "Вывода пока нет."}</pre>
+    <pre className="pf-term pf-term-small">{log || "No output yet."}</pre>
   );
 }
 
@@ -614,7 +614,7 @@ function TasksTab({ chatId, active }: { chatId: string; active: boolean }) {
     await act("platform/tasks", {
       chat_id: chatId || null,
       kind,
-      name: name.trim() || (kind === "service" ? "Сервис" : "Задача"),
+      name: name.trim() || (kind === "service" ? "Service" : "Task"),
       command: command.trim(),
       restart_policy: restart,
       cols: 80,
@@ -627,19 +627,19 @@ function TasksTab({ chatId, active }: { chatId: string; active: boolean }) {
   return (
     <div className="pf-stack">
       <form className="pf-card pf-stack" onSubmit={create}>
-        <h3>Новая задача</h3>
+        <h3>New task</h3>
         <label>
-          Название
+          Name
           <input
             className="pf-input"
             value={name}
             maxLength={80}
-            placeholder="Ночная сборка"
+            placeholder="Nightly build"
             onChange={(e) => setName(e.target.value)}
           />
         </label>
         <label>
-          Команда
+          Command
           <input
             className="pf-input pf-mono"
             value={command}
@@ -653,18 +653,18 @@ function TasksTab({ chatId, active }: { chatId: string; active: boolean }) {
         </label>
         <div className="pf-row">
           <label className="pf-grow">
-            Тип
+            Type
             <select
               className="pf-input"
               value={kind}
               onChange={(e) => setKind(e.target.value as "long" | "service")}
             >
-              <option value="long">Длинная задача</option>
-              <option value="service">Сервис</option>
+              <option value="long">Long task</option>
+              <option value="service">Service</option>
             </select>
           </label>
           <label className="pf-grow">
-            Перезапуск
+            Restart
             <select
               className="pf-input"
               value={restart}
@@ -683,7 +683,7 @@ function TasksTab({ chatId, active }: { chatId: string; active: boolean }) {
           className="primary pf-touch"
           disabled={busy || !command.trim()}
         >
-          <Play size={18} /> Запустить
+          <Play size={18} /> Run
         </button>
       </form>
 
@@ -694,7 +694,7 @@ function TasksTab({ chatId, active }: { chatId: string; active: boolean }) {
       />
       {items !== null && items.length === 0 && (
         <p className="pf-muted">
-          Длинных задач и сервисов{chatId ? " в этом чате" : ""} пока нет.
+          No long tasks or services{chatId ? " in this chat" : ""} yet.
         </p>
       )}
       {(items ?? []).map((task) => (
@@ -702,16 +702,16 @@ function TasksTab({ chatId, active }: { chatId: string; active: boolean }) {
           <div className="pf-row">
             <strong className="pf-grow">{task.name}</strong>
             <span className="pf-badge">
-              {task.kind === "service" ? "Сервис" : "Задача"}
+              {task.kind === "service" ? "Service" : "Task"}
             </span>
             <span className="pf-badge">{statusLabel(task.status)}</span>
           </div>
           <p className="pf-muted">
-            Создана {fmtTime(task.created_at)}
-            {task.started_at && ` · старт ${fmtTime(task.started_at)}`}
-            {task.finished_at && ` · конец ${fmtTime(task.finished_at)}`}
-            {task.exit_code !== null && ` · код выхода ${task.exit_code}`}
-            {task.restarts > 0 && ` · перезапусков ${task.restarts}`}
+            Created {fmtTime(task.created_at)}
+            {task.started_at && ` · started ${fmtTime(task.started_at)}`}
+            {task.finished_at && ` · finished ${fmtTime(task.finished_at)}`}
+            {task.exit_code !== null && ` · exit code ${task.exit_code}`}
+            {task.restarts > 0 && ` · restarts ${task.restarts}`}
           </p>
           <div className="pf-row pf-wrap">
             <button
@@ -720,7 +720,7 @@ function TasksTab({ chatId, active }: { chatId: string; active: boolean }) {
               aria-expanded={openLog === task.id}
               onClick={() => setOpenLog(openLog === task.id ? null : task.id)}
             >
-              {openLog === task.id ? "Скрыть лог" : "Лог"}
+              {openLog === task.id ? "Hide log" : "Log"}
             </button>
             {isRunning(task.status) ? (
               <>
@@ -734,7 +734,7 @@ function TasksTab({ chatId, active }: { chatId: string; active: boolean }) {
                     )
                   }
                 >
-                  <X size={16} /> Отмена
+                  <X size={16} /> Cancel
                 </button>
                 <button
                   type="button"
@@ -746,7 +746,7 @@ function TasksTab({ chatId, active }: { chatId: string; active: boolean }) {
                     )
                   }
                 >
-                  <Square size={16} /> Стоп
+                  <Square size={16} /> Stop
                 </button>
               </>
             ) : (
@@ -760,7 +760,7 @@ function TasksTab({ chatId, active }: { chatId: string; active: boolean }) {
                   )
                 }
               >
-                <RotateCcw size={16} /> Повтор
+                <RotateCcw size={16} /> Repeat
               </button>
             )}
           </div>
@@ -771,7 +771,7 @@ function TasksTab({ chatId, active }: { chatId: string; active: boolean }) {
   );
 }
 
-/* ---------------- Разрешения ---------------- */
+/* ---------------- Permissions ---------------- */
 
 type PermissionsData = {
   global: Partial<Record<Tool, Decision>>;
@@ -786,10 +786,10 @@ type JournalItem = {
   created_at: string;
 };
 const SCOPES = [
-  { id: "once", label: "Только сейчас" },
-  { id: "session", label: "На сессию" },
-  { id: "chat", label: "Для этого чата" },
-  { id: "always", label: "Всегда" },
+  { id: "once", label: "Only now" },
+  { id: "session", label: "For the session" },
+  { id: "chat", label: "For this chat" },
+  { id: "always", label: "Always" },
 ] as const;
 
 function PermissionsTab({
@@ -876,7 +876,7 @@ function PermissionsTab({
   ) => (
     <select
       className="pf-input pf-select-small"
-      aria-label={`${toolLabel(tool)} — ${scope === "global" ? "глобально" : "этот чат"}`}
+      aria-label={`${toolLabel(tool)} — ${scope === "global" ? "globally" : "this chat"}`}
       disabled={busy || (scope === "chat" && !chatId)}
       value={value ?? ""}
       onChange={(e) => void setDecision(scope, tool, e.target.value)}
@@ -899,9 +899,9 @@ function PermissionsTab({
       />
 
       <section className="pf-card pf-stack">
-        <h3>Ожидают подтверждения</h3>
+        <h3>Awaiting approval</h3>
         {approvals !== null && approvals.length === 0 && (
-          <p className="pf-muted">Запросов нет — всё спокойно.</p>
+          <p className="pf-muted">No requests — all quiet.</p>
         )}
         {(approvals ?? []).map((approval) => (
           <div className="pf-subcard pf-stack" key={approval.id}>
@@ -912,11 +912,11 @@ function PermissionsTab({
             <p>{approval.summary}</p>
             {approval.expires_at && (
               <p className="pf-muted">
-                Истекает {fmtTime(approval.expires_at)}
+                Expires {fmtTime(approval.expires_at)}
               </p>
             )}
             <label>
-              Применить
+              Apply
               <select
                 className="pf-input"
                 value={scopes[approval.id] ?? "once"}
@@ -939,7 +939,7 @@ function PermissionsTab({
                 disabled={busy}
                 onClick={() => void decide(approval, "approved")}
               >
-                <Check size={18} /> Разрешить
+                <Check size={18} /> Allow
               </button>
               <button
                 type="button"
@@ -947,7 +947,7 @@ function PermissionsTab({
                 disabled={busy}
                 onClick={() => void decide(approval, "rejected")}
               >
-                <Ban size={18} /> Запретить
+                <Ban size={18} /> Deny
               </button>
             </div>
           </div>
@@ -956,18 +956,18 @@ function PermissionsTab({
 
       {perms && (
         <section className="pf-card pf-stack">
-          <h3>Матрица разрешений</h3>
+          <h3>Permission matrix</h3>
           {!chatId && (
             <p className="pf-muted">
-              Откройте сохранённый чат, чтобы задавать правила для него;
-              глобальные правила доступны всегда.
+              Open a saved chat to set rules for it;
+              global rules are always available.
             </p>
           )}
           <div className="pf-matrix-head" aria-hidden="true">
-            <span>Инструмент</span>
-            <span>Глобально</span>
-            <span>Этот чат</span>
-            <span>Итог</span>
+            <span>Tool</span>
+            <span>Globally</span>
+            <span>This chat</span>
+            <span>Result</span>
           </div>
           {TOOLS.map((tool) => (
             <div className="pf-matrix-row" key={tool.id}>
@@ -979,13 +979,13 @@ function PermissionsTab({
                 "global",
                 tool.id,
                 perms.global?.[tool.id],
-                "По умолчанию",
+                "Default",
               )}
               {decisionSelect(
                 "chat",
                 tool.id,
                 perms.chat?.[tool.id],
-                "Наследовать",
+                "Inherit",
               )}
               <span className="pf-badge">
                 {decisionLabel(perms.effective?.[tool.id])}
@@ -996,9 +996,9 @@ function PermissionsTab({
       )}
 
       <section className="pf-card pf-stack">
-        <h3>Журнал решений</h3>
+        <h3>Decision log</h3>
         {journal !== null && journal.length === 0 && (
-          <p className="pf-muted">Решений пока не принималось.</p>
+          <p className="pf-muted">No decisions have been made yet.</p>
         )}
         {(journal ?? []).map((item, i) => (
           <div className="pf-row pf-journal" key={i}>
@@ -1017,7 +1017,7 @@ function PermissionsTab({
   );
 }
 
-/* ---------------- Интернет и пакеты ---------------- */
+/* ---------------- Internet and packages ---------------- */
 
 type InternetData = {
   global: InternetMode | null;
@@ -1104,7 +1104,7 @@ function InternetTab({ chatId, active }: { chatId: string; active: boolean }) {
   ) => (
     <select
       className="pf-input"
-      aria-label={scope === "global" ? "Режим глобально" : "Режим для чата"}
+      aria-label={scope === "global" ? "Global mode" : "Chat mode"}
       disabled={busy || (scope === "chat" && !chatId)}
       value={value ?? ""}
       onChange={(e) =>
@@ -1141,22 +1141,22 @@ function InternetTab({ chatId, active }: { chatId: string; active: boolean }) {
 
       {internet && (
         <section className="pf-card pf-stack">
-          <h3>Режим интернета</h3>
+          <h3>Internet mode</h3>
           <label>
-            Глобально
-            {modeSelect("global", internet.global, "По умолчанию")}
+            Globally
+            {modeSelect("global", internet.global, "Default")}
           </label>
           <label>
-            Этот чат
-            {modeSelect("chat", internet.chat, "Наследовать глобальный")}
+            This chat
+            {modeSelect("chat", internet.chat, "Inherit global")}
           </label>
           {!chatId && (
             <p className="pf-muted">
-              Откройте сохранённый чат, чтобы задать режим только для него.
+              Open a saved chat to set a mode just for it.
             </p>
           )}
           <p>
-            Сейчас действует:{" "}
+            Currently in effect:{" "}
             <strong>{internetLabel(internet.effective)}</strong>
           </p>
           <ul className="pf-hints">
@@ -1172,10 +1172,10 @@ function InternetTab({ chatId, active }: { chatId: string; active: boolean }) {
       {packages && (
         <section className="pf-card pf-stack">
           <h3>
-            <Package size={18} /> Пакеты песочницы
+            <Package size={18} /> Sandbox packages
           </h3>
           <p className="pf-muted">
-            Занято {fmtBytes(usedBytes)} из {fmtBytes(packages.quota_bytes)}
+            Used {fmtBytes(usedBytes)} of {fmtBytes(packages.quota_bytes)}
           </p>
           <div
             className="pf-quota"
@@ -1183,7 +1183,7 @@ function InternetTab({ chatId, active }: { chatId: string; active: boolean }) {
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(quotaPercent)}
-            aria-label="Заполненность квоты пакетов"
+            aria-label="Package quota usage"
           >
             <span style={{ width: `${quotaPercent}%` }} />
           </div>
@@ -1196,7 +1196,7 @@ function InternetTab({ chatId, active }: { chatId: string; active: boolean }) {
                 ))}
               </ul>
             ) : (
-              <p className="pf-muted">Ничего не установлено.</p>
+              <p className="pf-muted">Nothing is installed.</p>
             )}
           </div>
           <div>
@@ -1208,7 +1208,7 @@ function InternetTab({ chatId, active }: { chatId: string; active: boolean }) {
                 ))}
               </ul>
             ) : (
-              <p className="pf-muted">Ничего не установлено.</p>
+              <p className="pf-muted">Nothing is installed.</p>
             )}
           </div>
           <form
@@ -1229,7 +1229,7 @@ function InternetTab({ chatId, active }: { chatId: string; active: boolean }) {
           >
             <div className="pf-row">
               <label>
-                Реестр
+                Registry
                 <select
                   className="pf-input"
                   value={ecosystem}
@@ -1243,7 +1243,7 @@ function InternetTab({ chatId, active }: { chatId: string; active: boolean }) {
                 </select>
               </label>
               <label className="pf-grow">
-                Пакеты через пробел
+                Space-separated packages
                 <input
                   className="pf-input pf-mono"
                   value={toInstall}
@@ -1262,7 +1262,7 @@ function InternetTab({ chatId, active }: { chatId: string; active: boolean }) {
               className="primary pf-touch"
               disabled={busy || !toInstall.trim()}
             >
-              {busy ? "Установка…" : "Установить"}
+              {busy ? "Installing…" : "Install"}
             </button>
           </form>
           <button
@@ -1272,32 +1272,32 @@ function InternetTab({ chatId, active }: { chatId: string; active: boolean }) {
             onClick={() => {
               if (
                 window.confirm(
-                  "Сбросить все установленные пакеты песочницы? Их можно будет установить заново.",
+                  "Reset all installed sandbox packages? They can be installed again.",
                 )
               )
                 void act(() => api("platform/packages/reset", "POST", {}));
             }}
           >
-            <Trash2 size={16} /> Сбросить пакеты
+            <Trash2 size={16} /> Reset packages
           </button>
         </section>
       )}
 
       <section className="pf-card pf-stack">
         <div className="pf-row">
-          <h3 className="pf-grow">Журнал исходящего трафика</h3>
+          <h3 className="pf-grow">Egress traffic log</h3>
           <button
             type="button"
             className="pf-touch"
             disabled={busy}
-            aria-label="Обновить журнал"
+            aria-label="Refresh log"
             onClick={() => void load()}
           >
             <RefreshCw size={16} />
           </button>
         </div>
         {egress !== null && egress.length === 0 && (
-          <p className="pf-muted">Исходящих соединений ещё не было.</p>
+          <p className="pf-muted">No outgoing connections yet.</p>
         )}
         {(egress ?? []).map((item, i) => (
           <div className="pf-row pf-journal" key={i}>
@@ -1317,7 +1317,7 @@ function InternetTab({ chatId, active }: { chatId: string; active: boolean }) {
   );
 }
 
-/* ---------------- Здоровье ---------------- */
+/* ---------------- Health ---------------- */
 
 type HealthData = {
   ok: boolean;
@@ -1325,14 +1325,14 @@ type HealthData = {
   components: Record<string, { ok: boolean; detail?: string | null }>;
 };
 const COMPONENT_LABELS: Record<string, string> = {
-  db: "База данных",
+  db: "Database",
   redis: "Redis",
-  disk: "Диск",
-  runner: "Исполнитель задач",
-  runner_spool: "Очередь исполнителя",
-  sandbox: "Песочница",
-  egress: "Исходящий трафик",
-  egress_policy: "Политика исходящего трафика",
+  disk: "Disk",
+  runner: "Task runner",
+  runner_spool: "Runner queue",
+  sandbox: "Sandbox",
+  egress: "Egress traffic",
+  egress_policy: "Egress policy",
 };
 
 function HealthTab({ active }: { active: boolean }) {
@@ -1384,15 +1384,15 @@ function HealthTab({ active }: { active: boolean }) {
         <section className="pf-card pf-stack">
           <div className="pf-row">
             <h3 className="pf-grow">
-              {health.ok ? "✓ Сервер здоров" : "✗ Есть проблемы"}
+              {health.ok ? "✓ Server is healthy" : "✗ There are problems"}
             </h3>
             {health.version && (
-              <span className="pf-badge">версия {health.version}</span>
+              <span className="pf-badge">version {health.version}</span>
             )}
             <button
               type="button"
               className="pf-touch"
-              aria-label="Обновить состояние"
+              aria-label="Refresh status"
               onClick={() => void load()}
             >
               <RefreshCw size={16} />
@@ -1408,7 +1408,7 @@ function HealthTab({ active }: { active: boolean }) {
                 )}
               </span>
               <span className="pf-badge">
-                {comp.ok ? "Работает" : "Проблема"}
+                {comp.ok ? "Working" : "Problem"}
               </span>
             </div>
           ))}
@@ -1416,9 +1416,9 @@ function HealthTab({ active }: { active: boolean }) {
       )}
 
       <section className="pf-card pf-stack">
-        <h3>Резервная копия</h3>
+        <h3>Backup</h3>
         <p className="pf-muted">
-          Проверка целостности последней резервной копии без восстановления.
+          Integrity check of the latest backup without restoring it.
         </p>
         <button
           type="button"
@@ -1432,13 +1432,13 @@ function HealthTab({ active }: { active: boolean }) {
             )
           }
         >
-          {busy === "backup" ? "Проверяем…" : "Проверить копию"}
+          {busy === "backup" ? "Checking…" : "Verify backup"}
         </button>
         {backupResult !== undefined && <ResultView data={backupResult} />}
       </section>
 
       <section className="pf-card pf-stack">
-        <h3>Обновление</h3>
+        <h3>Update</h3>
         <button
           type="button"
           className="pf-touch"
@@ -1451,7 +1451,7 @@ function HealthTab({ active }: { active: boolean }) {
             )
           }
         >
-          {busy === "update-info" ? "Проверяем…" : "Проверить обновления"}
+          {busy === "update-info" ? "Checking…" : "Check for updates"}
         </button>
         {updateInfo !== undefined && <ResultView data={updateInfo} />}
         <button
@@ -1461,7 +1461,7 @@ function HealthTab({ active }: { active: boolean }) {
           onClick={() => {
             if (
               window.confirm(
-                "Подготовить сервер к обновлению (резервная копия и проверки)? Само обновление не запускается.",
+                "Prepare the server for an update (backup and checks)? The update itself is not started.",
               )
             )
               void run(
@@ -1471,7 +1471,7 @@ function HealthTab({ active }: { active: boolean }) {
               );
           }}
         >
-          {busy === "pre-update" ? "Готовим…" : "Подготовить к обновлению"}
+          {busy === "pre-update" ? "Preparing…" : "Prepare for update"}
         </button>
         {preUpdateResult !== undefined && <ResultView data={preUpdateResult} />}
       </section>
@@ -1479,14 +1479,14 @@ function HealthTab({ active }: { active: boolean }) {
   );
 }
 
-/* ---------------- Лист целиком ---------------- */
+/* ---------------- The whole sheet ---------------- */
 
 const TABS = [
-  { id: "terminal", label: "Терминал", icon: Terminal },
-  { id: "tasks", label: "Задачи", icon: ListChecks },
-  { id: "permissions", label: "Разрешения", icon: ShieldCheck },
-  { id: "internet", label: "Интернет", icon: Globe },
-  { id: "health", label: "Здоровье", icon: Activity },
+  { id: "terminal", label: "Terminal", icon: Terminal },
+  { id: "tasks", label: "Tasks", icon: ListChecks },
+  { id: "permissions", label: "Permissions", icon: ShieldCheck },
+  { id: "internet", label: "Internet", icon: Globe },
+  { id: "health", label: "Health", icon: Activity },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
 
@@ -1540,13 +1540,13 @@ export default function PlatformSheet({
     <Sheet
       open={open}
       onClose={onClose}
-      title="Платформа"
-      backLabel="Чат"
+      title="Platform"
+      backLabel="Chat"
       fullscreen
     >
       <style>{PF_CSS}</style>
       <div className="pf-root">
-        <div className="pf-tabs" role="group" aria-label="Разделы платформы">
+        <div className="pf-tabs" role="group" aria-label="Platform sections">
           {TABS.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -1558,8 +1558,8 @@ export default function PlatformSheet({
             </button>
           ))}
         </div>
-        {/* Вкладки не размонтируются: сессия терминала и логи переживают
-            переключения, поллинг работает только у активной вкладки. */}
+        {/* Tabs are not unmounted: the terminal session and logs survive
+            switching; polling runs only for the active tab. */}
         <div hidden={tab !== "terminal"}>
           <TerminalTab chatId={chatId} active={open && tab === "terminal"} />
         </div>

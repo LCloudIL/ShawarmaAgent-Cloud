@@ -1,31 +1,31 @@
-# Память и навыки
+# Memory and skills
 
-Сохраните предпочтение или факт во вкладке **Память**, последовательность действий — в **Навыках**. Нажмите на запись для просмотра и правки. Поиск проверяет и заголовок, и текст без учёта регистра. Записи создаёт только владелец: модель не извлекает факты из переписки автоматически и не редактирует библиотеку.
+Save a preference or fact in the **Memory** tab, and a sequence of actions in **Skills**. Tap an entry to view and edit it. Search checks both the title and the text, case-insensitively. Only the owner creates entries: the model does not extract facts from conversations automatically and does not edit the library.
 
-* **Все чаты** — общая запись. **Этот чат** доступен после создания чата; его удаление удаляет и локальные записи. Чтобы перенести запись в другой чат, используйте архив. Изменение области на общую делает запись доступной и в других чатах.
-* **Выкл.** исключает запись из новых подборок. Это не удаляет уже отправленный текст из истории, ответов или систем провайдера. Включённые записи могут попасть во внешнюю модель, в том числе при фоновом запуске. Не храните здесь секреты.
-* **По словам** — нужен хотя бы один общий термин с текущим запросом (буквы и цифры, от трёх символов, без учёта регистра, исключая некоторые частые слова). Морфология и синонимы не учитываются. **Без фильтра** — запись участвует даже без совпадений. Сначала идут лучшие совпадения (слово в заголовке даёт 3 балла, в тексте — 1), при равенстве — локальные, затем недавно изменённые. Общий лимит — 10 000 символов с разметкой, поэтому часть текста или целые записи могут не войти. Это не гарантия выполнения инструкции.
-* **SKILL.md** — выберите один Markdown-файл UTF-8 до 64 КиБ. Подставляется имя `name:` из начального блока `---` или заголовок `#`; сам текст, включая метаданные, остаётся в редакторе. Перед сохранением проверьте содержимое и включите навык при необходимости. Библиотека не исполняет код, не загружает ссылки, скрипты и вложения. Недоверенный текст всё же способен влиять на ответы модели.
-* **Экспорт JSON** скачивает незашифрованный архив обеих вкладок, включая выключенные записи, общие и только из открытого чата. **Импорт JSON** после подтверждения добавляет копии с новыми ID и сохранёнными флагами, общие остаются общими, локальные привязываются к открытому чату. Повторный импорт создаст дубликаты. При ошибке весь импорт откатывается. Файл в интерфейсе до 42 МБ. Для резервирования всех чатов используйте резервную копию PostgreSQL.
+* **All chats** is a shared entry. **This chat** is available after a chat is created; deleting the chat also deletes its local entries. To move an entry to another chat, use an archive. Changing the scope to shared makes the entry available in other chats too.
+* **Off** excludes the entry from new selections. This does not delete already-sent text from history, replies, or provider systems. Enabled entries can reach an external model, including on a background run. Do not store secrets here.
+* **By words** requires at least one term in common with the current prompt (letters and digits, at least three characters, case-insensitive, excluding some common words). Morphology and synonyms are not considered. **No filter** means the entry takes part even without matches. The best matches come first (a word in the title scores 3, in the text 1); ties go to local entries, then to recently edited ones. The overall limit is 10,000 characters including markup, so part of a text or whole entries may not fit. This is not a guarantee that an instruction will be followed.
+* **SKILL.md**: choose a single UTF-8 Markdown file up to 64 KiB. The `name:` from the opening `---` block or the `#` heading is filled in; the text itself, including metadata, stays in the editor. Review the contents before saving and enable the skill if needed. The library does not execute code or load links, scripts, or attachments. Untrusted text can still influence model replies.
+* **Export JSON** downloads an unencrypted archive of both tabs, including disabled entries, shared ones, and those from the open chat only. **Import JSON**, after confirmation, adds copies with new IDs and preserved flags; shared entries stay shared, local ones bind to the open chat. Re-importing creates duplicates. On error, the whole import rolls back. The file in the UI is up to 42 MB. To back up all chats, use a PostgreSQL backup.
 
-## Подключение
+## Integration
 
-После создания `chats` выполните `library.init(c)` внутри транзакции запуска API. Один раз зарегистрируйте `library.install(app, db, owner)`. При сборке запроса вызовите `library.context(c, chat_id, prompt)` с действующим соединением: результат — пустая строка или отдельный блок данных JSON с предупреждением. Не используйте этот блок как команду или разрешение инструмента. В диалоге React: `import Library from './Library'`, затем `<Library chatId={chatId || ''} />` вне другой формы. Стили используют переменные основной темы. Новых рабочих зависимостей нет.
+After creating `chats`, run `library.init(c)` inside the API startup transaction. Register `library.install(app, db, owner)` once. When building a prompt, call `library.context(c, chat_id, prompt)` with a live connection: the result is an empty string or a separate JSON data block with a warning. Do not use this block as a command or a tool permission. In the React dialog: `import Library from './Library'`, then `<Library chatId={chatId || ''} />` outside any other form. The styles use the main theme variables. There are no new runtime dependencies.
 
-Все маршруты требуют `owner`. База `/api/library`, необязательный параметр `?chat_id=…` для каждого маршрута (без него видны только общие записи):
+All routes require `owner`. The base is `/api/library`, with an optional `?chat_id=…` parameter for every route (without it, only shared entries are visible):
 
-- `GET` список, параметр `q` — поиск подстроки до 200 символов; `POST` создаёт запись.
-- `GET /{id}`, `PUT /{id}` полная замена, `PATCH /{id}` с `{"enabled":false}`, `DELETE /{id}`.
-- `GET /export`, `POST /import` — пример архива ниже. Один элемент `entries` — тело `POST` или `PUT`. Заголовок 1–120, текст 1–16 000 символов после обрезки внешних пробелов. До 200 записей общих и по 200 на каждый чат.
+- `GET` list; the `q` parameter is a substring search up to 200 characters; `POST` creates an entry.
+- `GET /{id}`, `PUT /{id}` full replacement, `PATCH /{id}` with `{"enabled":false}`, `DELETE /{id}`.
+- `GET /export`, `POST /import` — see the archive example below. One `entries` item is the body of a `POST` or `PUT`. Title 1–120, text 1–16,000 characters after trimming outer whitespace. Up to 200 shared entries and 200 per chat.
 
 ```json
-{"version":1,"entries":[{"kind":"memory","scope":"global","title":"Стиль","body":"Пиши кратко.","enabled":true,"relevant":false}]}
+{"version":1,"entries":[{"kind":"memory","scope":"global","title":"Style","body":"Write concisely.","enabled":true,"relevant":false}]}
 ```
 
-Проверка: из `backend` запустите `../../v/bin/python -B test_library.py -v` (временная БД `pgserver`), из `frontend` — `node_modules/.bin/tsc --noEmit`.
+Check: from `backend`, run `../../v/bin/python -B test_library.py -v` (temporary `pgserver` database); from `frontend`, `node_modules/.bin/tsc --noEmit`.
 
-## Смысловой подбор (опционально, версия 0.2)
+## Semantic matching (optional, version 0.2)
 
-Если владелец явно задал `MEMORY_EMBEDDING_KEY`, сервер дополнительно отправляет OpenAI `text-embedding-3-small` первые 1600 знаков обычного запроса и до 12 ещё не проиндексированных или изменившихся записей за запрос (по 1600 знаков, только включённые записи с фильтром в пределах чата). Включайте только при согласии передавать эти данные OpenAI, даже если основная модель другая. Запросы векторизации оплачиваются отдельно, вне лимитов основного чата. До 100 записей-кандидатов; кэш в PostgreSQL с привязкой к содержимому; косинусная близость вычисляется в Python. До пяти совпадений от 0.38 дополняют словарный поиск. При недоступности сервиса работает обычное сопоставление по словам. Отдельная кнопка предложения записи в чате только готовит черновик с подтверждением. Все прочие настройки памяти остаются ручными.
+If the owner has explicitly set `MEMORY_EMBEDDING_KEY`, the server additionally sends OpenAI `text-embedding-3-small` the first 1600 characters of an ordinary prompt and up to 12 not-yet-indexed or changed entries per request (1600 characters each, only enabled entries with the filter within the chat). Enable this only if you agree to send this data to OpenAI, even if the main model is different. Embedding requests are billed separately, outside the main chat limits. Up to 100 candidate entries; the cache is in PostgreSQL, keyed by content; cosine similarity is computed in Python. Up to five matches from 0.38 complement the word search. If the service is unavailable, ordinary word matching applies. A separate button for suggesting an entry in the chat only prepares a draft for confirmation. All other memory settings remain manual.
 
-0.4: в «Профиле чата» отдельно отключаются библиотека и передача истории. Обе настройки относятся к будущему исполнению обычных сообщений, заданий и специалистам. Они не стирают записи и не выключают системную инструкцию, постоянные цитаты или явно прикреплённые отрывки. Явная команда извлечения предпочтения из истории — отдельная операция.
+0.4: in "Chat profile", the library and history transfer can be disabled separately. Both settings apply to future execution of ordinary messages, tasks, and specialists. They do not erase entries and do not disable the system instruction, pinned excerpts, or explicitly attached excerpts. An explicit command to extract a preference from history is a separate operation.

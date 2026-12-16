@@ -29,14 +29,14 @@ type State = {
   }[];
 };
 const status: Record<string, string> = {
-  queued: "В очереди",
-  running: "В работе",
-  done: "Готово",
-  failed: "Ошибка",
-  cancelled: "Отменено",
+  queued: "Queued",
+  running: "Running",
+  done: "Done",
+  failed: "Error",
+  cancelled: "Cancelled",
 };
 const stamp = (iso: string) =>
-  new Date(iso).toLocaleString("ru-RU", {
+  new Date(iso).toLocaleString("en-US", {
     dateStyle: "short",
     timeStyle: "short",
   });
@@ -62,13 +62,13 @@ async function api(method = "GET", id = "", body?: object) {
     throw Error(
       typeof data?.detail === "string"
         ? data.detail
-        : "Не удалось получить ответ сервера",
+        : "Failed to get a response from the server",
     );
   return data;
 }
 const message = (e: unknown) =>
   e instanceof TypeError || e instanceof DOMException
-    ? "Проверьте соединение с сервером"
+    ? "Check your connection to the server"
     : String((e as Error).message);
 
 export default function Automations({ chatId }: { chatId: string }) {
@@ -78,7 +78,7 @@ export default function Automations({ chatId }: { chatId: string }) {
   const [error, setError] = useState("");
   const [network, setNetwork] = useState("");
   const [busy, setBusy] = useState(false);
-  const [tab, setTab] = useState("Правила");
+  const [tab, setTab] = useState("Rules");
   const version = useRef(0);
   async function refresh() {
     const seq = ++version.current;
@@ -109,7 +109,7 @@ export default function Automations({ chatId }: { chatId: string }) {
     setError("");
     try {
       await api(method, id, body);
-      setTab("Правила");
+      setTab("Rules");
       await refresh();
     } catch (e) {
       setError(message(e));
@@ -118,11 +118,11 @@ export default function Automations({ chatId }: { chatId: string }) {
     }
   }
   const title = (id: string) =>
-    state?.chats.find((c) => c.id === id)?.title || "Чат";
+    state?.chats.find((c) => c.id === id)?.title || "Chat";
   return (
     <div className="auto-panel" aria-busy={busy}>
       <div className="au-tabs">
-        {["Правила", "Создать", "Журнал"].map((t) => (
+        {["Rules", "Create", "Log"].map((t) => (
           <button
             type="button"
             key={t}
@@ -137,11 +137,11 @@ export default function Automations({ chatId }: { chatId: string }) {
         ))}
       </div>
       {(network || error) && <div role="alert">{network || error}</div>}
-      {!state && !network && <p>Загрузка…</p>}
+      {!state && !network && <p>Loading…</p>}
       {state &&
-        tab === "Создать" &&
+        tab === "Create" &&
         (!target ? (
-          <p>Сначала отправьте сообщение в новый чат.</p>
+          <p>First send a message in a new chat.</p>
         ) : (
           <form
             onSubmit={(e) => {
@@ -168,7 +168,7 @@ export default function Automations({ chatId }: { chatId: string }) {
             }}
           >
             <label>
-              Чат для задания
+              Chat for the task
               <select
                 value={target}
                 onChange={(e) => setTarget(e.target.value)}
@@ -181,24 +181,24 @@ export default function Automations({ chatId }: { chatId: string }) {
               </select>
             </label>
             <label>
-              Когда запускать
+              When to run
               <select
                 value={Number(chain)}
                 onChange={(e) => setChain(e.target.value === "1")}
               >
-                <option value="0">По расписанию · cron</option>
-                <option value="1">После успешного ответа в другом чате</option>
+                <option value="0">On a schedule · cron</option>
+                <option value="1">After a successful response in another chat</option>
               </select>
             </label>
             {chain ? (
               <>
                 <label>
-                  Исходный чат
+                  Source chat
                   <select required name="source" key={target} defaultValue="">
                     <option value="" disabled>
                       {state.chats.length > 1
-                        ? "Выберите чат"
-                        : "Нужен второй чат"}
+                        ? "Choose a chat"
+                        : "A second chat is required"}
                     </option>
                     {state.chats
                       .filter((c) => c.id !== target)
@@ -211,15 +211,15 @@ export default function Automations({ chatId }: { chatId: string }) {
                 </label>
                 <label className="au-check">
                   <input type="checkbox" name="forward" />
-                  Добавить ответ в конец или вместо {"{{result}}"} (до 16 000
-                  знаков)
+                  Append the response or substitute it for {"{{result}}"} (up to 16,000
+                  characters)
                 </label>
               </>
             ) : (
               <>
                 <div className="au-pair">
                   <label>
-                    Выражение cron
+                    Cron expression
                     <input
                       required
                       name="cron"
@@ -228,7 +228,7 @@ export default function Automations({ chatId }: { chatId: string }) {
                     />
                   </label>
                   <label>
-                    Часовой пояс IANA
+                    IANA time zone
                     <input
                       required
                       name="tz"
@@ -244,74 +244,74 @@ export default function Automations({ chatId }: { chatId: string }) {
                   ))}
                 </datalist>
                 <small>
-                  Минута · час · день месяца · месяц · день недели (0 и 7 — вс).
-                  Например, 0 9 * * 1-5 — в 09:00 по будням.
+                  Minute · hour · day of month · month · day of week (0 and 7 are Sunday).
+                  For example, 0 9 * * 1-5 is 09:00 on weekdays.
                 </small>
               </>
             )}
             <label>
-              Задание
+              Task
               <textarea
                 name="prompt"
                 required
                 rows={3}
                 maxLength={16000}
-                placeholder="Подготовь утренний отчёт…"
+                placeholder="Prepare the morning report…"
               />
             </label>
             <label>
-              Период в местном времени · необязательно
+              Period in local time · optional
               <div className="au-pair">
-                <input type="datetime-local" name="start" aria-label="Начало" />
+                <input type="datetime-local" name="start" aria-label="Start" />
                 <input
                   type="datetime-local"
                   name="end"
-                  aria-label="Окончание"
+                  aria-label="End"
                 />
               </div>
             </label>
             {!chain && (
               <label className="au-check">
                 <input type="checkbox" name="skip" />
-                Пропускать запуски с задержкой более 30 минут
+                Skip runs delayed by more than 30 minutes
               </label>
             )}
             <label>
-              Всего запусков
+              Total runs
               <input
                 name="count"
                 type="number"
                 min="1"
                 max="1000000"
-                placeholder="Без ограничения"
+                placeholder="No limit"
               />
             </label>
             <button disabled={busy} className="primary">
-              Создать правило
+              Create rule
             </button>
           </form>
         ))}
-      {state && tab === "Правила" && (
+      {state && tab === "Rules" && (
         <>
           {!state.rules.length ? (
             <p>
-              Правил пока нет. Нажмите «Создать», чтобы настроить расписание или
-              связать чаты.
+              No rules yet. Tap "Create" to set up a schedule or
+              link chats.
             </p>
           ) : (
-            <small>Все чаты · время запуска на устройстве ({local})</small>
+            <small>All chats · run time on this device ({local})</small>
           )}
           {state.rules.map((r) => (
             <div key={r.id} className="au-item">
               <div className="au-row">
                 <b>
                   {r.remaining === 0
-                    ? "Завершено"
+                    ? "Completed"
                     : r.paused
-                      ? "На паузе"
+                      ? "Paused"
                       : r.next_at
                         ? stamp(r.next_at)
-                        : "Ждёт ответа"}
+                        : "Waiting for a response"}
                 </b>
                 {r.cron && !r.paused && r.remaining !== 0 && (
                   <button
@@ -319,20 +319,20 @@ export default function Automations({ chatId }: { chatId: string }) {
                     onClick={() => {
                       if (
                         confirm(
-                          "Создать дополнительное задание без изменения счётчика и расписания?",
+                          "Create an extra task without changing the counter or schedule?",
                         )
                       )
                         void change("POST", r.id + "/run");
                     }}
                   >
-                    Сейчас
+                    Now
                   </button>
                 )}
                 {r.remaining !== 0 && (
                   <button
                     type="button"
                     disabled={busy}
-                    aria-label={r.paused ? "Возобновить" : "Приостановить"}
+                    aria-label={r.paused ? "Resume" : "Pause"}
                     onClick={() =>
                       void change("PATCH", r.id, { paused: !r.paused })
                     }
@@ -342,12 +342,12 @@ export default function Automations({ chatId }: { chatId: string }) {
                 )}
                 <button
                   type="button"
-                  aria-label="Удалить правило"
+                  aria-label="Delete rule"
                   disabled={busy}
                   onClick={() => {
                     if (
                       confirm(
-                        "Удалить правило? Уже созданные задания останутся.",
+                        "Delete this rule? Tasks already created will remain.",
                       )
                     )
                       void change("DELETE", r.id);
@@ -359,16 +359,16 @@ export default function Automations({ chatId }: { chatId: string }) {
               <small>
                 {r.source_id
                   ? title(r.source_id) +
-                    (r.forward_result ? " (с ответом)" : "")
+                    (r.forward_result ? " (with response)" : "")
                   : r.cron + " · " + r.tz}{" "}
                 → {title(r.chat_id)}
-                {r.remaining !== null && ` · Осталось: ${r.remaining}`}
+                {r.remaining !== null && ` · Remaining: ${r.remaining}`}
               </small>
               {(r.starts_at || r.ends_at) && (
                 <small>
                   {" "}
-                  {r.starts_at && "С " + stamp(r.starts_at)}{" "}
-                  {r.ends_at && "до " + stamp(r.ends_at)}
+                  {r.starts_at && "From " + stamp(r.starts_at)}{" "}
+                  {r.ends_at && "to " + stamp(r.ends_at)}
                 </small>
               )}
               <p>{r.prompt}</p>
@@ -376,12 +376,12 @@ export default function Automations({ chatId }: { chatId: string }) {
           ))}
         </>
       )}
-      {state && tab === "Журнал" && (
+      {state && tab === "Log" && (
         <>
           <small>
             {state.runs.length
-              ? `Последние 100 запусков · ${local}`
-              : "Запусков пока нет."}
+              ? `Last 100 runs · ${local}`
+              : "No runs yet."}
           </small>
           {state.runs.map((r) => (
             <div className="au-item" key={r.job_id}>

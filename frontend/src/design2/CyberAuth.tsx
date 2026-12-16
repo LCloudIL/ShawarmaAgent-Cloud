@@ -41,26 +41,26 @@ export default function CyberAuth({
           <div className="d2s-brand">
             <i aria-hidden="true" /> ShawarmaAgent CLOUD
           </div>
-          <h1>{setup ? "Настройка входа" : "Вход"}</h1>
+          <h1>{setup ? "Sign-in setup" : "Sign in"}</h1>
         </header>
         {setup && setupData && (
           <section className="d2s-secret">
-            Отсканируйте QR-код в приложении для аутентификации или введите ключ
-            вручную.
+            Scan the QR code in your authenticator app or enter the key
+            manually.
             <img
               src={setupData.qr}
-              alt="QR-код для приложения-аутентификатора"
+              alt="QR code for the authenticator app"
             />
             <code>{setupData.secret}</code>
           </section>
         )}
         <label>
-          Пароль владельца
+          Owner password
           <input
             id="cyber-pass"
             name="password"
             type="password"
-            placeholder="Пароль"
+            placeholder="Password"
             required
             autoComplete="current-password"
             value={password}
@@ -68,7 +68,7 @@ export default function CyberAuth({
           />
         </label>
         <label>
-          Код из приложения-аутентификатора
+          Code from the authenticator app
           <input
             id="cyber-totp"
             name="code"
@@ -91,7 +91,7 @@ export default function CyberAuth({
               checked={remember}
               onChange={(e) => setRemember(e.target.checked)}
             />
-            Запомнить устройство на 30 дней
+            Remember this device for 30 days
           </label>
         )}
         {error && (
@@ -100,7 +100,7 @@ export default function CyberAuth({
           </div>
         )}
         <button className="d2s-primary" disabled={busy} type="submit">
-          {busy ? "Проверка…" : setup ? "Подтвердить и активировать" : "Войти"}
+          {busy ? "Verifying…" : setup ? "Confirm and activate" : "Sign in"}
         </button>
         {!setup && passkeyAvailable && (
           <button
@@ -110,7 +110,7 @@ export default function CyberAuth({
             disabled={busy}
             onClick={onPasskey}
           >
-            <Fingerprint aria-hidden="true" /> Войти по Face ID / Passkey
+            <Fingerprint aria-hidden="true" /> Sign in with Face ID / Passkey
           </button>
         )}
       </form>

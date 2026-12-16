@@ -19,7 +19,7 @@ def enabled(name):
 
 def call(name, action, body=None):
     if not enabled(name):
-        raise Unavailable("Профиль подписки не установлен на сервере.")
+        raise Unavailable("The subscription profile is not installed on the server.")
     try:
         with httpx.Client(
             timeout=httpx.Timeout(150 if action == "generate" else 25, connect=3),
@@ -35,7 +35,7 @@ def call(name, action, body=None):
             return result
     except (ValueError, httpx.HTTPError):
         raise Unavailable(
-            "Сервис подписки не ответил. Проверьте вход, модель и доступную квоту. Автоматического переключения на платный API нет."
+            "The subscription service did not respond. Check your sign-in, model, and available quota. There is no automatic switch to a paid API."
         ) from None
 
 
@@ -65,18 +65,18 @@ def status(name):
 def generate(name, model, messages):
     if any(m.get("image") for m in messages):
         raise Unavailable(
-            "В профиле подписки доступен текст. Уберите фото или выберите API с поддержкой изображений."
+            "Only text is available in the subscription profile. Remove the photo or choose an API with image support."
         )
     if not isinstance(model, str) or not re.fullmatch(
         r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}", model
     ):
-        raise Unavailable("Уточните модель подписки.")
+        raise Unavailable("Specify the subscription model.")
     clean = [dict(role=m["role"], content=m["content"]) for m in messages]
     if sum(len(m["content"]) for m in clean) > 90000:
-        raise Unavailable("Сократите запрос и подключённые фрагменты.")
+        raise Unavailable("Shorten the request and the attached fragments.")
     result = call(name, "generate", {"model": model, "messages": clean}).get("text")
     if not isinstance(result, str) or not result.strip():
-        raise Unavailable("Подписка не вернула текст.")
+        raise Unavailable("The subscription returned no text.")
     return result[:50000]
 
 
@@ -104,7 +104,7 @@ def install(app, db, owner):
             return {"authorizationUrl": page}
         except (Unavailable, TypeError, ValueError):
             raise HTTPException(
-                503, "Вход недоступен. Проверьте настройки Sign in with ChatGPT."
+                503, "Sign-in is unavailable. Check the Sign in with ChatGPT settings."
             ) from None
 
     @app.get("/api/subscriptions/chatgpt/models")
@@ -118,7 +118,7 @@ def install(app, db, owner):
             ][:100]
         except (Unavailable, TypeError, KeyError):
             raise HTTPException(
-                503, "Обновите авторизацию или проверьте права доступа к подписке."
+                503, "Refresh your authorization or check your subscription access rights."
             ) from None
 
     @app.post("/api/subscriptions/{name}/logout")
@@ -129,4 +129,4 @@ def install(app, db, owner):
                 raise ValueError()
             return {"ok": True, "revoked": r.get("revoked")}
         except (Unavailable, ValueError):
-            raise HTTPException(503, "Не удалось подтвердить выход.") from None
+            raise HTTPException(503, "Could not confirm sign-out.") from None

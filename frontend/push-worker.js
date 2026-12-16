@@ -1,17 +1,17 @@
 self.addEventListener("push", (event) => {
   const status = event.data?.text();
   const bodies = {
-    done: "Задача завершена.",
-    failed: "Не удалось завершить задачу.",
-    task_done: "Долгая задача завершена.",
-    task_failed: "Долгая задача завершилась с ошибкой.",
-    service_down: "Сервис 24/7 упал и перезапускается.",
-    approval: "Требуется подтверждение действия.",
-    health: "Проверка здоровья нашла проблему.",
+    done: "Task completed.",
+    failed: "Failed to complete the task.",
+    task_done: "Long task completed.",
+    task_failed: "Long task failed with an error.",
+    service_down: "The 24/7 service crashed and is restarting.",
+    approval: "Action approval required.",
+    health: "Health check found a problem.",
   };
-  const body = bodies[status] || "Откройте приложение.";
+  const body = bodies[status] || "Open the app.";
   event.waitUntil(
-    self.registration.showNotification("Уведомление о задаче", {
+    self.registration.showNotification("Task notification", {
       body,
       icon: "/icon-192.png",
     }),

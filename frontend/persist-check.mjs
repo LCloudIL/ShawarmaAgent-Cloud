@@ -28,13 +28,13 @@ try {
   await p.locator("input[name=password]").fill(process.env.APP_PASSWORD);
   await p.locator("input[name=code]").fill(process.env.TEST_OTP);
   await p.locator("input[name=remember]").check();
-  await p.getByText("Войти", { exact: true }).click();
-  await p.getByLabel("Настроить чат", { exact: true }).waitFor();
+  await p.getByText("Sign in", { exact: true }).click();
+  await p.getByLabel("Configure chat", { exact: true }).waitFor();
   await ctx.close();
   p = await visit();
-  await p.getByLabel("Настроить чат", { exact: true }).waitFor();
-  await p.getByLabel("Меню", { exact: true }).click();
-  await p.getByLabel("Выйти", { exact: true }).click();
+  await p.getByLabel("Configure chat", { exact: true }).waitFor();
+  await p.getByLabel("Menu", { exact: true }).click();
+  await p.getByLabel("Sign out", { exact: true }).click();
   await p.locator("input[name=code]").waitFor();
   await ctx.close();
   p = await visit();

@@ -1,47 +1,47 @@
-# Безопасность
+# Security
 
-ShawarmaAgent Cloud — однопользовательский сервер: одна установка, один
-владелец, публичный HTTPS-адрес на вашем домене. Репозиторий может быть
-приватным, но сайт от этого приватным не становится.
+ShawarmaAgent Cloud is a single-user server: one installation, one
+owner, a public HTTPS address on your domain. The repository may be
+private, but that does not make the site private.
 
-## Модель угроз коротко
+## Threat model in brief
 
-- Вход защищён паролем (`APP_PASSWORD`) **и** TOTP; опционально — Passkeys.
-  Утечка одного фактора не должна давать доступ, утечка обоих — даёт полный.
-- Секреты: `.env` (0600), `secrets/owner_totp` (0400, только API), ключи
-  провайдеров в зашифрованном хранилище (AES-256-GCM, ключ выводится из
-  `SECRET_KEY`). Администратор хоста и Docker имеют доступ к переменным
-  контейнеров — не публикуйте `docker inspect`, полный `compose config` и
-  необработанные журналы.
-- Код агента выполняется в gVisor-песочнице (read-only root, без прямого
-  интернета, выход только через аутентифицированный egress-прокси по режимам
-  off / packages / approval / full). Браузер агента ограничен политикой
-  `BROWSER_POLICY` и SSRF-защитой от приватных сетей. Это снижает риск, но не
-  отменяет его: не давайте агенту недоверенный код и личные аккаунты без
-  необходимости, используйте карточки подтверждений.
-- Данные чатов уходят выбранным AI-провайдерам по их условиям. Сторонний
-  `AI_BASE_URL` получает ключ и содержимое запросов — подключайте только
-  доверенные адреса.
+- Sign-in is protected by a password (`APP_PASSWORD`) **and** TOTP; optionally, Passkeys.
+  A leak of one factor should not give access; a leak of both gives full access.
+- Secrets: `.env` (0600), `secrets/owner_totp` (0400, API only), provider keys
+  in encrypted storage (AES-256-GCM, the key is derived from
+  `SECRET_KEY`). The host administrator and Docker have access to container
+  variables — do not publish `docker inspect`, the full `compose config`, or
+  raw logs.
+- Agent code runs in a gVisor sandbox (read-only root, no direct
+  internet, egress only through the authenticated egress proxy in the modes
+  off / packages / approval / full). The agent browser is limited by the
+  `BROWSER_POLICY` policy and SSRF protection against private networks. This reduces the risk but does not
+  eliminate it: do not give the agent untrusted code and personal accounts without
+  need; use approval cards.
+- Chat data goes to the chosen AI providers under their terms. A third-party
+  `AI_BASE_URL` receives the key and the contents of requests — connect only
+  trusted addresses.
 
-## Правила эксплуатации
+## Operating rules
 
-1. Не коммитьте `.env`, `secrets/`, резервные копии и журналы; `.gitignore`
-   уже закрывает типовые пути, но проверяйте `git status` перед коммитом.
-2. Уникальный пароль в менеджере паролей, TOTP на личном устройстве,
-   «запомнить устройство» — только на личном телефоне.
-3. Обновляйте Ubuntu, Docker и образы; следите за свободным местом.
-4. Зашифрованные резервные копии вне сервера + проверенное восстановление
-   ([RECOVERY.md](RECOVERY.md)). Отдельно храните копию `.env` и `owner_totp`:
-   без них восстановление может быть невозможно.
-5. Не открывайте наружу PostgreSQL, Redis, API и Docker; публично нужен только
+1. Do not commit `.env`, `secrets/`, backups, or logs; `.gitignore`
+   already covers the typical paths, but check `git status` before committing.
+2. A unique password in a password manager, TOTP on a personal device,
+   "remember this device" only on a personal phone.
+3. Update Ubuntu, Docker, and images; watch free space.
+4. Encrypted backups off the server plus a verified restore
+   ([RECOVERY.md](RECOVERY.md)). Keep a copy of `.env` and `owner_totp` separately:
+   without them, recovery may be impossible.
+5. Do not expose PostgreSQL, Redis, the API, or Docker externally; publicly, only
    TCP/UDP 443.
-6. При подозрении на утечку: смените `APP_PASSWORD` и `SECRET_KEY`,
-   перепривяжите TOTP ([AUTH.md](AUTH.md)), отзовите ключи провайдеров и
-   завершите чужие сеансы в «Студия → Устройства».
+6. If you suspect a leak: change `APP_PASSWORD` and `SECRET_KEY`,
+   re-bind TOTP ([AUTH.md](AUTH.md)), revoke provider keys, and
+   end other sessions in "Studio → Devices".
 
-## Сообщение об уязвимости
+## Reporting a vulnerability
 
-Не публикуйте детали уязвимости и секреты в открытых issue. Свяжитесь с
-мейнтейнером приватно через канал, указанный в репозитории, и приложите:
-версию, шаги воспроизведения на тестовой установке и оценку влияния. Не
-проверяйте уязвимости на чужих установках.
+Do not publish vulnerability details or secrets in public issues. Contact the
+maintainer privately through the channel indicated in the repository, and include:
+the version, reproduction steps on a test installation, and an impact assessment. Do not
+test vulnerabilities on other people's installations.

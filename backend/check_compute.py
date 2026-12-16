@@ -25,7 +25,7 @@ def verify():
             "const fs = require('node:fs'); fs.copyFileSync('input.txt','result.txt');",
         ),
     ]
-    raw = base64.b64encode("Київ 425\n".encode()).decode()
+    raw = base64.b64encode("Café 425\n".encode()).decode()
     for lang, code in cases:
         spec = dict(
             language=lang, code=code, inputs={"input.txt": raw}, outputs=["result.txt"]
@@ -34,8 +34,8 @@ def verify():
         if rc or files.get("result.txt") != raw:
             raise SystemExit("FAIL: " + lang)
         print("PASS:", lang, flush=True)
-    result = inbox.csv_recipe("Товар;Цена\nЧай;42,50\nВода;4,25\n".encode())
-    if "Сумма: 46.75" not in result:
+    result = inbox.csv_recipe("Item;Price\nTea;42,50\nWater;4,25\n".encode())
+    if "Total: 46.75" not in result:
         raise SystemExit("FAIL: CSV")
     print("PASS: CSV recipe", flush=True)
     # Cross both the old 8 s guest budget and 30 s worker IPC budget.

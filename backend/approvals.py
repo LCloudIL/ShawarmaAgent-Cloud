@@ -72,7 +72,7 @@ def _job(c, cid, jid):
         cid=cid,
     ).scalar()
     if result is None:
-        raise HTTPException(404, "Готовый ответ не найден.")
+        raise HTTPException(404, "Prepared reply not found.")
     return result
 
 
@@ -84,7 +84,7 @@ def create_draft(c, cid, body) -> str:
 def _create(c, cid, body, job):
     config = _config()
     if not config:
-        raise HTTPException(409, "Личный чат Telegram не настроен на сервере.")
+        raise HTTPException(409, "The personal Telegram chat is not configured on the server.")
     if (
         not isinstance(body, str)
         or not body.strip()
@@ -97,14 +97,14 @@ def _create(c, cid, body, job):
     ):
         raise HTTPException(
             422,
-            "Проверьте текст: от 1 до 4096 знаков, без управляющих кодов и токена бота.",
+            "Check the text: 1 to 4,096 characters, without control codes or the bot token.",
         )
     # Serialize creation and the duplicate check within a chat.
     if not q(c, "SELECT 1 FROM chats WHERE id=:cid FOR UPDATE", cid=cid).first():
-        raise HTTPException(404, "Чат не найден.")
+        raise HTTPException(404, "Chat not found.")
     if job is not None and body not in _job(c, cid, job):
         raise HTTPException(
-            422, "Выберите точный фрагмент ответа или создайте свой текст."
+            422, "Choose an exact fragment of the reply or create your own text."
         )
     now = q(c, "SELECT clock_timestamp()").scalar_one()
     count, duplicate = q(
@@ -120,10 +120,10 @@ def _create(c, cid, body, job):
     if duplicate:
         raise HTTPException(
             409,
-            "Такой текст уже ожидает решения или результат отправки неизвестен. Проверьте журнал и Telegram.",
+            "This text is already awaiting a decision or the send result is unknown. Check the log and Telegram.",
         )
     if count >= 20:
-        raise HTTPException(409, "Сначала разберите ожидающие запросы (лимит 20).")
+        raise HTTPException(409, "First handle the pending requests (limit 20).")
     aid = uuid4().hex
     expires = now + timedelta(minutes=15)
     q(
@@ -191,14 +191,14 @@ def _claim(c, cid, aid, decision, config):
         aid=aid,
     ).first()
     if row is None:
-        raise HTTPException(404, "Запрос не найден.")
+        raise HTTPException(404, "Request not found.")
     if row.state != "pending" or not hmac.compare_digest(row.seal, decision.seal):
         raise HTTPException(
-            409, "Решение уже принято или версия не совпадает. Обновите журнал."
+            409, "A decision has already been made or the version does not match. Refresh the log."
         )
     if decision.consent and not _matches(config, row):
         raise HTTPException(
-            409, "Настройки или запрос изменились. Создайте новый запрос."
+            409, "Settings or the request have changed. Create a new request."
         )
     # Recheck time after waiting for the row lock. A committed approval is
     # already terminal, even on process death before/during the HTTP call.
@@ -209,7 +209,7 @@ def _claim(c, cid, aid, decision, config):
         aid=aid,
         state="unknown" if decision.consent else "rejected",
     ).first():
-        raise HTTPException(409, "Срок подтверждения истёк.")
+        raise HTTPException(409, "The approval period has expired.")
     return row.body
 
 
@@ -274,7 +274,7 @@ def install(app, db, owner):
     @api.post("/{aid}/reject")
     def reject(cid: str, aid: str, decision: Decision):
         if decision.consent:
-            raise HTTPException(422, "Для отклонения не требуется согласие.")
+            raise HTTPException(422, "Consent is not required to reject.")
         with db.begin() as c:
             _claim(c, cid, aid, decision, None)
         return {"status": "rejected"}
@@ -282,7 +282,7 @@ def install(app, db, owner):
     @api.post("/{aid}/confirm")
     def confirm(cid: str, aid: str, decision: Decision):
         if not decision.consent:
-            raise HTTPException(422, "Требуется явное согласие на отправку.")
+            raise HTTPException(422, "Explicit consent to send is required.")
         config = _config()
         with db.begin() as c:
             body = _claim(c, cid, aid, decision, config)

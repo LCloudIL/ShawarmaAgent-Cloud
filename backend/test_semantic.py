@@ -31,12 +31,12 @@ def test_rank_cache_and_scope(monkeypatch):
                 library.init(c)
                 c.execute(
                     text(
-                        "INSERT INTO library_entries(id,chat_id,kind,title,body,enabled,relevant) VALUES ('1','a','memory','Автор','Толстой',true,true)"
+                        "INSERT INTO library_entries(id,chat_id,kind,title,body,enabled,relevant) VALUES ('1','a','memory','Author','Tolstoy',true,true)"
                     )
                 )
                 assert not library.context(c, "b", "books") and not calls
-                assert "Толстой" in library.context(c, "a", "books")
-                assert "Толстой" in library.context(c, "a", "reading")
+                assert "Tolstoy" in library.context(c, "a", "books")
+                assert "Tolstoy" in library.context(c, "a", "reading")
                 assert list(map(len, calls)) == [2, 1]
         finally:
             db.dispose()

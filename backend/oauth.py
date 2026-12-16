@@ -151,7 +151,7 @@ def _lock_for(conn_id: str) -> Lock:
 
 def start(c, kind: str, *, provider_id: str = "", label: str = "") -> dict:
     if kind not in OAUTH_CONFIG or OAUTH_CONFIG[kind]["flow"] != "pkce":
-        raise HTTPException(422, f"Провайдер {kind} не использует PKCE OAuth.")
+        raise HTTPException(422, f"Provider {kind} does not use PKCE OAuth.")
     cfg = OAUTH_CONFIG[kind]
     state = secrets.token_urlsafe(24)
     verifier, challenge = _pkce_pair()
@@ -287,7 +287,7 @@ def callback(c, state: str, code: str) -> dict:
         s=state,
     ).first()
     if not row:
-        raise HTTPException(400, "Сессия OAuth истекла или недействительна.")
+        raise HTTPException(400, "OAuth session expired or is invalid.")
     kind = row.kind
     cfg = OAUTH_CONFIG[kind]
     q(c, "DELETE FROM oauth_pending WHERE state=:s", s=state)
@@ -312,15 +312,15 @@ def callback(c, state: str, code: str) -> dict:
             timeout=20.0,
         )
     except httpx.HTTPError:
-        raise HTTPException(502, "Не удалось обменять код OAuth на токен.") from None
+        raise HTTPException(502, "Could not exchange the OAuth code for a token.") from None
     if not resp.is_success:
         raise HTTPException(
-            502, f"Провайдер OAuth отклонил обмен кода: HTTP {resp.status_code}"
+            502, f"OAuth provider rejected the code exchange: HTTP {resp.status_code}"
         )
     data = resp.json()
     token = data.get("access_token") or data.get("key") or ""
     if not token:
-        raise HTTPException(502, "Провайдер OAuth не вернул токен доступа.")
+        raise HTTPException(502, "OAuth provider did not return an access token.")
     return _store_oauth_connection(
         c,
         kind=kind,
@@ -334,7 +334,7 @@ def callback(c, state: str, code: str) -> dict:
 
 def device_start(c, kind: str, *, provider_id: str = "", label: str = "") -> dict:
     if kind not in OAUTH_CONFIG or OAUTH_CONFIG[kind]["flow"] != "device":
-        raise HTTPException(422, f"Провайдер {kind} не использует Device Flow.")
+        raise HTTPException(422, f"Provider {kind} does not use Device Flow.")
     cfg = OAUTH_CONFIG[kind]
     try:
         resp = httpx.post(
@@ -344,9 +344,9 @@ def device_start(c, kind: str, *, provider_id: str = "", label: str = "") -> dic
             timeout=20.0,
         )
     except httpx.HTTPError:
-        raise HTTPException(502, "Не удалось запросить код устройства.") from None
+        raise HTTPException(502, "Could not request a device code.") from None
     if not resp.is_success:
-        raise HTTPException(502, f"Ошибка запуска Device Flow: HTTP {resp.status_code}")
+        raise HTTPException(502, f"Device Flow start error: HTTP {resp.status_code}")
     data = resp.json()
     device_code = data.get("device_code") or ""
     user_code = data.get("user_code") or ""
@@ -354,7 +354,7 @@ def device_start(c, kind: str, *, provider_id: str = "", label: str = "") -> dic
     interval = int(data.get("interval") or 5)
     expires_in = min(int(data.get("expires_in") or 600), 900)
     if not device_code or not user_code:
-        raise HTTPException(502, "Неполный ответ Device Flow.")
+        raise HTTPException(502, "Incomplete Device Flow response.")
     state = secrets.token_urlsafe(24)
     q(c, "DELETE FROM oauth_pending WHERE expires_at < now()")
     q(
@@ -387,7 +387,7 @@ def device_poll(c, kind: str, state: str) -> dict:
         k=kind,
     ).first()
     if not row:
-        raise HTTPException(400, "Сессия входа истекла. Запустите вход заново.")
+        raise HTTPException(400, "Sign-in session expired. Start sign-in again.")
     cfg = OAUTH_CONFIG[kind]
     try:
         resp = httpx.post(
@@ -401,7 +401,7 @@ def device_poll(c, kind: str, state: str) -> dict:
             timeout=20.0,
         )
     except httpx.HTTPError:
-        raise HTTPException(502, "Сбой опроса Device Flow.") from None
+        raise HTTPException(502, "Device Flow polling failed.") from None
     data = resp.json() if resp.content else {}
     err = data.get("error")
     if err in ("authorization_pending", "slow_down"):
@@ -411,7 +411,7 @@ def device_poll(c, kind: str, state: str) -> dict:
         }
     if err:
         q(c, "DELETE FROM oauth_pending WHERE state=:s", s=state)
-        raise HTTPException(400, f"Авторизация отклонена: {err}")
+        raise HTTPException(400, f"Authorization denied: {err}")
     token = data.get("access_token") or ""
     if not token:
         return {"status": "pending", "interval": row.interval_sec}
@@ -517,12 +517,12 @@ def exchange_copilot_token(conn_id: str, github_token: str) -> str:
     )
     if not resp.is_success:
         raise HTTPException(
-            502, f"Не удалось получить токен Copilot: HTTP {resp.status_code}"
+            502, f"Could not get a Copilot token: HTTP {resp.status_code}"
         )
     data = resp.json()
     token = data.get("token") or ""
     if not token:
-        raise HTTPException(502, "Пустой токен Copilot")
+        raise HTTPException(502, "Empty Copilot token")
     expires_at = float(data.get("expires_at") or (time.time() + 1200))
     ttl = max(60.0, expires_at - time.time())
     _COPILOT_CACHE[conn_id] = (token, time.monotonic() + ttl)
@@ -573,15 +573,15 @@ def install(app, db, owner):
     def oauth_callback(state: str = "", code: str = ""):
         if not state or not code:
             return HTMLResponse(
-                "<!doctype html><meta charset=utf-8><h2>Ошибка авторизации</h2><p>Не переданы параметры state или code.</p>",
+                "<!doctype html><meta charset=utf-8><h2>Authorization error</h2><p>State or code parameters were not provided.</p>",
                 status_code=400,
             )
         with db.begin() as c:
             conn = callback(c, state, code)
         return HTMLResponse(
             "<!doctype html><meta charset=utf-8><body style='font-family:-apple-system,sans-serif;text-align:center;padding:48px'>"
-            f"<h2>✅ {conn['name']} подключён</h2>"
-            "<p>Авторизация прошла успешно. Можно вернуться в приложение ShawarmaAgent.</p>"
+            f"<h2>✅ {conn['name']} connected</h2>"
+            "<p>Authorization succeeded. You can return to the ShawarmaAgent app.</p>"
             "<script>if(window.opener){window.opener.postMessage({type:'shawarma-oauth-done'},'*');setTimeout(()=>window.close(),1200);}</script>"
             "</body>"
         )
@@ -599,10 +599,10 @@ def install(app, db, owner):
     @app.post("/api/oauth/{kind}/manual")
     def oauth_manual(kind: str, data: ManualOAuthIn, auth=Depends(owner)):
         if kind not in provider_vault.KIND_META:
-            raise HTTPException(422, "Неизвестный тип провайдера.")
+            raise HTTPException(422, "Unknown provider type.")
         tok = data.bearer_token.strip()
         if not tok.isascii() or any(ch.isspace() for ch in tok):
-            raise HTTPException(422, "Некорректный Bearer-токен.")
+            raise HTTPException(422, "Invalid Bearer token.")
         try:
             url = provider_vault.normalize_url(kind, data.base_url, allow_local=True)
         except ValueError as exc:
@@ -628,10 +628,10 @@ def install(app, db, owner):
                 id=pid,
             ).first()
             if not row:
-                raise HTTPException(404, "Подключение не найдено")
+                raise HTTPException(404, "Connection not found")
             cfg = OAUTH_CONFIG.get(row.kind)
             if not cfg:
-                raise HTTPException(422, "Этот тип провайдера не поддерживает OAuth.")
+                raise HTTPException(422, "This provider type does not support OAuth.")
             if cfg["flow"] == "device":
                 return {
                     "flow": "device",

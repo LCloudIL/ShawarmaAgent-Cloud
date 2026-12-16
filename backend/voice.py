@@ -149,12 +149,12 @@ def transcribe_bytes(c, audio_bytes: bytes, filename: str, content_type: str) ->
     if not key:
         raise HTTPException(
             422,
-            "Не указан API-ключ для распознавания речи (ASR). Откройте Настройки → Голосовой режим.",
+            "No API key specified for speech recognition (ASR). Open Settings → Voice mode.",
         )
     default_url, default_model = _ASR_DEFAULTS.get(prov, _ASR_DEFAULTS["openai"])
     url = (raw["asr_base_url"] or default_url).strip()
     if not url:
-        raise HTTPException(422, "Укажите URL для кастомного ASR-провайдера.")
+        raise HTTPException(422, "Specify a URL for the custom ASR provider.")
     model = (raw["asr_model"] or default_model).strip()
     lang = (raw["asr_language"] or "ru").strip()
 
@@ -183,21 +183,21 @@ def transcribe_bytes(c, audio_bytes: bytes, filename: str, content_type: str) ->
         data = r.json()
         return str(data.get("text") or "").strip()
     except httpx.HTTPStatusError as exc:
-        raise HTTPException(502, f"Ошибка ASR (HTTP {exc.response.status_code})")
+        raise HTTPException(502, f"ASR error (HTTP {exc.response.status_code})")
     except Exception:
-        raise HTTPException(502, "Не удалось распознать речь через ASR-провайдер.")
+        raise HTTPException(502, "Failed to recognize speech via the ASR provider.")
 
 
 def synthesize_bytes(c, text_in: str, voice_override: Optional[str] = None) -> tuple[bytes, str]:
     raw = _get_raw(c)
     prov = raw["tts_provider"]
     if prov == "browser":
-        raise HTTPException(422, "Выбран встроенный голос браузера (TTS на сервере отключён).")
+        raise HTTPException(422, "The built-in browser voice is selected (server TTS is disabled).")
     key = _resolve_key(c, raw, "tts")
     if not key:
         raise HTTPException(
             422,
-            "Не указан API-ключ для озвучки (TTS). Откройте Настройки → Голосовой режим.",
+            "No API key specified for speech synthesis (TTS). Open Settings → Voice mode.",
         )
     default_url, default_model, default_voice = _TTS_DEFAULTS.get(prov, _TTS_DEFAULTS["openai"])
     url = (raw["tts_base_url"] or default_url).strip()
@@ -223,9 +223,9 @@ def synthesize_bytes(c, text_in: str, voice_override: Optional[str] = None) -> t
         r.raise_for_status()
         return r.content, r.headers.get("content-type", "audio/mpeg")
     except httpx.HTTPStatusError as exc:
-        raise HTTPException(502, f"Ошибка TTS (HTTP {exc.response.status_code})")
+        raise HTTPException(502, f"TTS error (HTTP {exc.response.status_code})")
     except Exception:
-        raise HTTPException(502, "Не удалось синтезировать речь через TTS-провайдер.")
+        raise HTTPException(502, "Failed to synthesize speech via the TTS provider.")
 
 
 def install(app, db, owner):
@@ -282,7 +282,7 @@ def install(app, db, owner):
     async def api_transcribe(file: UploadFile = File(...), auth=Depends(owner)):
         audio = await file.read(16 * 1024 * 1024)
         if not audio:
-            raise HTTPException(422, "Пустой аудиофайл.")
+            raise HTTPException(422, "Empty audio file.")
         with db.connect() as c:
             text_out = transcribe_bytes(
                 c, audio, file.filename or "voice.webm", file.content_type or "audio/webm"

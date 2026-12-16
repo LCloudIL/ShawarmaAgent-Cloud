@@ -173,7 +173,7 @@ def _chat(chat_id) -> str:
 
 def _validate_tool(tool):
     if tool not in TOOLS:
-        raise ValueError(f"Неизвестный инструмент: {tool!r}")
+        raise ValueError(f"Unknown tool: {tool!r}")
     return tool
 
 
@@ -393,15 +393,15 @@ def _decide(c, approval_id, decision, scope):
             id=approval_id,
         ).first()
         if existing is None:
-            raise LookupError("Запрос подтверждения не найден")
+            raise LookupError("Approval request not found")
         if existing.state == "pending":
             q(
                 c,
                 "UPDATE approval_requests SET state='expired' WHERE id=:id",
                 id=approval_id,
             )
-            raise ValueError("Срок подтверждения истёк")
-        raise ValueError(f"Решение уже принято: {existing.state}")
+            raise ValueError("The approval has expired")
+        raise ValueError(f"A decision has already been made: {existing.state}")
     grant_id = None
     if decision == "approved":
         grant_id = uuid4().hex
@@ -496,7 +496,7 @@ def issue_egress_token(db, chat_id, mode, ttl=3600):
     if mode in ("off", "approval"):
         return None
     if mode not in ("packages", "full"):
-        raise ValueError(f"Неизвестный режим интернета: {mode!r}")
+        raise ValueError(f"Unknown internet mode: {mode!r}")
     ttl = max(60, min(int(ttl or 3600), 7 * 24 * 3600))
     token = secrets.token_urlsafe(32)
     now = int(time.time())
@@ -661,7 +661,7 @@ def _reset_packages():
     home = _runner_home()
     resolved_home = home.resolve()
     if str(resolved_home) == "/" or not str(resolved_home):
-        raise HTTPException(500, "RUNNER_HOME настроен небезопасно")
+        raise HTTPException(500, "RUNNER_HOME is configured unsafely")
     removed, freed = [], 0
     for name in _RESET_DIRS:
         target = home / name
@@ -678,7 +678,7 @@ def _reset_packages():
             continue
         # The resolved target must be exactly <home>/<name>.
         if target.resolve().parent != resolved_home or target.resolve().name != name:
-            raise HTTPException(500, f"Небезопасный путь пакета: {name}")
+            raise HTTPException(500, f"Unsafe package path: {name}")
         size, _ = _dir_size(target)
         freed += size
         shutil.rmtree(target)  # does not follow symlinks inside the tree
@@ -702,10 +702,10 @@ def _validate_packages(ecosystem, packages):
     for name in packages:
         name = str(name).strip()
         if not pattern.fullmatch(name):
-            raise HTTPException(422, f"Недопустимое имя пакета: {name!r}")
+            raise HTTPException(422, f"Invalid package name: {name!r}")
         cleaned.append(name)
     if not cleaned:
-        raise HTTPException(422, "Укажите хотя бы один пакет")
+        raise HTTPException(422, "Specify at least one package")
     return cleaned
 
 
@@ -743,7 +743,7 @@ def _task_dict(row):
 def _get_task(c, task_id):
     row = q(c, "SELECT * FROM runtime_tasks WHERE id=:id", id=task_id).first()
     if row is None:
-        raise HTTPException(404, "Задача не найдена")
+        raise HTTPException(404, "Task not found")
     return row
 
 
@@ -925,11 +925,11 @@ def _create_task(db, chat_id, kind, name, command, restart_policy,
     chat = _chat(chat_id)
     command = str(command or "").strip()
     if not command or len(command) > 8000 or "\x00" in command:
-        raise HTTPException(422, "Команда пуста или слишком длинная")
+        raise HTTPException(422, "The command is empty or too long")
     if kind not in TASK_KINDS:
-        raise HTTPException(422, f"Неизвестный тип задачи: {kind!r}")
+        raise HTTPException(422, f"Unknown task type: {kind!r}")
     if restart_policy not in RESTART_POLICIES:
-        raise HTTPException(422, f"Неизвестная политика перезапуска: {restart_policy!r}")
+        raise HTTPException(422, f"Unknown restart policy: {restart_policy!r}")
     name = (str(name or "").strip() or command[:60])[:120]
     task_id = uuid4().hex
     outcome = {}
@@ -951,7 +951,7 @@ def _create_task(db, chat_id, kind, name, command, restart_policy,
             if denied:
                 tool = denied[0]
                 _event(c, chat, tool, "deny", evaluations[tool][1] + f"; task: {name}")
-                outcome["error"] = (403, f"Инструмент {tool} запрещён политикой разрешений")
+                outcome["error"] = (403, f"Tool {tool} is denied by the permissions policy")
             elif needs:
                 tool = needs[0]
                 aid = _request_approval(c, chat, tool, f"{kind}: {command[:200]}")
@@ -959,7 +959,7 @@ def _create_task(db, chat_id, kind, name, command, restart_policy,
                 outcome["error"] = (
                     409,
                     {"approval_id": aid, "tool": tool,
-                     "detail": "Требуется подтверждение владельца"},
+                     "detail": "Owner approval is required"},
                 )
             else:
                 for tool, (_res, reason, grant) in evaluations.items():
@@ -983,14 +983,14 @@ def _create_task(db, chat_id, kind, name, command, restart_policy,
                         env = _proxy_env(token) if token else {}
                     else:
                         aid = _request_approval(
-                            c, chat, "internet", f"интернет для задачи: {command[:200]}"
+                            c, chat, "internet", f"internet for task: {command[:200]}"
                         )
                         _event(c, chat, "internet", "approval",
                                f"internet approval {aid}: {name}")
                         outcome["error"] = (
                             409,
                             {"approval_id": aid, "tool": "internet",
-                             "detail": "Требуется подтверждение доступа в интернет"},
+                             "detail": "Approval for internet access is required"},
                         )
         if "error" not in outcome:
             q(
@@ -1034,7 +1034,7 @@ def _create_task(db, chat_id, kind, name, command, restart_policy,
                 id=task_id,
             )
         raise HTTPException(
-            503, {"task_id": task_id, "detail": f"IPC песочницы недоступен: {exc}"}
+            503, {"task_id": task_id, "detail": f"Sandbox IPC is unavailable: {exc}"}
         )
     with _read(db) as c:
         return _task_dict(_get_task(c, task_id))
@@ -1057,11 +1057,11 @@ def _health(db):
             q(c, "SELECT 1").scalar_one()
         components["db"] = {"ok": True, "detail": "SELECT 1 ok"}
     except Exception as exc:  # never leak DSN/credentials
-        components["db"] = {"ok": False, "detail": f"ошибка БД: {type(exc).__name__}"}
+        components["db"] = {"ok": False, "detail": f"database error: {type(exc).__name__}"}
 
     redis_url = os.getenv("REDIS_URL")
     if not redis_url:
-        components["redis"] = {"ok": False, "detail": "REDIS_URL не задан"}
+        components["redis"] = {"ok": False, "detail": "REDIS_URL is not set"}
     else:
         try:
             from redis import Redis
@@ -1072,12 +1072,12 @@ def _health(db):
                 pong = bool(cache.ping())
             components["redis"] = {
                 "ok": pong,
-                "detail": "PING ok" if pong else "PING не ответил",
+                "detail": "PING ok" if pong else "PING did not respond",
             }
         except Exception as exc:
             components["redis"] = {
                 "ok": False,
-                "detail": f"redis недоступен: {type(exc).__name__}",
+                "detail": f"redis is unavailable: {type(exc).__name__}",
             }
 
     try:
@@ -1085,7 +1085,7 @@ def _health(db):
         free_pct = 100 * usage.free / usage.total if usage.total else 0
         components["disk"] = {
             "ok": free_pct > 5 and usage.free > 1024**3,
-            "detail": f"свободно {usage.free // (1024**3)} ГБ ({free_pct:.1f}%)",
+            "detail": f"free {usage.free // (1024**3)} GB ({free_pct:.1f}%)",
             "total_bytes": usage.total,
             "free_bytes": usage.free,
             "free_percent": round(free_pct, 2),
@@ -1106,7 +1106,7 @@ def _health(db):
             files, oldest_age = [], None
         components["runner_spool"] = {
             "ok": True,
-            "detail": f"{spool}: файлов {len(files)}",
+            "detail": f"{spool}: {len(files)} files",
             "path": str(spool),
             "files": len(files),
             "oldest_age_seconds": oldest_age,
@@ -1114,7 +1114,7 @@ def _health(db):
     else:
         components["runner_spool"] = {
             "ok": False,
-            "detail": f"spool {spool} отсутствует",
+            "detail": f"spool {spool} is missing",
             "path": str(spool),
             "files": 0,
             "oldest_age_seconds": None,
@@ -1134,9 +1134,9 @@ def _health(db):
     components["sandbox"] = {
         "ok": bool(fresh or ipc_ok),
         "detail": (
-            f"свежих state-файлов: {fresh}"
+            f"fresh state files: {fresh}"
             if fresh
-            else (f"IPC {ipc} доступен" if ipc_ok else f"IPC {ipc} недоступен")
+            else (f"IPC {ipc} is available" if ipc_ok else f"IPC {ipc} is unavailable")
         ),
         "path": str(ipc),
         "fresh_state_files": fresh,
@@ -1149,14 +1149,14 @@ def _health(db):
             count = len(loaded) if isinstance(loaded, dict) else -1
             components["egress_policy"] = {
                 "ok": count >= 0,
-                "detail": f"токенов в политике: {count}" if count >= 0 else "политика повреждена",
+                "detail": f"tokens in the policy: {count}" if count >= 0 else "the policy is corrupted",
                 "path": str(policy_path),
                 "tokens": max(count, 0),
             }
         except (OSError, ValueError):
             components["egress_policy"] = {
                 "ok": False,
-                "detail": "policy-файл не читается/повреждён",
+                "detail": "the policy file is unreadable/corrupted",
                 "path": str(policy_path),
                 "tokens": 0,
             }
@@ -1164,9 +1164,9 @@ def _health(db):
         parent_ok = policy_path.parent.is_dir()
         components["egress_policy"] = {
             "ok": parent_ok,
-            "detail": "policy-файл ещё не создан (токены не выдавались)"
+            "detail": "the policy file has not been created yet (no tokens issued)"
             if parent_ok
-            else f"каталог политики {policy_path.parent} отсутствует",
+            else f"the policy directory {policy_path.parent} is missing",
             "path": str(policy_path),
             "tokens": 0,
         }
@@ -1185,7 +1185,7 @@ def _record_health_alert(db, health):
     """Insert a platform_alerts row only when overall health flips."""
     try:
         failed = [name for name, comp in health["components"].items() if not comp["ok"]]
-        detail = "ok" if health["ok"] else "недоступно: " + ", ".join(failed)
+        detail = "ok" if health["ok"] else "unavailable: " + ", ".join(failed)
         with _tx(db) as c:
             last = q(
                 c,
@@ -1214,7 +1214,7 @@ def _backup_verify(db, backup_id):
         with _read(db) as c:
             exists = q(c, "SELECT to_regclass('backup_snapshots')").scalar()
             if exists is None:
-                state, detail = "failed", "таблица backup_snapshots отсутствует"
+                state, detail = "failed", "the backup_snapshots table is missing"
             else:
                 if backup_id:
                     row = q(
@@ -1232,30 +1232,30 @@ def _backup_verify(db, backup_id):
                 if row is None:
                     state = "empty" if not backup_id else "failed"
                     detail = (
-                        "резервных копий ещё нет"
+                        "there are no backups yet"
                         if not backup_id
-                        else "снимок не найден"
+                        else "snapshot not found"
                     )
                 else:
                     found_id = row.id
                     raw = (row.payload_json or "").encode("utf-8")
                     digest = hashlib.sha256(raw).hexdigest()
                     if digest != row.sha256:
-                        state, detail = "failed", "sha256 снимка не совпадает"
+                        state, detail = "failed", "the snapshot sha256 does not match"
                     elif row.size_bytes and row.size_bytes != len(raw):
-                        state, detail = "failed", "размер снимка не совпадает"
+                        state, detail = "failed", "the snapshot size does not match"
                     else:
                         payload = json.loads(raw.decode("utf-8"))
                         if not isinstance(payload, dict) or not payload.get("format"):
-                            state, detail = "failed", "неизвестный формат снимка"
+                            state, detail = "failed", "unknown snapshot format"
                         else:
                             state = "ok"
                             detail = (
-                                f"снимок «{row.label}» цел: sha256 и JSON в порядке, "
-                                f"формат {payload.get('format')}"
+                                f"snapshot “{row.label}” is intact: sha256 and JSON are fine, "
+                                f"format {payload.get('format')}"
                             )
     except Exception as exc:
-        state, detail = "failed", f"проверка не удалась: {type(exc).__name__}: {exc}"[:500]
+        state, detail = "failed", f"verification failed: {type(exc).__name__}: {exc}"[:500]
     check_id = None
     try:
         with _tx(db) as c:
@@ -1280,7 +1280,7 @@ def _create_pre_update_backup(db):
         categories = list(getattr(backup_center, "ALL_CATEGORIES", ()))
         export = getattr(backup_center, "_export_categories", None)
         if not categories or export is None:
-            return {"ok": False, "detail": "backup_center не предоставляет экспорт"}
+            return {"ok": False, "detail": "backup_center does not provide export"}
         bid = uuid4().hex
         label = f"pre-update {_version()} {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC"
         with _tx(db) as c:
@@ -1446,13 +1446,13 @@ def install(app, db, owner):
                 c, "DELETE FROM permission_grants WHERE id=:id", id=grant_id
             ).rowcount
         if not deleted:
-            raise HTTPException(404, "Грант не найден")
+            raise HTTPException(404, "Grant not found")
         return {"ok": True}
 
     @api.get("/approvals")
     def list_approvals(state: str = "pending", limit: int = 100):
         if state not in ("pending", "approved", "rejected", "expired", "all"):
-            raise HTTPException(422, "Неизвестное состояние")
+            raise HTTPException(422, "Unknown state")
         with _tx(db) as c:
             _expire_approvals(c)
             sql = """SELECT id,chat_id,tool,summary,state,scope,
@@ -1471,7 +1471,7 @@ def install(app, db, owner):
         try:
             return decide(db, approval_id, body.decision, body.scope)
         except LookupError:
-            raise HTTPException(404, "Запрос подтверждения не найден")
+            raise HTTPException(404, "Approval request not found")
         except ValueError as exc:
             raise HTTPException(409, str(exc))
 
@@ -1618,7 +1618,7 @@ def install(app, db, owner):
         with _tx(db) as c:
             row = _get_task(c, task_id)
             if action in ("input", "resize") and row.status in TERMINAL_STATUSES:
-                raise HTTPException(409, "Задача уже завершена")
+                raise HTTPException(409, "The task has already finished")
             task = _task_dict(row)
             if action in ("cancel", "stop") and row.status not in TERMINAL_STATUSES:
                 q(
@@ -1645,7 +1645,7 @@ def install(app, db, owner):
         try:
             _write_cmd(payload)
         except OSError as exc:
-            raise HTTPException(503, f"IPC песочницы недоступен: {exc}")
+            raise HTTPException(503, f"Sandbox IPC is unavailable: {exc}")
         return {"ok": True, "task": task}
 
     @api.post("/tasks/{task_id}/cancel")
@@ -1714,17 +1714,17 @@ def install(app, db, owner):
         return {
             "version": _version(),
             "update_instructions": (
-                "1) Нажмите «Подготовить обновление» (POST /api/platform/pre-update): "
-                "создастся снимок резервной копии и снимок здоровья. "
-                "2) Остановите стек (./cloud.sh down), сохраните копию каталога данных. "
-                "3) Распакуйте новый архив поверх, выполните ./cloud.sh up. "
-                "4) Проверьте GET /api/platform/health и журнал разрешений."
+                "1) Click “Prepare update” (POST /api/platform/pre-update): "
+                "a backup snapshot and a health snapshot will be created. "
+                "2) Stop the stack (./cloud.sh down) and keep a copy of the data directory. "
+                "3) Extract the new archive over it and run ./cloud.sh up. "
+                "4) Check GET /api/platform/health and the permissions log."
             ),
             "rollback_instructions": (
-                "Откат: остановите стек, верните предыдущий архив/образ, "
-                "запустите ./cloud.sh up; при необходимости восстановите снимок "
-                "pre-update через Центр резервных копий (Настройки → Резервные копии). "
-                "Таблицы RC4 аддитивны и не мешают предыдущей версии."
+                "Rollback: stop the stack, restore the previous archive/image, "
+                "run ./cloud.sh up; if needed, restore the "
+                "pre-update snapshot via the Backup Center (Settings → Backups). "
+                "The RC4 tables are additive and do not interfere with the previous version."
             ),
             "pre_update_endpoint": "/api/platform/pre-update",
         }

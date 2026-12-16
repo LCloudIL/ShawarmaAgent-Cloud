@@ -131,7 +131,7 @@ def generate_for_group(
     with db.connect() as c:
         group = get_group(c, group_id)
         if not group:
-            raise provider.ProviderError("Группа моделей не найдена.")
+            raise provider.ProviderError("Model group not found.")
         candidates, vision_rerouted = resolve_candidates(c, group, messages)
         resolved = []
         for m in candidates:
@@ -139,7 +139,7 @@ def generate_for_group(
             if conn:
                 resolved.append((m, conn))
     if not resolved:
-        raise provider.ProviderError("В группе нет доступных подключений провайдеров.")
+        raise provider.ProviderError("The group has no available provider connections.")
 
     errors = []
     for idx, (member, conn) in enumerate(resolved):
@@ -186,7 +186,7 @@ def generate_for_group(
             continue
 
     summary = "; ".join(f"{e['model']}: {e['error']}" for e in errors[:3])
-    raise provider.ProviderError(f"Все модели в группе «{group['name']}» недоступны ({summary})")
+    raise provider.ProviderError(f"All models in the group '{group['name']}' are unavailable ({summary})")
 
 
 def install(app, db, owner):
@@ -202,7 +202,7 @@ def install(app, db, owner):
         with db.begin() as c:
             for m in members:
                 if not provider_vault.get_public(c, m["provider_id"]):
-                    raise HTTPException(422, f"Провайдер {m['provider_id']} не найден.")
+                    raise HTTPException(422, f"Provider {m['provider_id']} not found.")
             if data.is_default:
                 _q(c, "UPDATE model_groups SET is_default=false")
             _q(
@@ -222,10 +222,10 @@ def install(app, db, owner):
         members = [m.model_dump() for m in data.members]
         with db.begin() as c:
             if not get_group(c, gid):
-                raise HTTPException(404, "Группа не найдена")
+                raise HTTPException(404, "Group not found")
             for m in members:
                 if not provider_vault.get_public(c, m["provider_id"]):
-                    raise HTTPException(422, f"Провайдер {m['provider_id']} не найден.")
+                    raise HTTPException(422, f"Provider {m['provider_id']} not found.")
             if data.is_default:
                 _q(c, "UPDATE model_groups SET is_default=false WHERE id<>:id", id=gid)
             _q(
@@ -244,7 +244,7 @@ def install(app, db, owner):
     def api_set_default(gid: str, auth=Depends(owner)):
         with db.begin() as c:
             if not get_group(c, gid):
-                raise HTTPException(404, "Группа не найдена")
+                raise HTTPException(404, "Group not found")
             _q(c, "UPDATE model_groups SET is_default=false")
             _q(c, "UPDATE model_groups SET is_default=true, updated=now() WHERE id=:id", id=gid)
             return {"ok": True}
@@ -253,5 +253,5 @@ def install(app, db, owner):
     def api_delete(gid: str, auth=Depends(owner)):
         with db.begin() as c:
             if not _q(c, "DELETE FROM model_groups WHERE id=:id", id=gid).rowcount:
-                raise HTTPException(404, "Группа не найдена")
+                raise HTTPException(404, "Group not found")
             return {"ok": True}

@@ -26,7 +26,7 @@ cleanup() {
     trap - EXIT
     if [[ -n $scratch ]]; then
         pg dropdb -w --maintenance-db=postgres "$scratch" </dev/null || {
-            echo "Не удалось удалить проверочную БД $scratch" >&2; status=1;
+            echo "Failed to delete verification DB $scratch" >&2; status=1;
         }
     fi
     if [[ -n $stage ]]; then
@@ -39,11 +39,11 @@ trap cleanup EXIT
 trap 'exit 1' HUP INT TERM
 
 lock_store() {
-    [[ $dir == /* && ! -L $dir ]] || die 'BACKUP_DIR: нужен абсолютный путь без симлинка'
+    [[ $dir == /* && ! -L $dir ]] || die 'BACKUP_DIR: an absolute path without a symlink is required'
     mkdir -p -- "$dir"
-    [[ -O $dir && $(stat -c %a -- "$dir") == 700 ]] || die 'BACKUP_DIR: проверьте владельца и режим 0700'
+    [[ -O $dir && $(stat -c %a -- "$dir") == 700 ]] || die 'BACKUP_DIR: check the owner and mode 0700'
     exec 8<"$dir"
-    flock -n 8 || die 'Другая операция с хранилищем ещё выполняется'
+    flock -n 8 || die 'Another storage operation is still running'
 }
 valid_bundle() {
     local b=$1 hash
@@ -54,22 +54,22 @@ valid_bundle() {
 }
 create() {
     local recipient stamp bundle
-    recipient=$(cat -- "$recipient_file") || die 'Нужен файл с публичным ключом age'
-    [[ $recipient =~ ^age1[ac-hj-np-z02-9]{58}$ ]] || die 'Ожидается один публичный ключ age X25519'
+    recipient=$(cat -- "$recipient_file") || die 'A file with the age public key is required'
+    [[ $recipient =~ ^age1[ac-hj-np-z02-9]{58}$ ]] || die 'Expected a single age X25519 public key'
     # Reject a fresh database where the application has not yet initialized its schema.
-    sql lavash <"$root/ops/core.sql" >/dev/null || die 'БД lavash не готова'
+    sql lavash <"$root/ops/core.sql" >/dev/null || die 'lavash DB is not ready'
     stamp=$(date -u +%Y%m%dT%H%M%SZ)
     stage=$(mktemp -d -- "$dir/.partial.XXXXXXXXXX")
     bundle="$dir/lavash-$stamp-${stage##*.}"
     # A database dump does not include roles/passwords. Keep auth DDL but not enrollment data.
     pg pg_dump -w -d lavash -Fc --no-owner --no-privileges --no-tablespaces \
         --exclude-table-data='*.(auth*|*session*|*credential*|*bootstrap*|*passkey*|*totp*|*webauthn*|*recovery_code*|*password*)' \
-        </dev/null | age -r "$recipient" >"$stage/db.dump.age" || die 'Сбой pg_dump или age'
+        </dev/null | age -r "$recipient" >"$stage/db.dump.age" || die 'pg_dump or age failed'
     sha256sum <"$stage/db.dump.age" | cut -d' ' -f1 >"$stage/sha256"
-    valid_bundle "$stage" || die 'Сбой контрольной суммы'
+    valid_bundle "$stage" || die 'Checksum failed'
     sync -f "$stage"
     mv -Tn -- "$stage" "$bundle"
-    [[ ! -e $stage ]] || die 'Такой каталог уже существует'
+    [[ ! -e $stage ]] || die 'Such a directory already exists'
     stage=
     sync -f "$dir"
     printf '%s\n' "$bundle"
@@ -77,7 +77,7 @@ create() {
 rotate() {
     local cutoff b n=0
     local -a copies=()
-    [[ $retention =~ ^[1-9][0-9]{0,3}$ && $minimum =~ ^[1-9][0-9]{0,3}$ ]] || die 'KEEP_DAYS и KEEP_MIN: от 1 до 9999'
+    [[ $retention =~ ^[1-9][0-9]{0,3}$ && $minimum =~ ^[1-9][0-9]{0,3}$ ]] || die 'KEEP_DAYS and KEEP_MIN: from 1 to 9999'
     cutoff=$(date -u -d "$retention days ago" +%Y%m%dT%H%M%SZ)
     # Timestamp order (UTC, C locale); never follow symlinks or remove recursively.
     for b in "$dir"/lavash-*; do
@@ -88,16 +88,16 @@ rotate() {
         b=${copies[i]}
         if (( n >= minimum )) && [[ ${b##*/} < lavash-$cutoff ]]; then
             (
-                flock -n 9 || die 'Архив занят'
-                valid_bundle "$b" || die "Повреждён архив: $b"
-                [[ $(find "$b" -mindepth 1 -maxdepth 1 -printf x) == xx ]] || die 'Посторонние файлы в архиве'
+                flock -n 9 || die 'Archive is busy'
+                valid_bundle "$b" || die "Damaged archive: $b"
+                [[ $(find "$b" -mindepth 1 -maxdepth 1 -printf x) == xx ]] || die 'Unexpected files in the archive'
                 rm -- "$b/db.dump.age" "$b/sha256"
                 rmdir -- "$b"
-                echo "Удалён $b" >&2
+                echo "Deleted $b" >&2
             ) 9<"$b"
         else
             if (( n < minimum )); then
-                valid_bundle "$b" || die "Повреждён архив: $b"
+                valid_bundle "$b" || die "Damaged archive: $b"
             fi
             ((++n))
         fi
@@ -115,23 +115,23 @@ import_sql() {
 }
 recover() {
     local mode=$1 b=${2%/} target=lavash services
-    [[ -n ${AGE_IDENTITY_FILE:-} && -f $AGE_IDENTITY_FILE && -r $AGE_IDENTITY_FILE ]] || die 'Нужен AGE_IDENTITY_FILE'
-    [[ -d $b && ! -L $b ]] || die 'Укажите каталог архива'
+    [[ -n ${AGE_IDENTITY_FILE:-} && -f $AGE_IDENTITY_FILE && -r $AGE_IDENTITY_FILE ]] || die 'AGE_IDENTITY_FILE is required'
+    [[ -d $b && ! -L $b ]] || die 'Specify the archive directory'
     exec 9<"$b"
-    flock -sn 9 || die 'Архив занят'
-    valid_bundle "$b" || die 'Архив неполный или SHA-256 не совпадает'
+    flock -sn 9 || die 'Archive is busy'
+    valid_bundle "$b" || die 'Archive is incomplete or SHA-256 does not match'
     if [[ $mode == verify ]]; then
         target=lavash_verify_$(tr -d '-' </proc/sys/kernel/random/uuid)
         pg createdb -w --maintenance-db=postgres -T template0 "$target" </dev/null
         scratch=$target
-        echo "Проверочная БД: $scratch" >&2
+        echo "Verification DB: $scratch" >&2
     else
         services=$(compose ps --services --status running)
-        [[ $services == db ]] || die 'Для восстановления запустите только db нового проекта'
+        [[ $services == db ]] || die 'For restore, start only db of the new project'
     fi
     # Do not forward SQL errors (potential COPY data or prompts) to the journal.
     import_sql "$b" 2>/dev/null | sql "$target" >/dev/null 2>&1 || \
-        die 'Импорт не подтверждён: проверьте пустоту БД, ключ, версию, схему и архив. Не повторяйте поверх данных.'
+        die 'Import not confirmed: check that the DB is empty, and check the key, version, schema and archive. Do not retry over existing data.'
     echo "$mode: OK ($target)"
 }
 
@@ -141,6 +141,6 @@ case "$1:$#" in
     rotate:1) lock_store; rotate ;;
     run:1) lock_store; create; rotate ;;
     verify:2) recover verify "$2" ;;
-    restore:3) [[ $3 == --confirm-empty-lavash ]] || die 'Нужно --confirm-empty-lavash'; recover restore "$2" ;;
-    *) die 'backup.sh [create | run | rotate | verify КАТАЛОГ | restore КАТАЛОГ --confirm-empty-lavash]' ;;
+    restore:3) [[ $3 == --confirm-empty-lavash ]] || die '--confirm-empty-lavash is required'; recover restore "$2" ;;
+    *) die 'backup.sh [create | run | rotate | verify DIRECTORY | restore DIRECTORY --confirm-empty-lavash]' ;;
 esac

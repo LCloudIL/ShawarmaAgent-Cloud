@@ -17,30 +17,30 @@ try {
   await p.locator("input[type=password]").fill(process.env.APP_PASSWORD);
   await p.locator("input[name=code]").fill(process.env.TEST_OTP);
   await p.locator("input[name=remember]").check();
-  await p.getByText("Войти", { exact: true }).click();
-  await p.getByLabel("Настроить чат", { exact: true }).waitFor();
+  await p.getByText("Sign in", { exact: true }).click();
+  await p.getByLabel("Configure chat", { exact: true }).waitFor();
   await p.reload();
-  await p.getByLabel("Настроить чат", { exact: true }).waitFor();
+  await p.getByLabel("Configure chat", { exact: true }).waitFor();
   console.log("Remembered after refresh");
   await p
     .locator("input[type=file]")
     .first()
     .setInputFiles("public/icon-192.png");
-  await p.getByAltText("Вложение").waitFor();
-  await p.getByLabel("Задание", { exact: true }).fill("Проверить расписание");
-  await p.getByLabel("Отправить", { exact: true }).click();
-  await p.getByText("В очереди", { exact: true }).waitFor();
+  await p.getByAltText("Attachment").waitFor();
+  await p.getByLabel("Task", { exact: true }).fill("Check the schedule");
+  await p.getByLabel("Send", { exact: true }).click();
+  await p.getByText("Queued", { exact: true }).waitFor();
   await p.waitForFunction(
-    () => document.querySelector('img[alt="Фото к заданию"]')?.naturalWidth > 0,
+    () => document.querySelector('img[alt="Task photo"]')?.naturalWidth > 0,
   );
-  await p.getByText("Отменить", { exact: true }).click();
-  await p.getByText("Отменено", { exact: true }).waitFor();
-  const openLab=async()=>{await p.getByLabel('Настроить чат',{exact:true}).click();await p.locator('.stGrid>button').nth(10).click();await p.locator('.lab-note').waitFor();await p.getByLabel('Имя файла',{exact:true}).waitFor()};
-  const close=()=>p.getByLabel('Закрыть студию',{exact:true}).click();
-  const txt=p.getByLabel('Текст или код',{exact:true});const file=p.locator('.lab-name').filter({hasText:'note.txt'});
-  await openLab();await p.getByLabel('Имя файла',{exact:true}).fill('note.txt');await txt.fill('Тест сохранения');await p.locator('.lab').getByText('Сохранить',{exact:true}).click();await file.waitFor();await close();
-  await p.locator('aside').getByText('Новый чат',{exact:true}).click();await p.getByLabel('Задание',{exact:true}).fill('Второй проект');await p.getByLabel('Отправить',{exact:true}).click();await p.getByText('В очереди',{exact:true}).waitFor();await openLab();if(await file.count())throw Error('Unexpected file');await close();
-  await p.locator('nav button').filter({hasText:'Проверить расписание'}).first().click();await openLab();await file.click();if(await txt.inputValue()!=='Тест сохранения')throw Error('Content mismatch');console.log('PASS: Lab file stored, hidden in second chat, loaded intact in first');
+  await p.getByText("Cancel", { exact: true }).click();
+  await p.getByText("Cancelled", { exact: true }).waitFor();
+  const openLab=async()=>{await p.getByLabel('Configure chat',{exact:true}).click();await p.locator('.stGrid>button').nth(10).click();await p.locator('.lab-note').waitFor();await p.getByLabel('File name',{exact:true}).waitFor()};
+  const close=()=>p.getByLabel('Close studio',{exact:true}).click();
+  const txt=p.getByLabel('Text or code',{exact:true});const file=p.locator('.lab-name').filter({hasText:'note.txt'});
+  await openLab();await p.getByLabel('File name',{exact:true}).fill('note.txt');await txt.fill('Save test');await p.locator('.lab').getByText('Save',{exact:true}).click();await file.waitFor();await close();
+  await p.locator('aside').getByText('New chat',{exact:true}).click();await p.getByLabel('Task',{exact:true}).fill('Second project');await p.getByLabel('Send',{exact:true}).click();await p.getByText('Queued',{exact:true}).waitFor();await openLab();if(await file.count())throw Error('Unexpected file');await close();
+  await p.locator('nav button').filter({hasText:'Check the schedule'}).first().click();await openLab();await file.click();if(await txt.inputValue()!=='Save test')throw Error('Content mismatch');console.log('PASS: Lab file stored, hidden in second chat, loaded intact in first');
   if (errors.length) throw Error(JSON.stringify(errors));
   console.log("Browser OK");
 } finally {

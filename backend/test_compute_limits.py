@@ -47,7 +47,7 @@ def test_runner_serve_thread_caps_and_resource_error():
     for var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
         assert f'"{var}": "1"' in src
     assert "RLIMIT_NPROC" in src
-    assert "Недостаточно ресурсов песочницы" in src
+    assert "Insufficient sandbox resources" in src
 
     # Simulate OSError(ENOMEM) inside serve()
     import json, tempfile

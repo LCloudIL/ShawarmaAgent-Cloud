@@ -51,11 +51,11 @@ try {
   await p.goto(origin);
   await p.locator("input[name=password]").fill(process.env.APP_PASSWORD);
   await p.locator("input[name=code]").fill(process.env.TEST_OTP);
-  await click("Войти");
+  await click("Sign in");
   const goal =
-    "Открой https://fixture.example/, обнови цену, рассчитай стоимость двух штук и составь отчёт в Markdown.";
-  await p.getByLabel("Задание", { exact: true }).fill(goal);
-  await click("Открыть как миссию");
+    "Open https://fixture.example/, refresh the price, calculate the cost of two items, and write a report in Markdown.";
+  await p.getByLabel("Task", { exact: true }).fill(goal);
+  await click("Open as a mission");
   assert.equal(await ms("goal").inputValue(), goal);
   for (const tool of ["linux", "browser"]) {
     assert.equal(await ms(tool).isChecked(), false);
@@ -72,9 +72,9 @@ try {
   await allow("browser");
   await ms("watch").click();
   await p.locator(".watch img.ww-touch").waitFor();
-  await click("Вернуть агенту");
-  await p.locator('.watch img[alt="Снимок запуска"]').waitFor();
-  await click("Закрыть просмотр");
+  await click("Return to the agent");
+  await p.locator('.watch img[alt="Run snapshot"]').waitFor();
+  await click("Close preview");
   await review.locator("pre").filter({ hasText: "awk " }).waitFor();
   await review.getByText("step1.txt", { exact: true }).waitFor();
   await allow("linux");
@@ -87,7 +87,7 @@ try {
   assert.ok(file.ok());
   assert.equal(
     (await file.text()).trim(),
-    "# Отчёт\n\nЦена за штуку: 42. За две штуки: **84**.",
+    "# Report\n\nPrice per item: 42. For two items: **84**.",
   );
   assert.deepEqual(errors, []);
   console.log(

@@ -96,18 +96,18 @@ export default function CyberAuth({
               </div>
             </div>
             <h1 className="cyber-title">
-              {mode === "setup" ? "Активация узла" : "ShawarmaAgentCLOUD"}
+              {mode === "setup" ? "Node activation" : "ShawarmaAgentCLOUD"}
             </h1>
             <p className="cyber-subtitle">
               {mode === "setup"
-                ? "Привяжи генератор одноразовых кодов — после этого доступ откроется только владельцу."
-                : "Личный автономный ИИ-кластер с Linux-песочницей, живым браузером и шифрованным хранилищем ключей."}
+                ? "Link a one-time code generator — after that, access will open only to the owner."
+                : "A personal autonomous AI cluster with a Linux sandbox, a live browser, and encrypted key storage."}
             </p>
           </div>
 
           {mode === "setup" && setupData && (
             <div className="cyber-qr-frame">
-              <img src={setupData.qr} alt="QR-код для приложения-аутентификатора" />
+              <img src={setupData.qr} alt="QR code for the authenticator app" />
               <code className="cyber-secret-code">{setupData.secret}</code>
             </div>
           )}
@@ -115,7 +115,7 @@ export default function CyberAuth({
           <form className="cyber-form" onSubmit={onSubmit}>
             <div className="cyber-field">
               <label className="cyber-label" htmlFor="cyber-pass">
-                <span>Пароль владельца</span>
+                <span>Owner password</span>
                 <span>AUTH-01</span>
               </label>
               <div className="cyber-input-wrap">
@@ -126,7 +126,7 @@ export default function CyberAuth({
                   id="cyber-pass"
                   name="password"
                   type="password"
-                  placeholder="Пароль"
+                  placeholder="Password"
                   value={password}
                   onChange={(e) => {
                     setPassword(e.target.value);
@@ -140,7 +140,7 @@ export default function CyberAuth({
 
             <div className="cyber-field">
               <label className="cyber-label" htmlFor="cyber-totp">
-                <span>{mode === "setup" ? "Код подтверждения 2FA" : "Google Authenticator"}</span>
+                <span>{mode === "setup" ? "2FA confirmation code" : "Google Authenticator"}</span>
                 <span>TOTP-6</span>
               </label>
               <div className="cyber-input-wrap">
@@ -173,7 +173,7 @@ export default function CyberAuth({
                   checked={remember}
                   onChange={(e) => setRemember(e.target.checked)}
                 />
-                <span>Запомнить это устройство на 30 дней</span>
+                <span>Remember this device for 30 days</span>
               </label>
             )}
 
@@ -188,11 +188,11 @@ export default function CyberAuth({
               <span>
                 {mode === "setup"
                   ? busy
-                    ? "Активация…"
-                    : "Подтвердить и активировать"
+                    ? "Activating…"
+                    : "Confirm and activate"
                   : busy
-                    ? "Проверка доступа…"
-                    : "Войти"}
+                    ? "Checking access…"
+                    : "Sign in"}
               </span>
             </button>
 
@@ -205,7 +205,7 @@ export default function CyberAuth({
                 onClick={onPasskey}
               >
                 <Fingerprint size={18} />
-                <span>Войти по Face ID / Passkey</span>
+                <span>Sign in with Face ID / Passkey</span>
               </button>
             )}
           </form>

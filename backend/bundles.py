@@ -56,29 +56,29 @@ class Package(BaseModel):
     def validate_contents(self):
         self.title = self.title.strip()
         if not self.title or not self.title.isprintable():
-            raise ValueError("Укажите название в одну строку.")
+            raise ValueError("Enter a one-line name.")
         seen = set()
         for i, f in enumerate(self.files):
             if not i:
                 if f.name != "SKILL.md":
-                    raise ValueError("Первый файл — SKILL.md.")
+                    raise ValueError("The first file must be SKILL.md.")
             elif not re.fullmatch(r"references/[A-Za-z0-9_-]{1,60}\.(md|txt)", f.name):
                 raise ValueError(
-                    "Допустимы только references/имя.md или .txt (латиница, цифры, _ и -)."
+                    "Only references/name.md or .txt are allowed (Latin letters, digits, _ and -)."
                 )
             if f.name.lower() in seen:
-                raise ValueError("Имена файлов должны различаться.")
+                raise ValueError("File names must be distinct.")
             seen.add(f.name.lower())
             if i and len(f.text) > 4000:
-                raise ValueError("Справочный файл — до 4 000 знаков.")
+                raise ValueError("A reference file must be at most 4,000 characters.")
             if not f.text.strip() or re.search(
                 r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]",
                 f.text,
             ):
-                raise ValueError("Нужен непустой текст без управляющих символов.")
+                raise ValueError("Non-empty text without control characters is required.")
         if len(self.render()) > 9000:
             raise ValueError(
-                "Сократите пакет до 9 000 знаков вместе с заголовками файлов."
+                "Shorten the bundle to 9,000 characters including file headers."
             )
         return self
 
@@ -95,7 +95,7 @@ async def _read(request: Request):
     data = bytearray()
     async for chunk in request.stream():
         if len(data) + len(chunk) > 131072:
-            raise HTTPException(413, "Пакет больше 128 КиБ.")
+            raise HTTPException(413, "The bundle is larger than 128 KiB.")
         data.extend(chunk)
     try:
         raw = json.loads(data.decode("utf-8-sig"), object_pairs_hook=_unique)
@@ -109,13 +109,13 @@ async def _read(request: Request):
                 ) from None
         raise HTTPException(
             422,
-            "Нужен JSON pebble-skill-1 в UTF-8: название, SKILL.md и до 8 справочных файлов.",
+            "A UTF-8 pebble-skill-1 JSON is required: a name, SKILL.md, and up to 8 reference files.",
         ) from None
 
 
 def _get(c, cid, bid, base=None):
     if not re.fullmatch(r"[a-f0-9]{32}", bid):
-        raise HTTPException(404, "Пакет не найден.")
+        raise HTTPException(404, "Bundle not found.")
     row = (
         _run(
             c,
@@ -128,9 +128,9 @@ def _get(c, cid, bid, base=None):
         .first()
     )
     if not row:
-        raise HTTPException(404, "Пакет не найден.")
+        raise HTTPException(404, "Bundle not found.")
     if base is not None and base != row["head"]:
-        raise HTTPException(409, "Пакет изменён. Откройте его заново.")
+        raise HTTPException(409, "The bundle has changed. Open it again.")
     return row
 
 
@@ -142,14 +142,14 @@ def _snapshot(c, bid, rev):
         rev=rev,
     ).scalar_one_or_none()
     if data is None:
-        raise HTTPException(404, "Версия не найдена.")
+        raise HTTPException(404, "Version not found.")
     return Package.model_validate(data)
 
 
 def _append(c, bid, rev, data, source=None):
     if rev > 100:
         raise HTTPException(
-            409, "Уже 100 версий. Экспортируйте и импортируйте пакет как новый."
+            409, "There are already 100 versions. Export and import the bundle as a new one."
         )
     _run(
         c,
@@ -242,14 +242,14 @@ def install(app, db, owner):
             if not _run(
                 c, "SELECT id FROM chats WHERE id=:cid FOR UPDATE", cid=cid
             ).first():
-                raise HTTPException(404, "Чат не найден.")
+                raise HTTPException(404, "Chat not found.")
             if (
                 _run(
                     c, "SELECT count(*) FROM skill_bundles WHERE chat_id=:cid", cid=cid
                 ).scalar_one()
                 >= 50
             ):
-                raise HTTPException(409, "Не более 50 пакетов в чате.")
+                raise HTTPException(409, "At most 50 bundles per chat.")
             bid = uuid4().hex
             _run(
                 c,
@@ -297,7 +297,7 @@ def install(app, db, owner):
         with db.begin() as c:
             _get(c, cid, bid, base)
             if revision >= base:
-                raise HTTPException(422, "Выберите более раннюю версию.")
+                raise HTTPException(422, "Choose an earlier version.")
             _append(c, bid, base + 1, _snapshot(c, bid, revision), revision)
             return _detail(c, cid, bid)
 

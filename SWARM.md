@@ -1,28 +1,28 @@
-# Субагенты: одна цель, отдельные диалоги
+# Sub-agents: one goal, separate dialogs
 
-Откройте сохранённый чат и панель «Субагенты». Для новой сессии укажите цель (до 2 000 знаков), при желании добавьте общий бриф (до 8 000) и выберите от двух до четырёх специалистов. Доступны индивидуальные профили из [команд](TEAMS.md), а также базовые роли: аналитик, критик, планировщик и редактор. Назначение команды в основном чате не меняется.
+Open a saved chat and the "Sub-agents" panel. For a new session, specify a goal (up to 2,000 characters), optionally add a shared brief (up to 8,000), and choose two to four specialists. Individual profiles from [teams](TEAMS.md) are available, as well as basic roles: analyst, critic, planner, and editor. The team assignment in the main chat does not change.
 
-- Можно добавить до трёх файлов **этого чата**. В момент запуска сервер копирует только название и первые 6 000 знаков извлечённого текста каждого файла. Снимки и инструкции специалистов сохраняются в PostgreSQL независимо от изменения или удаления оригиналов. Они доступны только для чтения; нет доступа к дереву файлов, истории чата, памяти, коду, браузеру или инструментам.
-- Проверьте модель, тарифы и материалы перед запуском. Каждый специалист получает свою роль, цель, бриф и все выбранные снимки. Начальный раунд — до четырёх вызовов, по одному на специалиста. Без лимита USD они идут параллельно; с лимитом — последовательно для проверки и списания перед следующим вызовом. Сам провайдер также может ограничивать параллелизм.
-- Вопрос под ответом адресован **только этому специалисту**. Он получает те же исходные данные и до пяти последних успешных пар своего диалога (до 6 000 знаков каждого ответа), без ответов соседей и без синтеза. Все шаги сохраняются в сессии; ответы ограничены 50 000 знаков. Можно вернуться через список сессий. Лимит — 60 шагов на сессию, включая отменённые.
-- «Собрать синтез» доступно после завершения текущих шагов, если ответили хотя бы два специалиста. Модель получит общие материалы и последний успешный ответ каждого ответившего (до 7 000 знаков) с его вопросом (до 1 200). После уточнений синтез можно обновить. Уточнение или синтез — ещё один вызов каждый. Автоматического синтеза нет.
-- Действуют [тарифы и общий бюджет чата](MODELS.md), либо лимиты подписки. Неоценённые вызовы не означают нулевую цену, последний вызов может превысить бюджет. Сессия фиксирует поставщика, модель и ID профиля; при переключении верните исходный профиль. Тариф и лимит проверяются на момент вызова. Удаление профиля может лишить возможности продолжать сессию, но сохранённые ответы остаются доступны.
-- Остановка одного шага или всех активных шагов не удаляет уже полученные ответы. Поздний ответ отменённого шага отбрасывается, но отправленный запрос всё равно может быть оплачен. После сбоя незавершённые вызовы не повторяются автоматически. Проверьте статусы и при необходимости отправьте уточнение.
+- You can add up to three files **from this chat**. At launch, the server copies only the name and the first 6,000 characters of each file's extracted text. Snapshots and specialist instructions are stored in PostgreSQL independently of changes to or deletion of the originals. They are read-only; there is no access to the file tree, chat history, memory, code, browser, or tools.
+- Check the model, rates, and materials before launching. Each specialist receives their role, the goal, the brief, and all selected snapshots. The initial round is up to four calls, one per specialist. Without a USD limit they run in parallel; with a limit, sequentially, so usage is checked and charged before the next call. The provider itself may also limit parallelism.
+- A question under an answer is addressed **only to that specialist**. They receive the same source data and up to five of the latest successful pairs from their own dialog (up to 6,000 characters per answer), without neighbors' answers and without the synthesis. All steps are saved in the session; answers are limited to 50,000 characters. You can return via the session list. The limit is 60 steps per session, including cancelled ones.
+- "Build synthesis" is available after the current steps finish, if at least two specialists have answered. The model receives the shared materials and the latest successful answer of each respondent (up to 7,000 characters) with their question (up to 1,200). After follow-ups, the synthesis can be updated. A follow-up or a synthesis is one more call each. There is no automatic synthesis.
+- The [rates and overall chat budget](MODELS.md) apply, or the subscription limits. Unpriced calls do not mean a zero price; the last call may exceed the budget. The session records the provider, model, and profile ID; when switching, restore the original profile. The rate and limit are checked at call time. Deleting a profile may make it impossible to continue the session, but saved answers remain available.
+- Stopping one step or all active steps does not delete answers already received. A late answer from a cancelled step is discarded, but a request already sent may still be charged. After a failure, unfinished calls are not retried automatically. Check the statuses and send a follow-up if needed.
 
-## Интеграция
+## Integration
 
-`swarm.init(c)` создаёт `swarm_sessions` и `swarm_turns`; `swarm.install(app, db, owner)` подключает маршруты только для владельца. Нужны таблицы `teams`, `models_ui`, `spaces` и штатные `chats`, `jobs`. В диспетчере `swarm.tick(c, enqueue)` атомарно привязывает сохранённые шаги к заданиям `/swarm` (одно на стартовый раунд, далее одно на запрос). Общая очередь чата сохраняет порядок. Диспетчер также закрывает дочерние шаги отменённых заданий и помечает зависшие запуски старше восьми минут как неудачные.
+`swarm.init(c)` creates `swarm_sessions` and `swarm_turns`; `swarm.install(app, db, owner)` connects owner-only routes. The `teams`, `models_ui`, and `spaces` tables are required, plus the standard `chats` and `jobs`. In the dispatcher, `swarm.tick(c, enqueue)` atomically binds saved steps to `/swarm` jobs (one for the starting round, then one per request). The shared chat queue preserves order. The dispatcher also closes child steps of cancelled jobs and marks stuck runs older than eight minutes as failed.
 
-После штатного захвата задания `swarm.execute(db, job)` завершает его и возвращает итоговый статус или `None`, если обработка не нужна. Достаточно одного успешного шага для `done`; ошибки видны по каждому отдельно. В `jobs` попадает только служебный результат без содержимого сессии. Самостоятельно набранная команда без связанных шагов не вызывает модель. Для `/swarm` исключите обычную историю, цепочки и повторное завершение задания. Интерфейс: `Swarm` (экспорт по умолчанию), параметр `chatId: string`.
+After a job is claimed normally, `swarm.execute(db, job)` completes it and returns the final status, or `None` if no processing is needed. One successful step is enough for `done`; errors are visible per step. Only a service result without session content goes into `jobs`. A manually typed command without linked steps does not call the model. For `/swarm`, exclude the regular history, chains, and repeated job completion. Interface: `Swarm` (default export), parameter `chatId: string`.
 
-База API: `/api/swarm/{cid}`. Все POST требуют `profile` из `model.profile` и `consent: true`. POST возвращает `{id}` с идентификатором сессии.
+API base: `/api/swarm/{cid}`. All POSTs require `profile` from `model.profile` and `consent: true`. POST returns `{id}` with the session identifier.
 
-| Запрос | Данные |
+| Request | Data |
 | --- | --- |
-| `GET` | Модель и оценки расходов по чату, специалисты, файлы, список сессий; `?session={sid}` добавляет содержимое в `current` |
-| `POST` | `goal`, `agents` (ID), необязательные `brief`, `files` (ID) |
-| `POST /{sid}/ask` | `agent`, `question` (до 4 000 знаков) |
-| `POST /{sid}/synthesis` | Только подтверждение модели |
-| `DELETE /{sid}/pending` | Остановить активные шаги; с `?turn={id}` — только один |
+| `GET` | Model and cost estimates for the chat, specialists, files, session list; `?session={sid}` adds the content in `current` |
+| `POST` | `goal`, `agents` (IDs), optional `brief`, `files` (IDs) |
+| `POST /{sid}/ask` | `agent`, `question` (up to 4,000 characters) |
+| `POST /{sid}/synthesis` | Model confirmation only |
+| `DELETE /{sid}/pending` | Stop active steps; with `?turn={id}` — only one |
 
-Проверка без внешних вызовов: из `backend` выполните `python -B -m unittest -v test_swarm`. Нужен `pgserver` для временного PostgreSQL; провайдер имитируется.
+Check without external calls: from `backend`, run `python -B -m unittest -v test_swarm`. `pgserver` is needed for a temporary PostgreSQL; the provider is mocked.

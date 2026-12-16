@@ -14,19 +14,19 @@ export async function api<T = void>(
   });
   const data = await r.json().catch(() => null);
   if (r.status === 401)
-    throw new Unauthorized(data?.detail || "Неверный пароль");
-  if (!r.ok) throw Error(data?.detail || `Ошибка сервера (${r.status})`);
+    throw new Unauthorized(data?.detail || "Incorrect password");
+  if (!r.ok) throw Error(data?.detail || `Server error (${r.status})`);
   if (
     (path === "state" ||
       (method === "POST" && ["jobs", "schedules"].includes(path))) &&
     !data
   )
-    throw Error("Нет ответа от сервера");
+    throw Error("No response from the server");
   return data;
 }
 export const message = (e: unknown) =>
   e instanceof TypeError || e instanceof DOMException
-    ? "Проверьте соединение с сервером"
+    ? "Check your connection to the server"
     : e instanceof Error
       ? e.message
-      : "Что-то пошло не так";
+      : "Something went wrong";

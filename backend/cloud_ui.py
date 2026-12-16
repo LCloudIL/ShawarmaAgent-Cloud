@@ -11,19 +11,19 @@ import json
 @contextmanager
 def mission_ui(m, tmp, redis):
     def generate(msgs):
-        if "Верни строго JSON" in msgs[0]["content"]:
+        if "Return strictly JSON" in msgs[0]["content"]:
             return (
-                '{"steps":["Сопоставить суммы в отчёте","Составить итоговую записку"]}'
+                '{"steps":["Compare the amounts in the report","Write a summary note"]}'
             )
-        if "Ты работаешь с текстом" in msgs[0]["content"]:
+        if "You are working with text" in msgs[0]["content"]:
             info = json.loads(msgs[-1]["content"])
             if not info["completed"]:
-                return "Первая сумма 400 грн, вторая 425 грн."
-            assert info["completed"][0].startswith("Первая сумма")
+                return "The first amount is 400 UAH, the second is 425 UAH."
+            assert info["completed"][0].startswith("The first amount")
             return (
-                "# Итоговая записка\n\nДва платежа: 400 и 425 грн. Всего **825 грн**."
+                "# Summary note\n\nTwo payments: 400 and 425 UAH. Total **825 UAH**."
             )
-        return "Проверка завершена: 825 грн."
+        return "Check complete: 825 UAH."
 
     m.celery.conf.broker_url = "redis+socket://" + redis.socket_file
     with patch.object(m.provider, "generate", side_effect=generate) as ai, patch.object(

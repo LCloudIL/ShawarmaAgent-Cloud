@@ -67,7 +67,7 @@ class Rc4TeamsTest(unittest.TestCase):
     def test_02_edit_and_disable_survive_seed_delete_tombstone_restore(self):
         qa = next(p for p in self.profiles() if p["builtin_key"] == "qa-edge-audit")
         r = self.client.put(f"/api/teams/profiles/{qa['id']}", json={
-            "name": qa["name"], "instructions": "Моя инструкция",
+            "name": qa["name"], "instructions": "My instruction",
             "description": qa["description"], "enabled": False,
             "model_chain": ["glm-5-3"]})
         self.assertEqual(r.status_code, 200, r.text)
@@ -75,7 +75,7 @@ class Rc4TeamsTest(unittest.TestCase):
             teams.init(c)
         qa2 = next(p for p in self.profiles() if p["builtin_key"] == "qa-edge-audit")
         self.assertFalse(qa2["enabled"])
-        self.assertEqual(qa2["instructions"], "Моя инструкция")
+        self.assertEqual(qa2["instructions"], "My instruction")
         self.assertEqual(qa2["model_chain"], ["glm-5-3"])
         # delete -> seed must not resurrect; restore brings it back
         self.assertEqual(self.client.delete(f"/api/teams/profiles/{qa['id']}").status_code, 200)
@@ -107,14 +107,14 @@ class Rc4TeamsTest(unittest.TestCase):
             calls.append(model_override)
             if model_override and model_override[1] == "gpt-6-2-sol":
                 raise RuntimeError("provider down")
-            return "ответ"
+            return "answer"
         out = teams.run(self.db, "chat1", "job1",
                         [{"role": "user", "content": "hi"}], generate)
-        self.assertEqual(out, "ответ")
+        self.assertEqual(out, "answer")
         self.assertEqual([c[1] for c in calls], ["gpt-6-2-sol", "glm-5-3"])
         with self.db.connect() as c:
             trace = c.execute(text("SELECT output FROM ai_trace WHERE job_id='job1'")).scalar()
-        self.assertIn("фаллбэк", trace)
+        self.assertIn("fallback", trace)
 
     def test_04_chain_unavailable_falls_back_to_chat_model(self):
         coder = next(p for p in self.profiles() if p["builtin_key"] == "coder-senior")
@@ -128,11 +128,11 @@ class Rc4TeamsTest(unittest.TestCase):
         self.assertEqual(snap["members"][0]["candidates"], [])
         out = teams.run(self.db, "chat1", "job2",
                         [{"role": "user", "content": "hi"}],
-                        lambda messages, model_override=None: "чат-модель")
-        self.assertEqual(out, "чат-модель")
+                        lambda messages, model_override=None: "chat-model")
+        self.assertEqual(out, "chat-model")
         with self.db.connect() as c:
             trace = c.execute(text("SELECT output FROM ai_trace WHERE job_id='job2'")).scalar()
-        self.assertIn("модель чата", trace)
+        self.assertIn("chat model", trace)
 
 
 if __name__ == "__main__":

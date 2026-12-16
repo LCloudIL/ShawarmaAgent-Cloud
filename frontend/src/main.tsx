@@ -83,11 +83,11 @@ import {
 } from "lucide-react";
 
 const labels = {
-  queued: "В очереди",
-  running: "В работе",
-  done: "Готово",
-  failed: "Ошибка",
-  cancelled: "Отменено",
+  queued: "Queued",
+  running: "Running",
+  done: "Done",
+  failed: "Error",
+  cancelled: "Cancelled",
 };
 type Job = {
   id: string;
@@ -130,22 +130,22 @@ type State = {
 const examples = [
   {
     icon: Rows3,
-    title: "Составить план",
-    text: "Помоги составить план на неделю. Сначала спроси меня о целях и ограничениях.",
+    title: "Make a plan",
+    text: "Help me make a plan for the week. First ask me about my goals and constraints.",
   },
   {
     icon: Lightbulb,
-    title: "Найти идеи",
-    text: "Предложи пять идей для нового проекта с учётом моих интересов. Начни с пары вопросов.",
+    title: "Find ideas",
+    text: "Suggest five ideas for a new project based on my interests. Start with a couple of questions.",
   },
   {
     icon: FileText,
-    title: "Написать текст",
-    text: "Помоги написать короткое деловое письмо. Уточни, кому и о чём я хочу написать.",
+    title: "Write a text",
+    text: "Help me write a short business email. Ask who it is for and what I want to write about.",
   },
 ];
 const date = (iso: string) =>
-  new Date(iso).toLocaleString("ru-RU", {
+  new Date(iso).toLocaleString("en-US", {
     day: "numeric",
     month: "short",
     hour: "2-digit",
@@ -160,12 +160,12 @@ const localDate = () => {
 const repeat = (n: number) =>
   (
     ({
-      0: "Один раз",
-      60: "Каждый час",
-      1440: "Каждый день",
-      10080: "Каждую неделю",
+      0: "Once",
+      60: "Every hour",
+      1440: "Every day",
+      10080: "Every week",
     }) as Record<number, string>
-  )[n] || `Каждые ${n} мин.`;
+  )[n] || `Every ${n} min.`;
 class Unauthorized extends Error {}
 async function api<T = void>(
   path: string,
@@ -182,22 +182,22 @@ async function api<T = void>(
   });
   const data = await r.json().catch(() => null);
   if (r.status === 401)
-    throw new Unauthorized(data?.detail || "Неверный пароль");
-  if (!r.ok) throw Error(data?.detail || `Ошибка сервера (${r.status})`);
+    throw new Unauthorized(data?.detail || "Incorrect password");
+  if (!r.ok) throw Error(data?.detail || `Server error (${r.status})`);
   if (
     (path === "state" ||
       (method === "POST" && ["jobs", "schedules"].includes(path))) &&
     !data
   )
-    throw Error("Нет ответа от сервера");
+    throw Error("No response from the server");
   return data;
 }
 const message = (e: unknown) =>
   e instanceof TypeError || e instanceof DOMException
-    ? "Проверьте соединение с сервером"
+    ? "Check your connection to the server"
     : e instanceof Error
       ? e.message
-      : "Что-то пошло не так";
+      : "Something went wrong";
 function Brand() {
   return (
     <div className="brand">
@@ -212,14 +212,14 @@ function Clip({ value }: { value: string }) {
   const [text, set] = useState("");
   return (
     <button
-      title="Скопировать ответ"
-      aria-label="Скопировать ответ"
+      title="Copy response"
+      aria-label="Copy response"
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(value);
-          set("Скопировано");
+          set("Copied");
         } catch {
-          set("Не удалось скопировать");
+          set("Failed to copy");
         }
         setTimeout(() => set(""), 2000);
       }}
@@ -340,7 +340,7 @@ function App() {
       im.close();
       picture(canvas.toDataURL("image/jpeg", 0.9));
     } catch {
-      warn("Не удалось открыть изображение. Выберите файл до 20 МБ.");
+      warn("Failed to open the image. Choose a file of up to 20 MB.");
     }
   }
   const voice = useRef<any>(null);
@@ -355,13 +355,13 @@ function App() {
     }
     if (
       !confirm(
-        "Распознавание речи может отправить звук голосовой службе браузера. Начать диктовку?",
+        "Speech recognition may send audio to the browser's voice service. Start dictation?",
       )
     )
       return;
     const v = new Recognition();
     voice.current = v;
-    v.lang = "ru-RU";
+    v.lang = "en-US";
     v.onresult = (e: any) => {
       if (voice.current === v)
         write((x) => (x + " " + e.results[0][0].transcript).trim());
@@ -373,7 +373,7 @@ function App() {
       }
     };
     v.onerror = () =>
-      warn("Не удалось распознать речь. Проверьте разрешение на микрофон.");
+      warn("Failed to recognize speech. Check the microphone permission.");
     listen(true);
     v.start();
   }
@@ -525,23 +525,23 @@ function App() {
     if (!draft.trim() || busy) return;
     if (pieces.length && (later || draft.trim().startsWith("/")))
       return warn(
-        "Разовые вложения доступны только в обычном чате. Для расписаний настройте фрагменты в Пространствах.",
+        "One-off attachments are available only in a regular chat. For schedules, set up fragments in Spaces.",
       );
     if (photo && (later || draft.trim().startsWith("/")))
-      return warn("Фото доступны только без команд и планирования.");
+      return warn("Photos are available only without commands and scheduling.");
     if (
       /^\/(python|js|sh)(\s|$)/.test(draft.trim()) &&
       !confirm(
-        "Запустить этот код в изолированной среде? Убедитесь, что код проверен и не содержит секретов.",
+        "Run this code in the isolated environment? Make sure the code has been reviewed and contains no secrets.",
       )
     )
       return;
     if (later && draft.trim().startsWith("/guide "))
       return warn(
-        "Для расписания используйте /browse: режим /guide требует вашего присутствия.",
+        "Use /browse for schedules: /guide mode requires your presence.",
       );
     if (later && !(+new Date(when) > Date.now()))
-      return warn("Выберите время в будущем");
+      return warn("Choose a time in the future");
     const finalPrompt = replyQuote
       ? `> ${replyQuote.text.replace(/\s+/g, " ").slice(0, 180)}\n\n${draft.trim()}`
       : draft.trim();
@@ -564,13 +564,13 @@ function App() {
       );
       setReplyQuote(null);
       navigate(chat_id, later);
-      if (later) tell("Задание добавлено в расписание");
+      if (later) tell("Task added to the schedule");
       follow.current = true;
       await refresh();
     });
   }
   function remove(kind: "jobs" | "schedules", key: string) {
-    if (kind === "schedules" && !confirm("Удалить это задание из расписания?"))
+    if (kind === "schedules" && !confirm("Delete this task from the schedule?"))
       return;
     void act(async () => {
       await api(kind + "/" + encodeURIComponent(key), "DELETE");
@@ -679,7 +679,7 @@ function App() {
   const alert = error ? (
     <div role="alert">
       {error}
-      <button aria-label="Закрыть" onClick={() => warn("")}>
+      <button aria-label="Close" onClick={() => warn("")}>
         <X />
       </button>
     </div>
@@ -731,7 +731,7 @@ function App() {
                   onClick={() => void refresh()}
                 >
                   <RefreshCw size={17} />
-                  <span>Повторить подключение</span>
+                  <span>Retry connection</span>
                 </button>
               </>
             ) : (
@@ -745,7 +745,7 @@ function App() {
                 }}
               >
                 <LoaderCircle className="spin" size={18} />
-                Инициализация узла…
+                Initializing the node…
               </p>
             )}
           </div>
@@ -768,8 +768,8 @@ function App() {
     return AVATAR_GRADIENTS[Math.abs(h) % AVATAR_GRADIENTS.length];
   }
   function avatarChars(title: string) {
-    const words = (title || "Ч").trim().split(/\s+/).filter(Boolean);
-    return ((words[0]?.[0] || "Ч") + (words[1]?.[0] || "")).toUpperCase();
+    const words = (title || "C").trim().split(/\s+/).filter(Boolean);
+    return ((words[0]?.[0] || "C") + (words[1]?.[0] || "")).toUpperCase();
   }
   function closeRc6Sheet() {
     setRc6Sheet(null);
@@ -918,38 +918,38 @@ function App() {
       <McpHubSheet
         open={rc6Sheet === "mcp"}
         onClose={closeRc6Sheet}
-        backLabel={returnToSettings ? "Настройки" : "Чат"}
+        backLabel={returnToSettings ? "Settings" : "Chat"}
         chatId={id}
       />
       <UsageStatsSheet
         open={rc6Sheet === "usage"}
         onClose={closeRc6Sheet}
-        backLabel={returnToSettings ? "Настройки" : "Чат"}
+        backLabel={returnToSettings ? "Settings" : "Chat"}
       />
       <SoulSettingsSheet
         open={rc6Sheet === "soul"}
         onClose={closeRc6Sheet}
-        backLabel={returnToSettings ? "Настройки" : "Чат"}
+        backLabel={returnToSettings ? "Settings" : "Chat"}
       />
       <EnvVarsSheet
         open={rc6Sheet === "env"}
         onClose={closeRc6Sheet}
-        backLabel={returnToSettings ? "Настройки" : "Чат"}
+        backLabel={returnToSettings ? "Settings" : "Chat"}
       />
       <BackupCenterSheet
         open={rc6Sheet === "backups"}
         onClose={closeRc6Sheet}
-        backLabel={returnToSettings ? "Настройки" : "Чат"}
+        backLabel={returnToSettings ? "Settings" : "Chat"}
       />
       <ModelGroupsSheet
         open={rc6Sheet === "groups"}
         onClose={closeRc6Sheet}
-        backLabel={returnToSettings ? "Настройки" : "Чат"}
+        backLabel={returnToSettings ? "Settings" : "Chat"}
       />
       <HelperSheet
         open={rc6Sheet === "helper"}
         onClose={closeRc6Sheet}
-        backLabel={returnToSettings ? "Настройки" : "Чат"}
+        backLabel={returnToSettings ? "Settings" : "Chat"}
         chatId={id}
         draftText={draft}
         onApplyDraft={(t) => {
@@ -962,18 +962,18 @@ function App() {
       <SessionContextSheet
         open={rc6Sheet === "context"}
         onClose={closeRc6Sheet}
-        backLabel={returnToSettings ? "Настройки" : "Чат"}
+        backLabel={returnToSettings ? "Settings" : "Chat"}
         chatId={id}
       />
       <PasskeysSheet
         open={rc6Sheet === "passkeys"}
         onClose={closeRc6Sheet}
-        backLabel={returnToSettings ? "Настройки" : "Чат"}
+        backLabel={returnToSettings ? "Settings" : "Chat"}
       />
       <VoiceMode
         open={rc6Sheet === "voice"}
         onClose={closeRc6Sheet}
-        backLabel={returnToSettings ? "Настройки" : "Чат"}
+        backLabel={returnToSettings ? "Settings" : "Chat"}
         lastAssistantReply={jobs[jobs.length - 1]?.result || undefined}
         onTranscript={(txt) => {
           write(txt);
@@ -984,7 +984,7 @@ function App() {
       />
       {menu && (
         <button
-          aria-label="Закрыть меню"
+          aria-label="Close menu"
           className="shade"
           onClick={() => open(false)}
         />
@@ -995,23 +995,23 @@ function App() {
           <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
             <button
               className={"tg-icon-btn" + (list ? " active" : "")}
-              title={`Расписание (${state.schedules.length})`}
-              aria-label="Расписание"
+              title={`Schedule (${state.schedules.length})`}
+              aria-label="Schedule"
               onClick={() => navigate("", true)}
             >
               <CalendarClock />
             </button>
             <button
               className="tg-compose-btn"
-              title="Новый чат"
-              aria-label="Новый чат"
+              title="New chat"
+              aria-label="New chat"
               onClick={() => navigate()}
             >
               <Plus />
             </button>
             <button
               className="mobile tg-icon-btn"
-              aria-label="Закрыть меню"
+              aria-label="Close menu"
               onClick={() => open(false)}
             >
               <X />
@@ -1022,16 +1022,16 @@ function App() {
           <SearchBar
             value={chatQuery}
             onChange={setChatQuery}
-            placeholder="Поиск чатов…"
+            placeholder="Search chats…"
           />
         </div>
-        <nav className="tg-chat-list" aria-label="Список чатов">
-          {state.chats.length === 0 && <p>Нажмите «+», чтобы начать новый диалог</p>}
+        <nav className="tg-chat-list" aria-label="Chat list">
+          {state.chats.length === 0 && <p>Tap "+" to start a new conversation</p>}
           {state.chats
             .filter(
               (c) =>
                 !chatQuery.trim() ||
-                (c.title || "Без названия")
+                (c.title || "Untitled")
                   .toLowerCase()
                   .includes(chatQuery.trim().toLowerCase()),
             )
@@ -1039,14 +1039,14 @@ function App() {
               const lastJob = state.jobs.find((j) => j.chat_id === c.id);
               const isBusy = pending.some((j) => j.chat_id === c.id);
               const preview = isBusy
-                ? "Агент работает…"
+                ? "The agent is working…"
                 : lastJob?.result
                   ? lastJob.result.replace(/\s+/g, " ").slice(0, 44)
                   : lastJob?.prompt
                     ? lastJob.prompt.replace(/\s+/g, " ").slice(0, 44)
                     : c.model || state.model;
               const ts = lastJob?.created_at
-                ? new Date(lastJob.created_at).toLocaleTimeString("ru-RU", {
+                ? new Date(lastJob.created_at).toLocaleTimeString("en-US", {
                     hour: "2-digit",
                     minute: "2-digit",
                   })
@@ -1060,11 +1060,11 @@ function App() {
                   onClick={() => navigate(c.id)}
                 >
                   <span className="tg-avatar" style={{ background: avatarBg(c.title || c.id) }}>
-                    {avatarChars(c.title || "Чат")}
+                    {avatarChars(c.title || "Chat")}
                   </span>
                   <span className="tg-chat-meta">
                     <span className="tg-chat-top">
-                      <span className="tg-chat-name">{c.title || "Без названия"}</span>
+                      <span className="tg-chat-name">{c.title || "Untitled"}</span>
                       {ts && <span className="tg-chat-time">{ts}</span>}
                     </span>
                     <span className="tg-chat-sub">{preview}</span>
@@ -1079,9 +1079,9 @@ function App() {
           variant="dock"
           active={activeTab}
           tabs={[
-            { id: "chats", label: "Чаты", icon: <MessageCircle />, badge: pending.length || undefined },
-            { id: "tools", label: "Инструменты", icon: <Wrench />, testId: "tab-tools" },
-            { id: "settings", label: "Настройки", icon: <Settings />, testId: "sidebar-settings" },
+            { id: "chats", label: "Chats", icon: <MessageCircle />, badge: pending.length || undefined },
+            { id: "tools", label: "Tools", icon: <Wrench />, testId: "tab-tools" },
+            { id: "settings", label: "Settings", icon: <Settings />, testId: "sidebar-settings" },
           ]}
           onSelect={selectMainTab}
         />
@@ -1091,7 +1091,7 @@ function App() {
           <header className="line lg-glass">
             <button
               className="mobile tg-icon-btn"
-              aria-label="Меню"
+              aria-label="Menu"
               onClick={() => open(true)}
             >
               <Menu />
@@ -1100,7 +1100,7 @@ function App() {
               type="button"
               className="tg-header-title"
               data-testid="header-model-picker"
-              title="Выбрать модель"
+              title="Choose a model"
               onClick={() => setModelPickerOpen(true)}
             >
               <span
@@ -1111,14 +1111,14 @@ function App() {
               </span>
               <span style={{ minWidth: 0 }}>
                 <strong>
-                  {list ? "Расписание" : chat?.title || "Новый чат"}
+                  {list ? "Schedule" : chat?.title || "New chat"}
                 </strong>
                 <span className={"tg-header-sub" + (pending.length ? " live" : "")}>
                   {network
-                      ? "Нет связи"
+                      ? "No connection"
                       : pending.length
-                        ? `В работе: ${pending.length} · ${chat?.model || state.model}`
-                        : `${chat?.model || state.model} · в сети`}
+                        ? `Running: ${pending.length} · ${chat?.model || state.model}`
+                        : `${chat?.model || state.model} · online`}
                 </span>
               </span>
             </button>
@@ -1129,8 +1129,8 @@ function App() {
                 data-testid="chat-tools-toggle"
                 title={
                   chatTools.mode === "auto"
-                    ? "Linux/Python в чате включён (ИИ сам выполняет код и команды). Нажмите, чтобы выключить."
-                    : "Linux/Python в чате выключен. Нажмите, чтобы включить автономный запуск."
+                    ? "Linux/Python in this chat is on (the AI runs code and commands itself). Tap to turn it off."
+                    : "Linux/Python in this chat is off. Tap to enable autonomous execution."
                 }
                 onClick={async () => {
                   const nextMode = chatTools.mode === "auto" ? "off" : "auto";
@@ -1151,15 +1151,15 @@ function App() {
                 }}
               >
                 <Terminal style={{ width: 14, height: 14 }} />
-                <span>Linux {chatTools.mode === "auto" ? "Авто" : "Выкл"}</span>
+                <span>Linux {chatTools.mode === "auto" ? "Auto" : "Off"}</span>
               </button>
             )}
             {(
               <>
                 <button
                   className="tg-icon-btn"
-                  title="Навыки и память этого чата"
-                  aria-label="Навыки и память чата"
+                  title="Skills and memory of this chat"
+                  aria-label="Chat skills and memory"
                   onClick={() => openSheetFromChat("context")}
                   data-testid="header-context-btn"
                 >
@@ -1167,8 +1167,8 @@ function App() {
                 </button>
                 <button
                   className="tg-icon-btn"
-                  title="Выбрать сообщения для экспорта"
-                  aria-label="Выбрать сообщения"
+                  title="Select messages to export"
+                  aria-label="Select messages"
                   onClick={() => {
                     setSelectMode((v) => !v);
                     setPickedIds([]);
@@ -1179,8 +1179,8 @@ function App() {
                 </button>
                 <button
                   className="tg-icon-btn"
-                  title="Инструменты чата"
-                  aria-label="Настроить чат"
+                  title="Chat tools"
+                  aria-label="Configure chat"
                   onClick={() => openStudioTools(true)}
                 >
                   <PanelsTopLeft />
@@ -1192,7 +1192,7 @@ function App() {
         {network && (
           <div role="alert">
             {network}
-            <button aria-label="Повторить" onClick={() => void refresh()}>
+            <button aria-label="Retry" onClick={() => void refresh()}>
               <RefreshCw />
             </button>
           </div>
@@ -1207,7 +1207,7 @@ function App() {
           <div className="warning-bar" role="status">
             <span>⚠️ {state.warnings[0]}</span>
             <button type="button" onClick={() => setStudio(15)}>
-              Диагностика
+              Diagnostics
             </button>
           </div>
         )}
@@ -1224,22 +1224,22 @@ function App() {
           {list ? (
             <section className="wrap tasks">
               <div className="line">
-                <h2>Задания · {state.schedules.length}</h2>
+                <h2>Tasks · {state.schedules.length}</h2>
                 <button
                   className="primary"
                   onClick={() => navigate("", false, true)}
                 >
                   <Plus />
-                  Добавить
+                  Add
                 </button>
               </div>
               {!state.schedules.length && (
                 <div className="empty">
                   <CalendarClock />
-                  <h2>Пока нет заданий</h2>
+                  <h2>No tasks yet</h2>
                   <p>
-                    Назначьте время запуска и выберите, как часто повторять
-                    задание.
+                    Set a start time and choose how often to repeat
+                    the task.
                   </p>
                 </div>
               )}
@@ -1252,7 +1252,7 @@ function App() {
                     </b>
                     <small>{repeat(s.interval_minutes)}</small>
                     <button
-                      aria-label="Удалить задание"
+                      aria-label="Delete task"
                       disabled={busy}
                       onClick={() => remove("schedules", s.id)}
                     >
@@ -1261,7 +1261,7 @@ function App() {
                   </div>
                   <p>{s.prompt}</p>
                   <button onClick={() => navigate(s.chat_id)}>
-                    Открыть чат
+                    Open chat
                     <ChevronRight />
                   </button>
                 </article>
@@ -1270,11 +1270,11 @@ function App() {
           ) : jobs.length === 0 ? (
             <section className="welcome wrap">
               <img alt="" src="/wrap.png" />
-              <h1>{later ? "Что запланируем?" : "Что завернём?"}</h1>
+              <h1>{later ? "What shall we schedule?" : "What shall we wrap?"}</h1>
               <p>
                 {later
-                  ? "Опишите задачу и укажите время запуска."
-                  : "Дайте задачу сейчас или запланируйте на потом."}
+                  ? "Describe the task and set a start time."
+                  : "Give a task now or schedule it for later."}
               </p>
               {state.provider_configured === false && (
                 <button
@@ -1283,7 +1283,7 @@ function App() {
                   data-testid="setup-provider-cta"
                   onClick={() => setStudio(3)}
                 >
-                  Настроить AI-провайдера и ключ
+                  Set up an AI provider and key
                   <ChevronRight />
                 </button>
               )}
@@ -1308,7 +1308,7 @@ function App() {
               {selectMode && (
                 <ChatShareBar
                   selectedJobs={jobs.filter((x) => pickedIds.includes(x.id))}
-                  chatTitle={chat?.title || "Чат"}
+                  chatTitle={chat?.title || "Chat"}
                   onClear={() => {
                     setSelectMode(false);
                     setPickedIds([]);
@@ -1432,7 +1432,7 @@ function App() {
                           )
                         }
                       />
-                      Выбрать это сообщение
+                      Select this message
                     </label>
                   )}
                   <div className="bubble">
@@ -1445,7 +1445,7 @@ function App() {
                           display: "block",
                           borderRadius: 10,
                         }}
-                        alt="Фото к заданию"
+                        alt="Task photo"
                         src={"/api/image/" + j.id}
                       />
                     )}
@@ -1455,8 +1455,8 @@ function App() {
                       </small>
                     ))}
                     {j.prompt
-                      .replace(/^\/inbox /, "Автопилот · ")
-                      .replace(/^\/mission /, "Миссия · ")
+                      .replace(/^\/inbox /, "Autopilot · ")
+                      .replace(/^\/mission /, "Mission · ")
                       .replace(/^\/swarm /, "")}
                   </div>
                   <div className="meta">
@@ -1471,8 +1471,8 @@ function App() {
                     >
                       <PanelsTopLeft />
                       {["running", "queued"].includes(j.status)
-                        ? "Смотреть браузер"
-                        : "Снимки и журнал"}
+                        ? "Watch browser"
+                        : "Snapshots and log"}
                     </button>
                   )}
                   {/^\/(mission|swarm|inbox) /.test(j.prompt) && (
@@ -1490,10 +1490,10 @@ function App() {
                     >
                       <PanelsTopLeft />
                       {j.prompt.startsWith("/mission ")
-                        ? "Миссии"
+                        ? "Missions"
                         : j.prompt.startsWith("/swarm ")
-                          ? "Субагенты"
-                          : "Автопилот"}
+                          ? "Sub-agents"
+                          : "Autopilot"}
                     </button>
                   )}
                   <div className="status">
@@ -1512,20 +1512,20 @@ function App() {
                           if (
                             j.status !== "running" ||
                             confirm(
-                              "Отменить задание? Уже отправленный запрос к провайдеру может быть оплачен.",
+                              "Cancel the task? A request already sent to the provider may be billed.",
                             )
                           )
                             remove("jobs", j.id);
                         }}
                       >
-                        Отменить
+                        Cancel
                       </button>
                     )}
                     {j.result && <Clip value={j.result} />}
                     <button
                       type="button"
-                      title="Ответить с цитатой"
-                      aria-label="Ответить с цитатой"
+                      title="Reply with a quote"
+                      aria-label="Reply with a quote"
                       onClick={() => {
                         setReplyQuote({
                           id: j.id,
@@ -1540,12 +1540,12 @@ function App() {
                       <ExportReply
                         chatId={j.chat_id}
                         text={j.result}
-                        title={chat?.title || "Ответ"}
+                        title={chat?.title || "Response"}
                       />
                     )}
                     {j.result && "speechSynthesis" in window && (
                       <button
-                        aria-label="Озвучить или остановить"
+                        aria-label="Read aloud or stop"
                         onClick={() => {
                           const s = window.speechSynthesis;
                           if (s.speaking) s.cancel();
@@ -1563,18 +1563,18 @@ function App() {
                             area.current?.focus();
                           }}
                         >
-                          Повторить
+                          Retry
                         </button>
                       )}
                   </div>
                   {j.meta?.fallback_used && (
                     <div className="rc6-fallback-badge">
-                      Авто-фаллбэк · {j.meta.model}
+                      Auto-fallback · {j.meta.model}
                     </div>
                   )}
                   {j.meta?.vision_rerouted && (
                     <div className="rc6-fallback-badge">
-                      Vision-резолвер · {j.meta.model}
+                      Vision resolver · {j.meta.model}
                     </div>
                   )}
                   <ToolLiveBar events={showTools} />
@@ -1617,7 +1617,7 @@ function App() {
           <button
             type="button"
             className="sa-jump-bottom"
-            aria-label="Перейти к новым сообщениям"
+            aria-label="Go to new messages"
             onClick={() => {
               if (scroll.current) {
                 scroll.current.scrollTo({
@@ -1630,14 +1630,14 @@ function App() {
             }}
           >
             <ArrowDown size={15} />
-            <span>Вниз</span>
+            <span>Down</span>
           </button>
         )}
         {alert}
         {!list && (
           <div className="wrap dock">
             {draft.length > 16000 && (
-              <p>Сократите запрос до 16 000 символов.</p>
+              <p>Shorten the request to 16,000 characters.</p>
             )}
             {!later &&
               !photo &&
@@ -1650,10 +1650,10 @@ function App() {
                   className="launch-mission"
                   onClick={startMission}
                   disabled={busy}
-                  aria-label="Открыть как миссию"
+                  aria-label="Open as a mission"
                 >
                   <ListChecks />
-                  Открыть как миссию <small>Linux · Браузер</small>
+                  Open as a mission <small>Linux · Browser</small>
                 </button>
               )}
             <form className="composer lg-glass" onSubmit={send}>
@@ -1686,15 +1686,15 @@ function App() {
               )}
               {photo && (
                 <button type="button" onClick={() => picture("")}>
-                  <img src={photo} alt="Вложение" height="56" />
-                  Удалить фото
+                  <img src={photo} alt="Attachment" height="56" />
+                  Delete photo
                   <X />
                 </button>
               )}
               {later && (
                 <div className="timing">
                   <label>
-                    По местному времени
+                    Local time
                     <input
                       type="datetime-local"
                       required
@@ -1703,7 +1703,7 @@ function App() {
                     />
                   </label>
                   <label>
-                    Повтор
+                    Repeat
                     <select
                       value={interval}
                       onChange={(e) => cycle(+e.target.value)}
@@ -1721,12 +1721,12 @@ function App() {
                 <div className="sa-reply-bar" data-testid="reply-quote-bar">
                   <CornerUpLeft size={14} style={{ color: "var(--ios-blue)", flexShrink: 0 }} />
                   <span className="sa-reply-bar-text">
-                    <strong>Ответ:</strong>
+                    <strong>Response:</strong>
                     {replyQuote.text}
                   </span>
                   <button
                     type="button"
-                    aria-label="Убрать цитату"
+                    aria-label="Remove quote"
                     onClick={() => setReplyQuote(null)}
                   >
                     <X size={14} />
@@ -1735,11 +1735,11 @@ function App() {
               )}
               <textarea
                 maxLength={16000}
-                aria-label="Задание"
+                aria-label="Task"
                 ref={area}
                 value={draft}
                 rows={1}
-                placeholder="Напишите задачу…"
+                placeholder="Write a task…"
                 onChange={(e) => write(e.target.value)}
                 onKeyDown={(e) => {
                   if (
@@ -1757,7 +1757,7 @@ function App() {
                 <button
                   type="button"
                   aria-pressed={later}
-                  title={later ? "Отменить планирование" : "Запланировать"}
+                  title={later ? "Cancel scheduling" : "Schedule"}
                   onClick={() => {
                     plan(!later);
                     warn("");
@@ -1766,12 +1766,12 @@ function App() {
                 >
                   <CalendarClock />
                   <span className="schedule-label">
-                    {later ? "Отменить планирование" : "Запланировать"}
+                    {later ? "Cancel scheduling" : "Schedule"}
                   </span>
                 </button>
                 {!later && (
                   <button
-                    aria-label="Прикрепить фото"
+                    aria-label="Attach a photo"
                     type="button"
                     onClick={() => photoInput.current?.click()}
                   >
@@ -1792,8 +1792,8 @@ function App() {
                 {!later && (
                   <button
                     type="button"
-                    aria-label="Helper-помощник по тексту"
-                    title="Helper-помощник и сжатие контекста"
+                    aria-label="Helper text assistant"
+                    title="Helper assistant and context compression"
                     onClick={() => openSheetFromChat("helper")}
                     data-testid="composer-helper-btn"
                   >
@@ -1803,8 +1803,8 @@ function App() {
                 {!later && (
                   <button
                     type="button"
-                    aria-label="Голосовой режим"
-                    title="Голосовой режим (ASR/TTS + VAD)"
+                    aria-label="Voice mode"
+                    title="Voice mode (ASR/TTS + VAD)"
                     onClick={() => openSheetFromChat("voice")}
                     data-testid="composer-voice-btn"
                   >
@@ -1815,7 +1815,7 @@ function App() {
                   <button
                     className="voice"
                     type="button"
-                    aria-label="Диктовка"
+                    aria-label="Dictation"
                     onClick={dictate}
                     aria-pressed={listening}
                   >
@@ -1825,7 +1825,7 @@ function App() {
                 <button
                   className="primary send"
                   disabled={busy || !draft.trim() || draft.length > 16000}
-                  aria-label={later ? "Создать задание" : "Отправить"}
+                  aria-label={later ? "Create task" : "Send"}
                 >
                   <span
                     key={busy ? "busy" : later ? "later" : "send"}
@@ -1848,9 +1848,9 @@ function App() {
       <TabBar
         active={activeTab}
         tabs={[
-          { id: "chats", label: "Чаты", icon: <MessageCircle />, testId: "ios-tab-chats", badge: pending.length || undefined },
-          { id: "tools", label: "Инструменты", icon: <Wrench />, testId: "ios-tab-tools" },
-          { id: "settings", label: "Настройки", icon: <Settings />, testId: "ios-tab-settings" },
+          { id: "chats", label: "Chats", icon: <MessageCircle />, testId: "ios-tab-chats", badge: pending.length || undefined },
+          { id: "tools", label: "Tools", icon: <Wrench />, testId: "ios-tab-tools" },
+          { id: "settings", label: "Settings", icon: <Settings />, testId: "ios-tab-settings" },
         ]}
         onSelect={selectMainTab}
       />

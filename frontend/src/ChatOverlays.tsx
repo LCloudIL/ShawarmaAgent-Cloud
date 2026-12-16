@@ -65,7 +65,7 @@ export function ThinkingBlock({
       >
         <Brain size={14} />
         <span>
-          {running ? "Рассуждает…" : `Мысли · ${thinking.length} симв.`}
+          {running ? "Reasoning…" : `Thoughts · ${thinking.length} chars`}
         </span>
         {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
       </button>
@@ -76,14 +76,14 @@ export function ThinkingBlock({
 
 const TOOL_LABELS: Record<string, string> = {
   run_python: "Python (Linux)",
-  run_shell: "Linux-команда",
+  run_shell: "Linux command",
   run_js: "Node.js",
-  list_files: "Список файлов",
-  read_file: "Чтение файла",
-  write_file: "Запись файла",
-  calculate: "Калькулятор",
-  stats: "Статистика",
-  clock: "Время",
+  list_files: "List files",
+  read_file: "Read file",
+  write_file: "Write file",
+  calculate: "Calculator",
+  stats: "Statistics",
+  clock: "Time",
 };
 
 function toolLabel(name: string): string {
@@ -109,12 +109,12 @@ export function ToolLiveBar({ events }: { events?: ToolEventItem[] }) {
           {active
             ? `${toolLabel(active.name)}…`
             : events.length === 1
-              ? `${toolLabel(events[0].name)}${failed ? " (ош.)" : ""}`
-              : `Инструменты: ${events.length} шаг.${failed ? ` (${failed} ош.)` : ""}`}
+              ? `${toolLabel(events[0].name)}${failed ? " (err.)" : ""}`
+              : `Tools: ${events.length} steps${failed ? ` (${failed} err.)` : ""}`}
         </span>
         <ChevronRight size={13} />
       </button>
-      <Sheet open={open} onClose={() => setOpen(false)} title="Инструменты в работе">
+      <Sheet open={open} onClose={() => setOpen(false)} title="Tools at work">
         <div style={{ display: "grid", gap: 10 }}>
           {events.map((ev) => (
             <div key={ev.step} className="rc6-tool-step">
@@ -131,7 +131,7 @@ export function ToolLiveBar({ events }: { events?: ToolEventItem[] }) {
                 </strong>
                 {typeof ev.duration_ms === "number" && (
                   <span style={{ marginLeft: "auto", fontSize: 12, color: "var(--ios-label-secondary)" }}>
-                    {ev.duration_ms} мс
+                    {ev.duration_ms} ms
                   </span>
                 )}
               </div>
@@ -193,7 +193,7 @@ export function UserAskCard({
       {card.status === "answered" ? (
         <div className="rc6-ask-done">
           <CheckCircle2 size={14} color="var(--ios-green)" />
-          <span>Ответ: {card.answer}</span>
+          <span>Answer: {card.answer}</span>
         </div>
       ) : (
         <>
@@ -223,14 +223,14 @@ export function UserAskCard({
               disabled={busy}
               onClick={() => void submit(selected.join(", "))}
             >
-              Подтвердить ({selected.length})
+              Confirm ({selected.length})
             </button>
           )}
           {card.allow_custom && (
             <div style={{ display: "flex", gap: 6 }}>
               <input
                 className="rc6-ask-input"
-                placeholder="Свой вариант ответа…"
+                placeholder="Your own answer…"
                 value={custom}
                 onChange={(e) => setCustom(e.target.value)}
                 onKeyDown={(e) => {
@@ -243,7 +243,7 @@ export function UserAskCard({
                 disabled={busy || !custom.trim()}
                 onClick={() => void submit(custom)}
               >
-                Ответить
+                Answer
               </button>
             </div>
           )}
@@ -268,7 +268,7 @@ export function MemoryRevokerBar({
       {events.map((ev) => (
         <div key={ev.id} className="rc6-mem-chip" data-testid="memory-revoker-chip">
           <span>
-            {ev.reverted ? `Отменено: ${ev.title}` : `Запомнил: ${ev.title}`}
+            {ev.reverted ? `Undone: ${ev.title}` : `Remembered: ${ev.title}`}
           </span>
           {!ev.reverted && (
             <button
@@ -287,7 +287,7 @@ export function MemoryRevokerBar({
               }}
             >
               <RotateCcw size={12} />
-              Отменить
+              Cancel
             </button>
           )}
         </div>
@@ -313,7 +313,7 @@ export function ChatShareBar({
     selectedJobs
       .map(
         (j) =>
-          `**Вы:**\n${j.prompt}\n\n**ShawarmaAgent:**\n${j.result || ""}`,
+          `**You:**\n${j.prompt}\n\n**ShawarmaAgent:**\n${j.result || ""}`,
       )
       .join("\n\n---\n\n");
 
@@ -353,10 +353,10 @@ export function ChatShareBar({
       { text: `ShawarmaAgentCLOUD · ${chatTitle}`, role: "head" },
     ];
     for (const j of selectedJobs) {
-      for (const l of (`Вы: ${j.prompt}`).match(/.{1,68}/g) || []) {
+      for (const l of (`You: ${j.prompt}`).match(/.{1,68}/g) || []) {
         lines.push({ text: l, role: "u" });
       }
-      for (const l of (`Агент: ${(j.result || "").slice(0, 700)}`).match(/.{1,68}/g) || []) {
+      for (const l of (`Agent: ${(j.result || "").slice(0, 700)}`).match(/.{1,68}/g) || []) {
         lines.push({ text: l, role: "a" });
       }
     }
@@ -384,7 +384,7 @@ export function ChatShareBar({
 
   return (
     <div className="rc6-share-bar" data-testid="chat-share-bar">
-      <strong>Выбрано: {selectedJobs.length}</strong>
+      <strong>Selected: {selectedJobs.length}</strong>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginLeft: "auto" }}>
         <button type="button" className="ios-btn tinted compact" onClick={downloadMd}>
           <FileText size={14} />
@@ -396,11 +396,11 @@ export function ChatShareBar({
         </button>
         <button type="button" className="ios-btn tinted compact" onClick={downloadPng}>
           <ImageIcon size={14} />
-          PNG-карточка
+          PNG card
         </button>
         <button type="button" className="ios-btn plain compact" onClick={onClear}>
           <Download size={14} style={{ display: "none" }} />
-          Готово
+          Done
         </button>
       </div>
     </div>

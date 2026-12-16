@@ -102,8 +102,8 @@ export default function SettingsView({
     <Sheet
       open={open}
       onClose={onClose}
-      title="Настройки"
-      backLabel="Закрыть"
+      title="Settings"
+      backLabel="Close"
       fullscreen
     >
       <div
@@ -118,102 +118,102 @@ export default function SettingsView({
       >
         {warnings?.length ? (
           <section>
-            <h2>Требует внимания</h2>
+            <h2>Needs attention</h2>
             {warnings.map((w, i) =>
-              link("Несогласованный профиль", 15, w, `warning-${i}`),
+              link("Inconsistent profile", 15, w, `warning-${i}`),
             )}
           </section>
         ) : null}
         <section>
-          <h2>Внешний вид</h2>
-          <div className="d2s-preview" aria-label="Пример сообщения">
-            <span>Что у меня сегодня в планах?</span>
+          <h2>Appearance</h2>
+          <div className="d2s-preview" aria-label="Sample message">
+            <span>What do I have planned today?</span>
           </div>
           <Choice
-            title="Тема"
+            title="Theme"
             value={theme}
             change={onTheme}
             labels={{
-              system: "Авто",
-              light: "Светлая",
-              dark: "Тёмная",
+              system: "Auto",
+              light: "Light",
+              dark: "Dark",
               oled: "OLED",
               retrowave: "Retrowave",
             }}
           />
           <Choice
-            title="Фон"
+            title="Background"
             value={glassMode}
             change={onGlassMode}
-            labels={{ glass: "Liquid Glass", solid: "Непрозрачный" }}
+            labels={{ glass: "Liquid Glass", solid: "Solid" }}
           />
           <Choice
-            title="Движение"
+            title="Motion"
             value={motionMode}
             change={onMotionMode}
-            labels={{ smooth: "Плавное", reduced: "Минимум" }}
+            labels={{ smooth: "Smooth", reduced: "Minimal" }}
           />
         </section>
         <section>
-          <h2>Модели · глобально</h2>
+          <h2>Models · global</h2>
           {link(
-            "Провайдеры и API-ключи",
+            "Providers and API keys",
             3,
-            model || "Не настроено",
+            model || "Not configured",
             "providers",
           )}
-          {link("Группы и резервные модели", "groups")}
-          {link("Модель помощника и сжатие контекста", "helper")}
-          {link("Аналитика расходов", "usage")}
+          {link("Groups and fallback models", "groups")}
+          {link("Helper model and context compression", "helper")}
+          {link("Spending analytics", "usage")}
         </section>
         <section>
-          <h2>Поведение · глобально</h2>
-          {link("Характер и правила агента", "soul", "Душа")}
+          <h2>Behavior · global</h2>
+          {link("Agent character and rules", "soul", "Soul")}
           {link(
-            "Настройки по умолчанию · глобально",
+            "Default settings · global",
             "defaults",
-            "Модель и поведение новых чатов",
+            "Model and behavior for new chats",
             "chat-defaults",
           )}
-          {link("Навыки и память чата", "context")}
-          {link("Суб-агенты и команды", 2, "Специалисты, глобально и для чатов", "agents")}
-          {link("Субагенты · параллельные сессии", 18, "Рой и синтез", "swarm")}
-          {link("Голосовой режим", "voice", "ASR / TTS")}
-          {link("Уведомления", 6, "Push, Telegram")}
+          {link("Chat skills and memory", "context")}
+          {link("Sub-agents and teams", 2, "Specialists, globally and per chat", "agents")}
+          {link("Sub-agents · parallel sessions", 18, "Swarm and synthesis", "swarm")}
+          {link("Voice mode", "voice", "ASR / TTS")}
+          {link("Notifications", 6, "Push, Telegram")}
         </section>
         <section>
-          <h2>Платформа · глобально</h2>
+          <h2>Platform · global</h2>
           {platformLink(
-            "Разрешения и интернет",
-            "Политики, режимы сети",
+            "Permissions and internet",
+            "Policies, network modes",
             "platform",
           )}
           {platformLink(
-            "Терминал, задачи и состояние",
+            "Terminal, tasks, and status",
             "Runner, 24/7, health",
             "platform-terminal",
           )}
         </section>
         <section>
-          <h2>Данные · глобально</h2>
-          {link("MCP-серверы", "mcp")}
-          {link("Интеграции", 21, "Telegram, вебхуки", "integrations")}
-          {link("Переменные окружения", "env", ".env")}
-          {link("Резервные копии", "backups")}
-          {link("Перенос данных", 11, ".pwabackup, .minisbak")}
+          <h2>Data · global</h2>
+          {link("MCP servers", "mcp")}
+          {link("Integrations", 21, "Telegram, webhooks", "integrations")}
+          {link("Environment variables", "env", ".env")}
+          {link("Backups", "backups")}
+          {link("Data transfer", 11, ".pwabackup, .minisbak")}
           {link(
-            "Состояние сервера",
+            "Server status",
             15,
-            `Linux: ${computeEnabled ? "вкл." : "выкл."} · Browser: ${browserEnabled ? "вкл." : "выкл."}`,
+            `Linux: ${computeEnabled ? "on" : "off"} · Browser: ${browserEnabled ? "on" : "off"}`,
           )}
         </section>
         <section>
-          <h2>Учётная запись</h2>
+          <h2>Account</h2>
           <div className="d2s-row">
-            Профиль<small>Владелец</small>
+            Profile<small>Owner</small>
           </div>
           {link("Face ID / Passkeys", "passkeys")}
-          {link("Доверенные устройства", 12, "30 дней")}
+          {link("Trusted devices", 12, "30 days")}
           <div className="d2s-row">
             ShawarmaAgent CLOUD<small>Design 2 · 2.0.0-rc.5-public · {layoutDebug()}</small>
           </div>
@@ -226,7 +226,7 @@ export default function SettingsView({
             onLogout();
           }}
         >
-          Выйти из кабинета
+          Sign out
         </button>
       </div>
     </Sheet>

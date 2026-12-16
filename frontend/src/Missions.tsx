@@ -28,17 +28,17 @@ import Watch from "./Watch";
 import "./Missions.css";
 
 const labels = {
-  planning: "Составляем план",
-  review: "На проверке",
-  running: "В работе",
-  tool_review: "Нужно разрешение",
-  tool_running: "Инструмент в работе",
-  paused: "На паузе",
-  failed: "Ошибка",
-  done: "Готово",
-  cancelled: "Остановлена",
+  planning: "Drafting the plan",
+  review: "Under review",
+  running: "Running",
+  tool_review: "Permission needed",
+  tool_running: "Tool running",
+  paused: "Paused",
+  failed: "Error",
+  done: "Done",
+  cancelled: "Stopped",
 };
-const toolNames = { linux: "Linux", browser: "Публичный браузер" };
+const toolNames = { linux: "Linux", browser: "Public browser" };
 type Tool = keyof typeof toolNames;
 type Capabilities = Record<Tool, boolean> & { hosts: string[] };
 type Proposal = { id: string; expires_at: string } & (
@@ -91,7 +91,7 @@ const terminal = (m: Mission) =>
   m.status === "done" || m.status === "cancelled";
 const enc = encodeURIComponent;
 const stamp = (s: string) =>
-  new Date(s).toLocaleString("ru-RU", {
+  new Date(s).toLocaleString("en-US", {
     dateStyle: "short",
     timeStyle: "short",
   });
@@ -101,7 +101,7 @@ export default function Missions({ chatId, initial, created }: MissionProps) {
   return chatId ? (
     <Panel key={chatId} chatId={chatId} initial={initial} created={created} />
   ) : (
-    <p>Сначала создайте чат в Студии.</p>
+    <p>First create a chat in Studio.</p>
   );
 }
 
@@ -225,8 +225,8 @@ function Panel({ chatId, initial, created }: MissionProps) {
         const detail = typeof data?.detail === "string" ? data.detail : "";
         setError(
           response.status === 409
-            ? `Конфликт версий. Проверьте состояние перед повтором. ${detail}`
-            : detail || `Сервер отклонил запрос (${response.status}).`,
+            ? `Version conflict. Check the state before retrying. ${detail}`
+            : detail || `Server rejected the request (${response.status}).`,
         );
         if (!action) consentTo("");
       } else if (action && m) {
@@ -245,7 +245,7 @@ function Panel({ chatId, initial, created }: MissionProps) {
       }
     } catch {
       setError(
-        "Не удалось подтвердить действие. Проверьте список миссий перед повтором.",
+        "Failed to approve the action. Check the mission list before retrying.",
       );
     } finally {
       await refresh();
@@ -267,15 +267,15 @@ function Panel({ chatId, initial, created }: MissionProps) {
     <div className="msn" data-testid="missions">
       <div className="msnBar" ref={bar}>
         <select
-          aria-label="Миссии"
+          aria-label="Missions"
           data-testid="mission-select"
           value={selected ?? ""}
           disabled={busy}
           onChange={(e) => switchTo(e.target.value)}
         >
-          <option value="">Новая миссия</option>
+          <option value="">New mission</option>
           {selected && !m && (
-            <option value={selected}>Миссия недоступна</option>
+            <option value={selected}>Mission unavailable</option>
           )}
           {state?.missions.map((item) => (
             <option key={item.id} value={item.id}>
@@ -286,8 +286,8 @@ function Panel({ chatId, initial, created }: MissionProps) {
         </select>
         {selected && (
           <button
-            aria-label="Новая миссия"
-            title="Новая миссия"
+            aria-label="New mission"
+            title="New mission"
             disabled={busy}
             onClick={() => switchTo("")}
           >
@@ -295,8 +295,8 @@ function Panel({ chatId, initial, created }: MissionProps) {
           </button>
         )}
         <button
-          aria-label="Обновить миссии"
-          title="Обновить миссии"
+          aria-label="Refresh missions"
+          title="Refresh missions"
           disabled={busy}
           onClick={() => void refresh()}
         >
@@ -307,11 +307,11 @@ function Panel({ chatId, initial, created }: MissionProps) {
         <div tabIndex={-1} role="alert" ref={alert}>
           {error}{" "}
           {offline &&
-            "Нет связи с сервером. Данные могут быть устаревшими. Нажмите «Обновить миссии»."}
+            "No connection to the server. Data may be stale. Click “Refresh missions”."}
         </div>
       )}
       {!state ? (
-        !offline && <p>Загрузка миссий…</p>
+        !offline && <p>Loading missions…</p>
       ) : selected ? (
         m ? (
           <MissionView
@@ -329,35 +329,35 @@ function Panel({ chatId, initial, created }: MissionProps) {
         ) : (
           <p>
             {busy
-              ? "Загрузка миссии…"
-              : "Миссии нет в списке. Обновите данные или выберите другую миссию."}
+              ? "Loading mission…"
+              : "The mission is not in the list. Refresh the data or choose another mission."}
           </p>
         )
       ) : (
         <fieldset disabled={busy}>
           <label className="msnGoal">
-            Цель миссии
+            Mission goal
             <textarea
               rows={3}
               maxLength={4000}
               data-testid="mission-goal"
               value={goal}
               onChange={(e) => setGoal(e.target.value)}
-              placeholder="Например, сравни предложения и составь таблицу с рекомендациями"
+              placeholder="For example, compare the offers and make a table with recommendations"
             />
           </label>
           <div className="msnLine">
             <small>
               {tools.length
-                ? "Инструменты по запросу"
-                : "Только текст, без инструментов"}
+                ? "Tools on request"
+                : "Text only, no tools"}
             </small>
             <small>{goal.length} / 4000</small>
           </div>
           <div className="msnCard">
             <div className="msnLine">
               <span>
-                <FileText /> Документы · только чтение
+                <FileText /> Documents · read-only
               </span>
               <b>{sources.length} / 3</b>
             </div>
@@ -383,7 +383,7 @@ function Panel({ chatId, initial, created }: MissionProps) {
               </div>
             ) : (
               <small>
-                Можно без документов. Добавить их можно в разделе «Файлы».
+                Documents are optional. You can add them in the “Files” section.
               </small>
             )}
             {missing && (
@@ -393,7 +393,7 @@ function Panel({ chatId, initial, created }: MissionProps) {
                   consentTo("");
                 }}
               >
-                Список изменился. Сбросить выбор
+                The list has changed. Reset selection
               </button>
             )}
           </div>
@@ -401,11 +401,11 @@ function Panel({ chatId, initial, created }: MissionProps) {
             <div
               className="msnCard"
               role="group"
-              aria-label="Инструменты миссии"
+              aria-label="Mission tools"
             >
               <div className="msnLine">
-                <strong>Инструменты</strong>
-                <small>Необязательно</small>
+                <strong>Tools</strong>
+                <small>Optional</small>
               </div>
               <div className="msnOptions">
                 {(["linux", "browser"] as const).map((tool) => {
@@ -435,38 +435,38 @@ function Panel({ chatId, initial, created }: MissionProps) {
                       </span>
                       <small>
                         {!enabled
-                          ? "Недоступно на сервере"
+                          ? "Unavailable on the server"
                           : tool === "linux"
-                            ? "До 8 секунд, без сети и автосинхронизации."
-                            : `Разрешённые сайты: ${state.capabilities.hosts.join(", ") || "нет"}.`}
+                            ? "Up to 8 seconds, no network or auto-sync."
+                            : `Allowed sites: ${state.capabilities.hosts.join(", ") || "none"}.`}
                       </small>
                     </label>
                   );
                 })}
               </div>
               {unavailable && (
-                <p role="alert">Снимите отметку с недоступного инструмента.</p>
+                <p role="alert">Uncheck the unavailable tool.</p>
               )}
               <small>
-                Модель сможет предложить действие. Каждый запуск вы
-                подтверждаете отдельно.
+                The model will be able to propose an action. You approve each run
+                separately.
               </small>
               {!!tools.length && <ToolLimits />}
             </div>
           )}
           <div className="msnCard msnBudget">
             <span>
-              <LockKeyhole /> Закрепим модель: {state.profile || "не выбрана"}
+              <LockKeyhole /> Pin the model: {state.profile || "not selected"}
             </span>
             <p>
-              На миссию: 1 запрос на план, до 6 на шаги и максимум 1 на
-              корректировку. <b>Всего до 10 запросов</b>, включая ручные
-              повторы. Стоимость зависит от тарифа провайдера.
+              Per mission: 1 request for the plan, up to 6 for steps and at most 1 for
+              adjustment. <b>Up to 10 requests in total</b>, including manual
+              retries. Cost depends on the provider rate.
             </p>
             <small>
-              С каждого документа берутся первые 8 000 знаков предпросмотра.
-              Сначала появится план для проверки. После утверждения итог
-              сохранится в «Файлах» как новый документ Markdown.
+              The first 8,000 characters of preview are taken from each document.
+              First a plan will appear for review. After approval, the result
+              will be saved in “Files” as a new Markdown document.
             </small>
           </div>
           <label className="msnConsent">
@@ -477,8 +477,8 @@ function Panel({ chatId, initial, created }: MissionProps) {
               disabled={!state.profile || missing}
               onChange={(e) => consentTo(e.target.checked ? state.profile : "")}
             />
-            Разрешаю передать цель и текст выбранных документов модели и
-            согласен на расходы в пределах лимита.
+            I allow passing the goal and the text of the selected documents to the model and
+            agree to costs within the limit.
           </label>
           <button
             className="primary"
@@ -494,7 +494,7 @@ function Panel({ chatId, initial, created }: MissionProps) {
             onClick={() => void post()}
           >
             <Play />
-            {busy ? "Отправляем…" : "Запустить миссию"}
+            {busy ? "Sending…" : "Start mission"}
           </button>
         </fieldset>
       )}
@@ -505,8 +505,8 @@ function Panel({ chatId, initial, created }: MissionProps) {
 function ToolLimits() {
   return (
     <small>
-      На шагах 1–5 можно запросить по одному инструменту. Последний шаг всегда
-      подводит итог без инструментов.
+      In steps 1–5 you can request one tool each. The last step always
+      summarizes without tools.
     </small>
   );
 }
@@ -547,75 +547,75 @@ function ProposalReview({
     );
   }
   return (
-    <section className="msnCard msnProposal" aria-label="Проверка действия">
+    <section className="msnCard msnProposal" aria-label="Action review">
       <div className="msnLine">
         <span>
           {browser ? <Globe /> : <Terminal />} {toolNames[p.tool]}
         </span>
         <time dateTime={p.expires_at}>
           {expired
-            ? "Срок истёк"
-            : `До ${new Date(expiry).toLocaleString("ru-RU", { dateStyle: "short", timeStyle: "medium" })}`}
+            ? "Expired"
+            : `Until ${new Date(expiry).toLocaleString("en-US", { dateStyle: "short", timeStyle: "medium" })}`}
         </time>
       </div>
       {browser ? (
         <>
-          <small>Начальный URL</small>
+          <small>Initial URL</small>
           <code dir="ltr">{p.url}</code>
           <small>
-            Разрешённые сайты: {capabilities.hosts.join(", ") || "нет"}
+            Allowed sites: {capabilities.hosts.join(", ") || "none"}
           </small>
           {p.steps?.length ? (
-            <ol className="msnBrowserSteps" aria-label="Действия по порядку">
+            <ol className="msnBrowserSteps" aria-label="Actions in order">
               {p.steps.map(({ action, selector, value }, index) => (
                 <li key={index}>
                   <code dir="ltr">{action}</code>
                   <div>
-                    <small>Селектор: </small>
+                    <small>Selector: </small>
                     <code dir="ltr">{selector || '""'}</code>
                   </div>
                   <div>
-                    <small>Значение: </small>
+                    <small>Value: </small>
                     <code dir="ltr">{value || '""'}</code>
                   </div>
                 </li>
               ))}
             </ol>
           ) : (
-            <small>Только открытие страницы.</small>
+            <small>Page opening only.</small>
           )}
           <p>
-            Проверьте адрес и каждое действие. Сайт увидит запросы. Не
-            передавайте пароли, личные или платёжные данные.
+            Check the address and each action. The site will see the requests. Do not
+            pass passwords, personal or payment data.
           </p>
         </>
       ) : (
         <>
-          <small>Код · {p.language} · до 8 секунд без сети</small>
-          <pre dir="ltr" tabIndex={0} aria-label="Предложенный код">
+          <small>Code · {p.language} · up to 8 seconds without network</small>
+          <pre dir="ltr" tabIndex={0} aria-label="Proposed code">
             {p.code}
           </pre>
           <div>
-            <small>Входные файлы: </small>
-            <code dir="ltr">{p.inputs?.join(", ") || "нет"}</code>
+            <small>Input files: </small>
+            <code dir="ltr">{p.inputs?.join(", ") || "none"}</code>
           </div>
           <div>
-            <small>Выходные файлы: </small>
-            <code dir="ltr">{p.outputs?.join(", ") || "нет"}</code>
+            <small>Output files: </small>
+            <code dir="ltr">{p.outputs?.join(", ") || "none"}</code>
           </div>
           <p>
-            Проверьте код и имена файлов. Linux получит только перечисленные
-            копии для чтения, а не весь диск. doc1.txt, doc2.txt… содержат
-            первые 8 000 знаков выбранных документов, step1.txt, step2.txt… —
-            первые 6 000 знаков предыдущих результатов. Автосинхронизация
-            выключена.
+            Check the code and file names. Linux will receive only the listed
+            read copies, not the whole disk. doc1.txt, doc2.txt… contain
+            the first 8,000 characters of the selected documents, step1.txt, step2.txt… —
+            the first 6,000 characters of previous results. Auto-sync is
+            disabled.
           </p>
         </>
       )}
       <strong>
-        При следующем запросе модель получит первые 6 000 знаков вывода.
+        On the next request, the model will receive the first 6,000 characters of output.
       </strong>
-      {!enabled && <small>Инструмент сейчас недоступен.</small>}
+      {!enabled && <small>The tool is currently unavailable.</small>}
       <fieldset disabled={busy}>
         {browser && (
           <label className="msnConsent">
@@ -626,8 +626,8 @@ function ProposalReview({
               disabled={!enabled || expired || offline}
               onChange={(e) => setGuide(e.target.checked)}
             />
-            Начать с паузы. Откройте «Смотреть браузер» и верните управление
-            агенту в течение 90 секунд.
+            Start paused. Open “Watch browser” and return control
+            to the agent within 90 seconds.
           </label>
         )}
         <label className="msnConsent">
@@ -638,7 +638,7 @@ function ProposalReview({
             disabled={!enabled || expired || offline}
             onChange={(e) => setConsent(e.target.checked)}
           />
-          Действие проверено. Разрешаю один запуск и передачу вывода модели.
+          Action reviewed. I allow one run and passing the output to the model.
         </label>
         <div className="msnActions">
           <button
@@ -647,14 +647,14 @@ function ProposalReview({
             disabled={!canAllow}
             onClick={() => decide(true)}
           >
-            <Check /> Разрешить один раз
+            <Check /> Allow once
           </button>
           <button data-testid="mission-deny" onClick={() => decide(false)}>
-            Отклонить
+            Decline
           </button>
         </div>
         <small>
-          При отказе миссия встанет на паузу без запуска инструмента.
+          If declined, the mission will pause without running the tool.
         </small>
       </fieldset>
     </section>
@@ -662,19 +662,19 @@ function ProposalReview({
 }
 
 const runLabels: Record<string, string> = {
-  queued: "В очереди",
-  running: "Выполняется",
-  done: "Готово",
-  failed: "Ошибка",
-  cancelled: "Остановлен",
+  queued: "Queued",
+  running: "Running",
+  done: "Done",
+  failed: "Error",
+  cancelled: "Stopped",
 };
 // React bubbles the nested dialog's cancel event through the portal to Studio.
 const watchBoundary = { onCancel: (e: SyntheticEvent) => e.stopPropagation() };
 function MissionRuns({ runs }: { runs: Run[] }) {
   const [watch, setWatch] = useState("");
   return (
-    <section className="msnCard" aria-label="Запуски инструментов">
-      <strong>Запуски инструментов</strong>
+    <section className="msnCard" aria-label="Tool runs">
+      <strong>Tool runs</strong>
       {runs
         .slice()
         .reverse()
@@ -682,7 +682,7 @@ function MissionRuns({ runs }: { runs: Run[] }) {
           <div className="msnLine msnRun" key={run.id}>
             <div>
               <span>
-                Шаг {run.step} · {toolNames[run.tool]}
+                Step {run.step} · {toolNames[run.tool]}
               </span>
               <small>{runLabels[run.status] ?? run.status}</small>
             </div>
@@ -693,15 +693,15 @@ function MissionRuns({ runs }: { runs: Run[] }) {
                 aria-haspopup="dialog"
                 onClick={() => setWatch(run.id)}
               >
-                <MonitorPlay /> Смотреть браузер
+                <MonitorPlay /> Watch browser
               </button>
             )}
           </div>
         ))}
       {runs.some((r) => r.tool === "linux") && (
         <small>
-          Код, вывод и файлы Linux ищите в «Лаборатория → Журнал» этого чата.
-          Автосинхронизация выключена.
+          Find Linux code, output and files in “Lab → Log” of this chat.
+          Auto-sync is disabled.
         </small>
       )}
       {watch &&
@@ -778,11 +778,11 @@ function MissionView({
           <LockKeyhole />
           {m.profile}
         </span>
-        <small>Запросы: {m.calls} / 10</small>
+        <small>Requests: {m.calls} / 10</small>
       </div>
       {!!m.documents.length && (
         <small>
-          Только чтение:{" "}
+          Read-only:{" "}
           {m.documents
             .map((d, i) => {
               const name = files.find((f) => f.id === d)?.name ?? d;
@@ -794,18 +794,18 @@ function MissionView({
         </small>
       )}
       {!!tools.length && (
-        <small>По запросу: {tools.map((t) => toolNames[t]).join(", ")}</small>
+        <small>On request: {tools.map((t) => toolNames[t]).join(", ")}</small>
       )}
       {steps.length > 0 && (
         <div className="msnProgress">
           <div className="msnLine">
-            <span>{review ? "Проверьте план" : "Выполнено"}</span>
+            <span>{review ? "Review the plan" : "Completed"}</span>
             <span>
-              {completed} из {steps.length}
+              {completed} of {steps.length}
             </span>
           </div>
           <progress
-            aria-label="Выполнено шагов"
+            aria-label="Steps completed"
             value={completed}
             max={steps.length}
           />
@@ -818,21 +818,21 @@ function MissionView({
               "tool_running",
             ].includes(status) && (
               <p data-testid="mission-current">
-                Шаг {completed + 1} · {current}
+                Step {completed + 1} · {current}
               </p>
             )}
         </div>
       )}
       {status === "planning" && (
-        <p>Ждём план от модели. Шаги начнутся только после утверждения.</p>
+        <p>Waiting for the plan from the model. Steps will start only after approval.</p>
       )}
       {m.error && <div role="alert">{m.error}</div>}
-      {exhausted && !terminal(m) && <p>Все 10 запросов израсходованы.</p>}
+      {exhausted && !terminal(m) && <p>All 10 requests have been used.</p>}
       {m.output && (
         <div className="msnCard msnOutput" data-testid="mission-output">
           <span>
             <FileText />
-            Сохранено в «Файлах»
+            Saved in “Files”
           </span>
           {output ? (
             <a
@@ -849,16 +849,16 @@ function MissionView({
       )}
       {stale && (
         <div className="msnCard" role="alert">
-          Миссия изменилась. Ниже актуальный план. Скопируйте нужные правки
-          перед сбросом.
+          The mission has changed. The current plan is below. Copy the edits you need
+          before resetting.
           <details>
-            <summary>Ваш черновик</summary>
+            <summary>Your draft</summary>
             <div className="msnText">
               {draft.steps.join("\n\n")} {draft.feedback}
             </div>
           </details>
           <button disabled={busy} onClick={() => edit()}>
-            Сбросить черновик
+            Reset draft
           </button>
         </div>
       )}
@@ -872,7 +872,7 @@ function MissionView({
                 onClick={() => void post("pause")}
               >
                 <Pause />
-                Пауза
+                Pause
               </button>
             )}
             {status === "paused" && (
@@ -883,7 +883,7 @@ function MissionView({
                 onClick={() => void post("resume")}
               >
                 <Play />
-                Продолжить
+                Resume
               </button>
             )}
             {status === "failed" && (
@@ -894,7 +894,7 @@ function MissionView({
                 onClick={() => void post("retry")}
               >
                 <RotateCcw />
-                Повторить
+                Retry
               </button>
             )}
             {!stop && (
@@ -904,14 +904,14 @@ function MissionView({
                 onClick={() => confirmStop(true)}
               >
                 <Square />
-                Остановить
+                Stop
               </button>
             )}
           </div>
           {stop && (
             <div className="msnCard">
-              Остановить миссию без возможности продолжить? Уже отправленные
-              запросы могут быть платными.
+              Stop the mission with no way to resume? Requests already sent
+              may be paid.
               <div className="msnActions">
                 <button
                   className="msnStop"
@@ -921,29 +921,29 @@ function MissionView({
                     void post("cancel");
                   }}
                 >
-                  Да, остановить
+                  Yes, stop
                 </button>
-                <button onClick={() => confirmStop(false)}>Назад</button>
+                <button onClick={() => confirmStop(false)}>Back</button>
               </div>
             </div>
           )}
           {status === "running" && (
             <small>
-              Пауза отменит ожидающий шаг или отбросит его ответ. Уже
-              отправленный запрос может быть платным.
+              Pausing will cancel the pending step or discard its response. A request already
+              sent may be paid.
             </small>
           )}
           {status === "paused" && (
             <small>
               {tools.length
-                ? "При продолжении модель получит новый запрос на незавершённый шаг. Запуск инструмента потребует нового разрешения."
-                : "Продолжение повторно запустит незавершённый шаг."}
+                ? "On resume, the model will receive a new request for the unfinished step. Running a tool will require new permission."
+                : "Resuming will rerun the unfinished step."}
             </small>
           )}
           {status === "failed" && !!tools.length && (
             <small>
-              Повтор шага — это новый запрос к модели. Инструмент повторно не
-              запустится без отдельного разрешения.
+              Retrying a step is a new request to the model. The tool will not run again
+              without separate permission.
             </small>
           )}
         </fieldset>
@@ -961,12 +961,12 @@ function MissionView({
       {!!runs.length && <MissionRuns runs={runs} />}
       {review && (
         <p>
-          Отредактируйте план вручную. Последний шаг должен подготовить итоговый
-          документ.
+          Edit the plan manually. The last step must prepare the final
+          document.
         </p>
       )}
       {review && !!tools.length && <ToolLimits />}
-      <ol className="msnSteps" aria-label="Шаги миссии">
+      <ol className="msnSteps" aria-label="Mission steps">
         {steps.map((step, i) => (
           <li
             key={i}
@@ -982,7 +982,7 @@ function MissionView({
             {review && i >= completed && !stale ? (
               <fieldset disabled={busy}>
                 <textarea
-                  aria-label={`Шаг ${i + 1}`}
+                  aria-label={`Step ${i + 1}`}
                   data-testid="mission-step"
                   maxLength={800}
                   rows={3}
@@ -995,21 +995,21 @@ function MissionView({
                   <small>{step.length} / 800</small>
                   <div className="msnActions">
                     <button
-                      aria-label={`Поднять шаг ${i + 1}`}
+                      aria-label={`Move step ${i + 1} up`}
                       disabled={i === completed}
                       onClick={() => move(i, -1)}
                     >
                       <ArrowUp />
                     </button>
                     <button
-                      aria-label={`Опустить шаг ${i + 1}`}
+                      aria-label={`Move step ${i + 1} down`}
                       disabled={i === steps.length - 1}
                       onClick={() => move(i, 1)}
                     >
                       <ArrowDown />
                     </button>
                     <button
-                      aria-label={`Удалить шаг ${i + 1}`}
+                      aria-label={`Delete step ${i + 1}`}
                       disabled={steps.length === completed + 1}
                       onClick={() => change(steps.filter((_, j) => i !== j))}
                     >
@@ -1023,7 +1023,7 @@ function MissionView({
                 {step}
                 {i < completed && (
                   <details data-testid="mission-snapshot">
-                    <summary>Снимок шага {i + 1}</summary>
+                    <summary>Step {i + 1} snapshot</summary>
                     <div className="msnText">{results[i]}</div>
                   </details>
                 )}
@@ -1041,11 +1041,11 @@ function MissionView({
               onClick={() => change([...steps, ""])}
             >
               <Plus />
-              Добавить шаг
+              Add step
             </button>
             <small>{steps.length} / 6</small>
           </div>
-          {invalid && <small>Заполните каждый шаг (1–800 знаков).</small>}
+          {invalid && <small>Fill in each step (1–800 characters).</small>}
           <button
             className="primary"
             data-testid="mission-approve"
@@ -1053,31 +1053,31 @@ function MissionView({
             onClick={() => void post("approve")}
           >
             <Check />
-            Утвердить план
+            Approve plan
           </button>
         </fieldset>
       )}
       {m.adjusted ? (
-        <small>Корректировка моделью использована.</small>
+        <small>Model adjustment used.</small>
       ) : (
         !stale &&
         (review || status === "paused") && (
           <details className="msnCard">
             <summary data-testid="mission-adjust-toggle">
-              Скорректировать с моделью · 1 запрос
+              Adjust with the model · 1 request
             </summary>
             <fieldset disabled={busy || exhausted}>
               <small>
-                Один раз за миссию. Модель получит сохранённый план и ваше
-                пожелание. {dirty && "Ручные правки будут заменены."}
+                Once per mission. The model will receive the saved plan and your
+                wish. {dirty && "Manual edits will be replaced."}
               </small>
               <textarea
                 rows={3}
                 data-testid="mission-feedback"
-                aria-label="Пожелание к плану"
+                aria-label="Plan wish"
                 value={feedback}
                 maxLength={800}
-                placeholder="Что изменить в оставшихся шагах?"
+                placeholder="What should change in the remaining steps?"
                 onChange={(e) => change(steps, e.target.value)}
               />
               <button
@@ -1085,7 +1085,7 @@ function MissionView({
                 disabled={!feedback.trim()}
                 onClick={() => void post("adjust")}
               >
-                Скорректировать план
+                Adjust plan
               </button>
             </fieldset>
           </details>

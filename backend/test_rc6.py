@@ -85,7 +85,7 @@ def _setup_app(engine, monkeypatch):
         c.execute(text("DELETE FROM memory_events"))
         c.execute(text("DELETE FROM jobs WHERE chat_id LIKE 'rc6_%'"))
         c.execute(text("DELETE FROM chats WHERE id LIKE 'rc6_%'"))
-        c.execute(text("INSERT INTO chats(id,title) VALUES('rc6_chat','Новый чат')"))
+        c.execute(text("INSERT INTO chats(id,title) VALUES('rc6_chat','New chat')"))
 
     app = FastAPI()
 
@@ -123,7 +123,7 @@ def test_thinking_levels_and_extraction():
     ep, body = provider._request(
         "anthropic",
         "claude-sonnet-4-6",
-        [{"role": "user", "content": "Привет"}],
+        [{"role": "user", "content": "Hello"}],
         thinking_level="medium",
     )
     assert ep == "/messages"
@@ -133,7 +133,7 @@ def test_thinking_levels_and_extraction():
     _, gbody = provider._request(
         "gemini",
         "gemini-2.5-flash",
-        [{"role": "user", "content": "Привет"}],
+        [{"role": "user", "content": "Hello"}],
         thinking_level="high",
     )
     assert gbody["generationConfig"]["thinkingConfig"]["thinkingBudget"] == 12288
@@ -141,7 +141,7 @@ def test_thinking_levels_and_extraction():
     _, obody = provider._request(
         "openai_chat",
         "o3-mini",
-        [{"role": "user", "content": "Привет"}],
+        [{"role": "user", "content": "Hello"}],
         thinking_level="low",
     )
     assert obody["reasoning_effort"] == "low"
@@ -149,13 +149,13 @@ def test_thinking_levels_and_extraction():
     # Parse Anthropic thinking block
     t = provider._thinking(
         "anthropic",
-        {"content": [{"type": "thinking", "thinking": "Шаг 1"}, {"type": "text", "text": "Ответ"}]},
+        {"content": [{"type": "thinking", "thinking": "Step 1"}, {"type": "text", "text": "Reply"}]},
     )
-    assert t == "Шаг 1"
+    assert t == "Step 1"
     # Parse inline <think>
-    clean, think = provider._split_inline_think("<think>Анализ</think>\nГотово!")
-    assert clean == "Готово!"
-    assert think == "Анализ"
+    clean, think = provider._split_inline_think("<think>Analysis</think>\nDone!")
+    assert clean == "Done!"
+    assert think == "Analysis"
 
 
 def test_tool_loop_detector():
@@ -163,14 +163,14 @@ def test_tool_loop_detector():
     assert det.record("calculate", {"expr": "1+1"})[0] is False
     assert det.record("calculate", {"expr": "1+1"})[0] is False
     tripped, reason = det.record("calculate", {"expr": "1+1"})
-    assert tripped is True and "цикл" in reason.lower()
+    assert tripped is True and "loop" in reason.lower()
 
     det2 = streaming.ToolLoopDetector(max_same=5)
     assert det2.record("a", {"x": 1})[0] is False
     assert det2.record("b", {"x": 2})[0] is False
     assert det2.record("a", {"x": 1})[0] is False
     tripped2, reason2 = det2.record("b", {"x": 2})
-    assert tripped2 is True and "чередования" in reason2.lower()
+    assert tripped2 is True and "alternating" in reason2.lower()
 
 
 def test_model_groups_fallback_and_vision(pg_engine, monkeypatch):
@@ -206,7 +206,7 @@ def test_model_groups_fallback_and_vision(pg_engine, monkeypatch):
     r = client.post(
         "/api/model-groups",
         json={
-            "name": "Основная группа",
+            "name": "Main group",
             "members": [
                 {"provider_id": p1, "model": "deepseek-chat"},
                 {"provider_id": p2, "model": "gpt-4o"},
@@ -222,13 +222,13 @@ def test_model_groups_fallback_and_vision(pg_engine, monkeypatch):
 
     def fake_gen(conn, msgs, *, model=None, **kw):
         called_models.append(model)
-        return provider.Reply("Вижу фото!", (10, 5))
+        return provider.Reply("I see the photo!", (10, 5))
 
     monkeypatch.setattr(provider, "generate_connection", fake_gen)
     reply, info = model_groups.generate_for_group(
-        engine, gid, [{"role": "user", "content": "Что на фото?", "image": "abc"}]
+        engine, gid, [{"role": "user", "content": "What is in the photo?", "image": "abc"}]
     )
-    assert str(reply) == "Вижу фото!"
+    assert str(reply) == "I see the photo!"
     assert called_models == ["gpt-4o"]
     assert info["vision_rerouted"] is True
 
@@ -239,13 +239,13 @@ def test_model_groups_fallback_and_vision(pg_engine, monkeypatch):
         called_models.append(model)
         if model == "deepseek-chat":
             raise provider.ProviderError("HTTP 429 rate limit")
-        return provider.Reply("Резерв сработал!", (12, 8))
+        return provider.Reply("The fallback worked!", (12, 8))
 
     monkeypatch.setattr(provider, "generate_connection", fake_gen_fail_first)
     reply2, info2 = model_groups.generate_for_group(
-        engine, gid, [{"role": "user", "content": "Привет"}]
+        engine, gid, [{"role": "user", "content": "Hello"}]
     )
-    assert str(reply2) == "Резерв сработал!"
+    assert str(reply2) == "The fallback worked!"
     assert called_models == ["deepseek-chat", "gpt-4o"]
     assert info2["fallback_used"] is True
 
@@ -309,7 +309,7 @@ def test_mcp_hub_json_import_discover_and_per_chat(pg_engine, monkeypatch):
 def test_helper_soul_env_skills_askcards_usage_backup(pg_engine, monkeypatch):
     client, engine, _ = _setup_app(pg_engine, monkeypatch)
     monkeypatch.setattr(
-        helper_model, "run_helper", lambda db, msgs, **kw: "Сжатая сводка диалога"
+        helper_model, "run_helper", lambda db, msgs, **kw: "Compacted conversation summary"
     )
 
     # 1. Helper settings + assist + compaction
@@ -317,17 +317,17 @@ def test_helper_soul_env_skills_askcards_usage_backup(pg_engine, monkeypatch):
         "/api/helper/settings",
         json={"provider_id": "", "model": "gpt-4o-mini", "auto_title": True, "auto_compact": True, "compact_threshold": 12},
     ).status_code == 200
-    assert client.post("/api/helper/assist", json={"text": "привет мир", "action": "shorter"}).json()["result"] == "Сжатая сводка диалога"
+    assert client.post("/api/helper/assist", json={"text": "hello world", "action": "shorter"}).json()["result"] == "Compacted conversation summary"
 
     with engine.begin() as c:
         for k in range(3):
             c.execute(
                 text("INSERT INTO jobs(id,chat_id,prompt,status,result) VALUES(:id,'rc6_chat',:p,'done',:r)"),
-                {"id": f"rc6_j{k}", "p": f"Вопрос {k}", "r": f"Ответ {k}"},
+                {"id": f"rc6_j{k}", "p": f"Question {k}", "r": f"Reply {k}"},
             )
     comp = client.post("/api/chats/rc6_chat/compact")
     assert comp.status_code == 200
-    assert comp.json()["summary"] == "Сжатая сводка диалога"
+    assert comp.json()["summary"] == "Compacted conversation summary"
 
     # 2. Soul
     s = client.put(
@@ -335,15 +335,15 @@ def test_helper_soul_env_skills_askcards_usage_backup(pg_engine, monkeypatch):
         json={
             "enabled": True,
             "preset": "friendly",
-            "name": "ШаурмаБро",
-            "persona": "Помощник",
-            "tone": "На ты",
-            "rules": "Без воды",
-            "language": "Русский",
+            "name": "ShawarmaBro",
+            "persona": "Assistant",
+            "tone": "Informal",
+            "rules": "No fluff",
+            "language": "English",
         },
     )
     assert s.status_code == 200
-    assert "ШаурмаБро" in s.json()["preview"]
+    assert "ShawarmaBro" in s.json()["preview"]
 
     # 3. Env Vars + .env preview + import + redaction
     prev = client.post(
@@ -388,7 +388,7 @@ def test_helper_soul_env_skills_askcards_usage_backup(pg_engine, monkeypatch):
     # MemoryWriteRevoker
     ev = client.post(
         "/api/memory/events",
-        json={"chat_id": "rc6_chat", "title": "Город", "body": "Живу в Киеве"},
+        json={"chat_id": "rc6_chat", "title": "City", "body": "I live in Kyiv"},
     ).json()["event"]
     rev = client.post(f"/api/memory/events/{ev['id']}/revert")
     assert rev.status_code == 200 and rev.json()["reverted"] is True
@@ -399,7 +399,7 @@ def test_helper_soul_env_skills_askcards_usage_backup(pg_engine, monkeypatch):
             c,
             "rc6_chat",
             "rc6_j0",
-            'Давай уточним:\n```ask-card\n{"question":"Какой формат?","options":["PDF","Markdown"]}\n```',
+            'Let us clarify:\n```ask-card\n{"question":"Which format?","options":["PDF","Markdown"]}\n```',
         )
     assert len(cards) == 1
     ans = client.post(f"/api/ask-cards/{cards[0]['id']}/answer", json={"answer": "PDF"})
@@ -419,7 +419,7 @@ def test_helper_soul_env_skills_askcards_usage_backup(pg_engine, monkeypatch):
     assert st.json()["summary"]["cache_saved_usd"] > 0
 
     # 7. Backup Center create -> download -> restore
-    bk = client.post("/api/backups/create", json={"label": "Тест RC6", "categories": ["soul", "memory", "skills"]})
+    bk = client.post("/api/backups/create", json={"label": "RC6 test", "categories": ["soul", "memory", "skills"]})
     assert bk.status_code == 200
     bid = bk.json()["backup"]["id"]
     dl = client.get(f"/api/backups/{bid}/download")
@@ -456,15 +456,15 @@ def test_voice_config_and_mock_asr_tts(pg_engine, monkeypatch):
             pass
 
         def json(self):
-            return {"text": "Привет, шаурма!"}
+            return {"text": "Hello, shawarma!"}
 
     monkeypatch.setattr(httpx, "post", lambda *a, **kw: _FakeResp())
     tr = client.post(
         "/api/voice/transcribe",
         files={"file": ("clip.webm", b"WEBM", "audio/webm")},
     )
-    assert tr.status_code == 200 and tr.json()["text"] == "Привет, шаурма!"
-    sp = client.post("/api/voice/speak", json={"text": "Готово!"})
+    assert tr.status_code == 200 and tr.json()["text"] == "Hello, shawarma!"
+    sp = client.post("/api/voice/speak", json={"text": "Done!"})
     assert sp.status_code == 200 and sp.content == b"ID3-FAKE-MP3"
 
 
@@ -492,7 +492,7 @@ def test_webauthn_passkeys_es256_register_login_and_replay(pg_engine, monkeypatc
         "/api/auth/passkeys/register/verify",
         headers=headers,
         json={
-            "name": "Мой iPhone Face ID",
+            "name": "My iPhone Face ID",
             "credential_id": cred_id,
             "client_data_json": passkeys.b64u_encode(cd_reg),
             "public_key_spki": passkeys.b64u_encode(pub_der),

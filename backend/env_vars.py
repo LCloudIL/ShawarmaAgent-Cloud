@@ -119,9 +119,9 @@ def parse_dotenv(raw_text: str) -> list[dict]:
             ""
             if valid
             else (
-                "Системное или недопустимое имя переменной"
+                "System or invalid variable name"
                 if not is_allowed_key(k)
-                else "Значение слишком длинное или содержит NUL"
+                else "Value is too long or contains NUL"
             )
         )
         out.append({"key": k, "value": v, "valid": valid, "reason": reason})
@@ -179,10 +179,10 @@ def install(app, db, owner):
         if not is_allowed_key(key_name):
             raise HTTPException(
                 422,
-                "Имя должно быть в формате UPPER_SNAKE_CASE и не совпадать с системными переменными.",
+                "The name must be in UPPER_SNAKE_CASE format and must not match system variables.",
             )
         if "\x00" in data.value:
-            raise HTTPException(422, "Недопустимые символы в значении.")
+            raise HTTPException(422, "Invalid characters in the value.")
         enc = provider_vault.encrypt_secret(data.value)
         with db.begin() as c:
             existing = _q(
@@ -199,7 +199,7 @@ def install(app, db, owner):
             else:
                 count = _q(c, "SELECT count(*) FROM user_env_vars").scalar_one()
                 if count >= 100:
-                    raise HTTPException(409, "Максимум 100 переменных окружения.")
+                    raise HTTPException(409, "Maximum 100 environment variables.")
                 _q(
                     c,
                     "INSERT INTO user_env_vars(id,key,value_enc,note) VALUES(:id,:k,:v,:n)",
@@ -215,7 +215,7 @@ def install(app, db, owner):
     def api_delete(vid: str, auth=Depends(owner)):
         with db.begin() as c:
             if not _q(c, "DELETE FROM user_env_vars WHERE id=:id", id=vid).rowcount:
-                raise HTTPException(404, "Переменная не найдена")
+                raise HTTPException(404, "Variable not found")
             return {"ok": True}
 
     @app.post("/api/env-vars/preview-import")
@@ -271,7 +271,7 @@ def install(app, db, owner):
                 else:
                     _q(
                         c,
-                        "INSERT INTO user_env_vars(id,key,value_enc,note) VALUES(:id,:k,:v,'Импорт .env')",
+                        "INSERT INTO user_env_vars(id,key,value_enc,note) VALUES(:id,:k,:v,'.env import')",
                         id=uuid4().hex,
                         k=p["key"],
                         v=enc,

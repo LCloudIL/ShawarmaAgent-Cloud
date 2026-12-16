@@ -17,7 +17,7 @@ const materials = read("./src/native/materials.css");
 // Shell: full viewport by default, vv pin only under .vv-kb-open.
 assert.match(base, /\.d-root \{\s*position: fixed;[^}]*height: var\(--app-h, 100lvh\);/s);
 assert.match(viewport, /screen\.height/);
-assert.match(settings, /"Суб-агенты и команды", 2,/);
+assert.match(settings, /"Sub-agents and teams", 2,/);
 assert.match(base, /\.d-root\.vv-kb-open \{[^}]*height: var\(--vv-h/s);
 assert.doesNotMatch(base, /\.d-root \{[^}]*height: var\(--vv-h/s);
 // followViewport must not set --vv-h without a keyboard.
@@ -53,7 +53,7 @@ for (const [name, css] of [["base", base], ["materials", materials]]) {
 }
 assert.match(viewport, /watchDocumentVisibility/);
 // Global settings: platform entry, no silent chat creation.
-assert.match(settings, /Платформа · глобально/);
+assert.match(settings, /Platform · global/);
 assert.match(settings, /onOpenPlatform/);
 assert.match(app, /onOpenPlatform=\{\(\) => \{/);
 assert.doesNotMatch(app, /createChat=\{async \(\) => \{\s*const result = await api/);

@@ -38,7 +38,7 @@ type Group = { id: string; name: string; members: { model: string }[] };
 export const formatTokens = (n: number) =>
   n >= 1000 && n % 1000 === 0
     ? `${n / 1000}K`
-    : n.toLocaleString("ru-RU");
+    : n.toLocaleString("en-US");
 type Props = {
   open: boolean;
   chatId: string;
@@ -133,7 +133,7 @@ export default function ModelSheet({
         (existing?.input_rate == null || existing.output_rate == null)
       )
         throw Error(
-          "Для этого чата задан бюджет. Сначала укажите тариф в разделе «Модели и расходы».",
+          "A budget is set for this chat. First specify a tariff in 'Models and spending'.",
         );
       await api("models/" + cid, "PUT", {
         id: existing?.id || "",
@@ -159,7 +159,7 @@ export default function ModelSheet({
       onClose={() => {
         if (!busy) onClose();
       }}
-      title="Модель чата"
+      title="Chat model"
     >
       <div className="d-model">
         <label className="ios-search">
@@ -167,13 +167,13 @@ export default function ModelSheet({
           <input
             type="search"
             value={query}
-            placeholder="Поиск по моделям"
-            aria-label="Поиск по моделям"
+            placeholder="Search models"
+            aria-label="Search models"
             onChange={(e) => filter(e.target.value)}
           />
         </label>
         {err && <p role="alert">{err}</p>}
-        {loading && <p role="status">Получаю список…</p>}
+        {loading && <p role="status">Fetching the list…</p>}
         {providers.map((p) => {
           const source = "vault:" + p.id;
           const rows = (
@@ -209,10 +209,10 @@ export default function ModelSheet({
                         {m.model_id}
                         {m.context_window
                           ? " · " + formatTokens(m.context_window)
-                          : " · контекст неизвестен"}
-                        {m.supports_reasoning === true ? " · Рассуждения" : ""}
+                          : " · context unknown"}
+                        {m.supports_reasoning === true ? " · Reasoning" : ""}
                         {m.supports_reasoning == null
-                          ? " · capability неизвестна"
+                          ? " · capability unknown"
                           : ""}
                       </small>
                     </span>
@@ -220,7 +220,7 @@ export default function ModelSheet({
                       ((!active || active.source === "default") &&
                         p.is_default)) &&
                       currentModel === m.model_id && (
-                        <Check aria-label="Выбрано" />
+                        <Check aria-label="Selected" />
                       )}
                   </button>
                 ))}
@@ -243,33 +243,33 @@ export default function ModelSheet({
             </button>
           ))}
         {!loading && !providers.length && (
-          <p>Подключите провайдера, чтобы выбрать модель.</p>
+          <p>Connect a provider to choose a model.</p>
         )}
         {active && (
           <section
             className="d-model-context"
-            aria-label="Возможности текущей модели"
+            aria-label="Current model capabilities"
           >
             <strong>{active.name}</strong>
             <p>
-              Контекст:{" "}
+              Context:{" "}
               {effectiveModel?.context_window
-                ? `${formatTokens(effectiveModel.context_window)} токенов`
-                : "неизвестен для этого provider"}
+                ? `${formatTokens(effectiveModel.context_window)} tokens`
+                : "unknown for this provider"}
             </p>
             <p>
-              Максимальный ответ:{" "}
+              Maximum response:{" "}
               {effectiveModel?.max_output
-                ? `${effectiveModel.max_output.toLocaleString("ru-RU")} токенов`
-                : "неизвестен"}
+                ? `${effectiveModel.max_output.toLocaleString("en-US")} tokens`
+                : "unknown"}
             </p>
             <p>
-              Рассуждения:{" "}
+              Reasoning:{" "}
               {effectiveModel?.supports_reasoning === true
-                ? "поддерживаются"
+                ? "supported"
                 : effectiveModel?.supports_reasoning === false
-                  ? "не поддерживаются"
-                  : "capability неизвестна"}
+                  ? "not supported"
+                  : "capability unknown"}
             </p>
           </section>
         )}
@@ -279,11 +279,11 @@ export default function ModelSheet({
             checked={all}
             onChange={(e) => show(e.target.checked)}
           />{" "}
-          Все модели, включая скрытые
+          All models, including hidden
         </label>
         {chatId && selection && (
           <label>
-            Рассуждения
+            Reasoning
             <select
               disabled={busy}
               value={selection.thinking_level || "off"}
@@ -297,7 +297,7 @@ export default function ModelSheet({
                 });
               }}
             >
-              {["Выкл", "Низкие", "Средние", "Высокие"].map((label, i) => (
+              {["Off", "Low", "Medium", "High"].map((label, i) => (
                 <option key={i} value={["off", "low", "medium", "high"][i]}>
                   {label}
                 </option>
@@ -307,12 +307,12 @@ export default function ModelSheet({
         )}
         <button disabled={busy} onClick={onOpenSettings}>
           <Settings2 />
-          Модели и расходы
+          Models and spending
           <ChevronRight />
         </button>
         <button disabled={busy} onClick={onOpenGroups}>
           <Layers />
-          Группы моделей
+          Model groups
           <ChevronRight />
         </button>
       </div>

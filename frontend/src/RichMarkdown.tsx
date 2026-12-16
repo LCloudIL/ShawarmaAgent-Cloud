@@ -86,7 +86,7 @@ function MermaidSvg({ code }: { code: string }) {
       const actors: string[] = [];
       const msgs: { from: string; to: string; label: string }[] = [];
       for (const l of lines.slice(1)) {
-        const m = l.match(/^([A-Za-z0-9_А-Яа-яЁё-]+)\s*-+>>?\s*([A-Za-z0-9_А-Яа-яЁё-]+)\s*:\s*(.*)$/);
+        const m = l.match(/^([A-Za-z0-9_\u0410-\u042f\u0430-\u044f\u0401\u0451-]+)\s*-+>>?\s*([A-Za-z0-9_\u0410-\u042f\u0430-\u044f\u0401\u0451-]+)\s*:\s*(.*)$/);
         if (m) {
           if (!actors.includes(m[1])) actors.push(m[1]);
           if (!actors.includes(m[2])) actors.push(m[2]);
@@ -100,7 +100,7 @@ function MermaidSvg({ code }: { code: string }) {
     const horizontal = /\b(lr|rl)\b/i.test(head);
     const nodes = new Map<string, string>();
     const edges: { from: string; to: string; label: string }[] = [];
-    const nodePat = /([A-Za-z0-9_А-Яа-яЁё-]+)(?:\[([^\]]+)\]|\(([^)]+)\)|\{([^}]+)\})?/;
+    const nodePat = /([A-Za-z0-9_\u0410-\u042f\u0430-\u044f\u0401\u0451-]+)(?:\[([^\]]+)\]|\(([^)]+)\)|\{([^}]+)\})?/;
     const edgeRe = new RegExp(
       `${nodePat.source}\\s*(?:--+>|==+>|-.+->)\\s*(?:\\|([^|]+)\\|\\s*)?${nodePat.source}`,
     );
@@ -133,14 +133,14 @@ function MermaidSvg({ code }: { code: string }) {
   return (
     <div className="rc6-diagram-card">
       <div className="rc6-code-head">
-        <span>Mermaid диаграмма</span>
+        <span>Mermaid diagram</span>
         <button
           type="button"
           className="rc6-copy-btn"
           onClick={() => setShowCode((v) => !v)}
         >
           {showCode ? <Eye size={13} /> : <Code2 size={13} />}
-          {showCode ? "Схема" : "Код"}
+          {showCode ? "Diagram" : "Code"}
         </button>
       </div>
       {showCode || !parsed ? (
@@ -305,17 +305,17 @@ function HtmlWidgetCard({ html }: { html: string }) {
   const [showCode, setShowCode] = useState(false);
   const wrapped = useMemo(() => {
     if (/<html/i.test(html)) return html;
-    return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:12px;font-family:-apple-system,BlinkMacSystemFont,sans-serif;color:#111;background:#fff;}</style></head><body>${html}</body></html>`;
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:12px;font-family:-apple-system,BlinkMacSystemFont,sans-serif;color:#111;background:#fff;}</style></head><body>${html}</body></html>`;
   }, [html]);
 
   return (
     <div className="rc6-widget-card" data-testid="html-widget-card">
       <div className="rc6-code-head">
-        <span>Интерактивный виджет</span>
+        <span>Interactive widget</span>
         <div style={{ display: "flex", gap: 6 }}>
           <button type="button" className="rc6-copy-btn" onClick={() => setShowCode((v) => !v)}>
             <Code2 size={13} />
-            {showCode ? "Виджет" : "HTML"}
+            {showCode ? "Widget" : "HTML"}
           </button>
           <button
             type="button"
@@ -324,7 +324,7 @@ function HtmlWidgetCard({ html }: { html: string }) {
             data-testid="widget-fullscreen"
           >
             <Maximize2 size={13} />
-            На весь экран
+            Full screen
           </button>
         </div>
       </div>
@@ -334,7 +334,7 @@ function HtmlWidgetCard({ html }: { html: string }) {
         </pre>
       ) : (
         <iframe
-          title="HTML-виджет"
+          title="HTML widget"
           sandbox="allow-scripts"
           srcDoc={wrapped}
           className="rc6-widget-frame"
@@ -346,14 +346,14 @@ function HtmlWidgetCard({ html }: { html: string }) {
             <div className="ios-sheet-head">
               <button type="button" className="ios-btn plain compact" onClick={() => setFullscreen(false)}>
                 <X size={16} />
-                Закрыть
+                Close
               </button>
-              <strong style={{ fontSize: 16 }}>Превью виджета</strong>
+              <strong style={{ fontSize: 16 }}>Widget preview</strong>
               <span style={{ width: 64 }} />
             </div>
             <div style={{ flex: 1, minHeight: 0, display: "flex" }}>
               <iframe
-                title="Полноэкранный виджет"
+                title="Full-screen widget"
                 sandbox="allow-scripts"
                 srcDoc={wrapped}
                 style={{ width: "100%", height: "100%", border: 0, background: "#fff" }}
@@ -399,7 +399,7 @@ function CodeBlock({ language, code }: { language: string; code: string }) {
           }}
         >
           {copied ? <Check size={13} /> : <Copy size={13} />}
-          {copied ? "Скопировано" : "Копировать"}
+          {copied ? "Copied" : "Copy"}
         </button>
       </div>
       <pre className="rc6-code-pre">
@@ -425,7 +425,7 @@ export default function RichMarkdown({ content }: { content: string }) {
               <a href={src} target="_blank" rel="noreferrer" style={{ display: "inline-block", margin: "8px 0" }}>
                 <img
                   src={src}
-                  alt={alt || "График"}
+                  alt={alt || "Chart"}
                   style={{
                     maxWidth: "100%",
                     maxHeight: 360,

@@ -26,15 +26,15 @@ type Entry = {
 };
 type Page = { rows: Entry[]; next: string | null };
 type Doc = { id: string; name: string; size: number; excerpt: string };
-type Tab = "Чаты" | "История" | "Файлы";
+type Tab = "Chats" | "History" | "Files";
 const base = "/api/spaces";
 const files = (id: string) => `/chats/${encodeURIComponent(id)}/files`;
 const statuses: Record<string, string> = {
-  queued: "В очереди",
-  running: "В работе",
-  done: "Готово",
-  failed: "Ошибка",
-  cancelled: "Отменено",
+  queued: "Queued",
+  running: "Running",
+  done: "Done",
+  failed: "Error",
+  cancelled: "Cancelled",
 };
 async function api<T>(
   path: string,
@@ -54,12 +54,12 @@ async function api<T>(
     throw new Error(
       typeof result?.detail === "string"
         ? result.detail
-        : "Не удалось выполнить запрос",
+        : "Failed to complete the request",
     );
   return result;
 }
 function message(e: unknown) {
-  return e instanceof Error ? e.message : "Ошибка соединения";
+  return e instanceof Error ? e.message : "Connection error";
 }
 
 export default function Spaces({
@@ -71,7 +71,7 @@ export default function Spaces({
 }) {
   const [index, setIndex] = useState<Index>({ spaces: [], chats: [] });
   const [cid, setCid] = useState(chatId);
-  const [tab, setTab] = useState<Tab>("Чаты");
+  const [tab, setTab] = useState<Tab>("Chats");
   const [folder, setFolder] = useState("*");
   const [filter, setFilter] = useState("");
   const [edit, setEdit] = useState<{ path: string; name: string } | null>(null);
@@ -112,7 +112,7 @@ export default function Spaces({
       const data = await api<Index>("", "GET", undefined, signal);
       if (signal.aborted) return;
       setIndex(data);
-      if (tab === "История") {
+      if (tab === "History") {
         const p = await api<Page>(
           `/history?${params}&before=${cursor}`,
           "GET",
@@ -121,7 +121,7 @@ export default function Spaces({
         );
         if (!signal.aborted) setPage(p);
       }
-      if (tab === "Файлы" && cid) {
+      if (tab === "Files" && cid) {
         const list = await api<Doc[]>(files(cid), "GET", undefined, signal);
         if (!signal.aborted) setDocs(list);
         if (fid) {
@@ -182,9 +182,9 @@ export default function Spaces({
           onClick={() => setCursors(cursors.slice(0, -1))}
         >
           <ArrowLeft />
-          Новее
+          Newer
         </button>
-        <small>Стр. {cursors.length + 1}</small>
+        <small>Page {cursors.length + 1}</small>
         <button
           type="button"
           disabled={!page?.next}
@@ -192,7 +192,7 @@ export default function Spaces({
             if (page?.next) setCursors([...cursors, page.next]);
           }}
         >
-          Старее
+          Older
           <ArrowRight />
         </button>
       </div>
@@ -202,7 +202,7 @@ export default function Spaces({
     <div className="z-spaces">
       <fieldset disabled={busy}>
         <div className="sp-line sp-tabs">
-          {(["Чаты", "История", "Файлы"] as Tab[]).map((t, i) => (
+          {(["Chats", "History", "Files"] as Tab[]).map((t, i) => (
             <button
               key={t}
               type="button"
@@ -218,17 +218,17 @@ export default function Spaces({
           <div role="alert">
             {error}
             <button type="button" onClick={() => refresh((v) => v + 1)}>
-              Обновить
+              Refresh
             </button>
           </div>
         )}
-        {loading && <small role="status">Загрузка…</small>}
-        {busy && <small role="status">Сохранение…</small>}
-        {tab === "Чаты" ? (
+        {loading && <small role="status">Loading…</small>}
+        {busy && <small role="status">Saving…</small>}
+        {tab === "Chats" ? (
           <>
             <div className="sp-line">
               <select
-                aria-label="Пространство"
+                aria-label="Space"
                 value={folder}
                 onChange={(e) => {
                   setFolder(e.target.value);
@@ -236,9 +236,9 @@ export default function Spaces({
                 }}
               >
                 <option value="*">
-                  Все пространства · {index.chats.length}
+                  All spaces · {index.chats.length}
                 </option>
-                <option value="">Без пространства</option>
+                <option value="">No space</option>
                 {index.spaces.map((s) => (
                   <option value={s.id} key={s.id}>
                     {s.name}
@@ -247,17 +247,17 @@ export default function Spaces({
               </select>
               <button
                 type="button"
-                title="Создать пространство"
+                title="Create space"
                 onClick={() => setEdit({ path: "", name: "" })}
               >
                 <Plus />
-                Создать
+                Create
               </button>
               {space && (
                 <>
                   <button
                     type="button"
-                    aria-label="Переименовать пространство"
+                    aria-label="Rename space"
                     onClick={() =>
                       setEdit({ path: "/" + space.id, name: space.name })
                     }
@@ -266,11 +266,11 @@ export default function Spaces({
                   </button>
                   <button
                     type="button"
-                    aria-label="Удалить пространство"
+                    aria-label="Delete space"
                     onClick={() => {
                       if (
                         confirm(
-                          "Удалить пространство? Чаты и файлы сохранятся.",
+                          "Delete the space? Chats and files will be kept.",
                         )
                       )
                         mutate("/" + space.id, "DELETE", undefined, () => {
@@ -305,8 +305,8 @@ export default function Spaces({
               >
                 <label>
                   {edit.path.includes("chats")
-                    ? "Название чата"
-                    : "Название пространства"}
+                    ? "Chat name"
+                    : "Space name"}
                   <input
                     autoFocus
                     maxLength={100}
@@ -317,24 +317,24 @@ export default function Spaces({
                 </label>
                 <div className="sp-line">
                   <button className="sp-action" disabled={!edit.name.trim()}>
-                    Сохранить
+                    Save
                   </button>
                   <button type="button" onClick={() => setEdit(null)}>
-                    Отмена
+                    Cancel
                   </button>
                 </div>
               </form>
             )}
             <input
               type="search"
-              aria-label="Название чата"
-              placeholder="Поиск по названию чата"
+              aria-label="Chat name"
+              placeholder="Search by chat name"
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
             />
             {!loading && !visible.length && (
               <p>
-                Нет чатов. Переместите чат сюда из списка «Все пространства».
+                No chats. Move a chat here from the "All spaces" list.
               </p>
             )}
             {visible.map((c) => (
@@ -353,7 +353,7 @@ export default function Spaces({
                   </button>
                   <button
                     type="button"
-                    aria-label={"Переименовать чат " + c.title}
+                    aria-label={"Rename chat " + c.title}
                     onClick={() =>
                       setEdit({ path: "/chats/" + c.id, name: c.title })
                     }
@@ -363,7 +363,7 @@ export default function Spaces({
                 </div>
                 <div className="sp-line">
                   <select
-                    aria-label={"Переместить чат " + c.title}
+                    aria-label={"Move chat " + c.title}
                     value={c.space_id || ""}
                     onChange={(e) =>
                       mutate("/chats/" + c.id, "PUT", {
@@ -371,7 +371,7 @@ export default function Spaces({
                       })
                     }
                   >
-                    <option value="">Без пространства</option>
+                    <option value="">No space</option>
                     {index.spaces.map((s) => (
                       <option value={s.id} key={s.id}>
                         {s.name}
@@ -380,19 +380,19 @@ export default function Spaces({
                   </select>
                   <button
                     type="button"
-                    title="История чата"
-                    onClick={() => change("История", c.id)}
+                    title="Chat history"
+                    onClick={() => change("History", c.id)}
                   >
                     <History />
-                    История
+                    History
                   </button>
                   <button
                     type="button"
-                    title="Файлы чата"
-                    onClick={() => change("Файлы", c.id)}
+                    title="Chat files"
+                    onClick={() => change("Files", c.id)}
                   >
                     <FileText />
-                    Файлы
+                    Files
                   </button>
                 </div>
               </div>
@@ -400,12 +400,12 @@ export default function Spaces({
           </>
         ) : (
           <select
-            aria-label="Чат"
+            aria-label="Chat"
             value={cid}
             onChange={(e) => change(tab, e.target.value)}
           >
             <option value="">
-              {tab === "История" ? "Все чаты" : "Выберите чат"}
+              {tab === "History" ? "All chats" : "Choose a chat"}
             </option>
             {index.chats.map((c) => (
               <option value={c.id} key={c.id}>
@@ -414,7 +414,7 @@ export default function Spaces({
             ))}
           </select>
         )}
-        {tab === "История" && (
+        {tab === "History" && (
           <>
             <form
               className="sp-line"
@@ -429,25 +429,25 @@ export default function Spaces({
                 type="search"
                 value={term}
                 maxLength={160}
-                aria-label="Поиск по всей истории"
-                placeholder="Запрос или ответ"
+                aria-label="Search all history"
+                placeholder="Prompt or reply"
                 onChange={(e) => setTerm(e.target.value)}
               />
               <button className="sp-action">
                 <Search />
-                Найти
+                Search
               </button>
             </form>
             <a href={`${base}/history?${params}&export=true`} download>
               <Download />
               {search
-                ? `Скачать результаты «${search}»`
-                : "Скачать всю историю"}{" "}
+                ? `Download results «${search}»`
+                : "Download all history"}{" "}
               · JSON
             </a>
             {page &&
               (!page.rows.length ? (
-                <p>Сообщений не найдено</p>
+                <p>No messages found</p>
               ) : (
                 <>
                   {pagination()}
@@ -459,18 +459,18 @@ export default function Spaces({
                         onClick={() => onSelect(r.chat_id)}
                       >
                         {index.chats.find((c) => c.id === r.chat_id)?.title ||
-                          "Открыть чат"}
+                          "Open chat"}
                         <ArrowRight />
                       </button>
                       <small>
-                        {new Date(r.created_at).toLocaleString("ru")} ·{" "}
+                        {new Date(r.created_at).toLocaleString("en-US")} ·{" "}
                         {statuses[r.status] || r.status}
                       </small>
-                      <b>Вы</b>
+                      <b>You</b>
                       <p>{r.prompt}</p>
                       {r.result && (
                         <>
-                          <b>Ответ</b>
+                          <b>Reply</b>
                           <p>{r.result}</p>
                         </>
                       )}
@@ -481,7 +481,7 @@ export default function Spaces({
               ))}
           </>
         )}
-        {tab === "Файлы" && current && (
+        {tab === "Files" && current && (
           <>
             <input
               ref={input}
@@ -493,7 +493,7 @@ export default function Spaces({
                 e.target.value = "";
                 if (!chosen) return;
                 if (!chosen.size || chosen.size > 5242880) {
-                  setError("Размер файла: от 1 байта до 5 МиБ");
+                  setError("File size: from 1 byte to 5 MiB");
                   return;
                 }
                 const body = new FormData();
@@ -507,29 +507,29 @@ export default function Spaces({
               onClick={() => input.current?.click()}
             >
               <Upload />
-              Загрузить файл
+              Upload file
             </button>
             <small>
-              PDF до 100 страниц, DOCX, XLSX, TXT, MD, CSV и JSON (UTF-8) · до 5
-              МиБ · файлов: {docs.length}/20
+              PDF up to 100 pages, DOCX, XLSX, TXT, MD, CSV and JSON (UTF-8) · up to 5
+              MiB · files: {docs.length}/20
             </small>
             <details className="sp-limits">
-              <summary>Какие документы Word и Excel подходят?</summary>
+              <summary>Which Word and Excel documents are supported?</summary>
               <p>
-                Простые DOCX и XLSX без пароля, макросов, внешних ссылок и
-                встроенных объектов. До 16 МиБ после распаковки и 4 МиБ на
-                часть. В DOCX читаются абзацы и таблицы до 2 000 строк суммарно.
+                Simple DOCX and XLSX files without a password, macros, external links, or
+                embedded objects. Up to 16 MiB after unpacking and 4 MiB per
+                part. In DOCX, paragraphs and tables up to 2,000 rows in total are read.
               </p>
               <p>
-                XLSX: до 16 листов, 2 000 строк и 25 000 ячеек на книгу, до 128
-                столбцов. Простые формулы заменяются пометкой «[формула]» без
-                вычисления, сложные могут привести к отказу в загрузке.
+                XLSX: up to 16 sheets, 2,000 rows, and 25,000 cells per workbook, up to 128
+                columns. Simple formulas are replaced with a "[formula]" marker without
+                evaluation; complex ones may cause the upload to be rejected.
               </p>
             </details>
             <p>
-              Модель получает только включённые фрагменты из этого чата. Они
-              отправляются при каждом запуске, в том числе по расписанию, пока
-              вы их не отключите.
+              The model receives only enabled excerpts from this chat. They are
+              sent on every run, including scheduled ones, until
+              you disable them.
             </p>
             {docs.map((d) => (
               <div className="sp-card" key={d.id}>
@@ -543,7 +543,7 @@ export default function Spaces({
                     {d.name}
                   </button>
                   <a
-                    aria-label={"Скачать " + d.name}
+                    aria-label={"Download " + d.name}
                     href={`${base}${files(cid)}/${d.id}?download=true`}
                     download
                   >
@@ -551,9 +551,9 @@ export default function Spaces({
                   </a>
                   <button
                     type="button"
-                    aria-label={"Удалить " + d.name}
+                    aria-label={"Delete " + d.name}
                     onClick={() => {
-                      if (confirm(`В корзину: ${d.name}? Выбранный фрагмент будет отключён.`))
+                      if (confirm(`Move to trash: ${d.name}? The selected excerpt will be disabled.`))
                         mutate(
                           files(cid) + "/" + d.id,
                           "DELETE",
@@ -566,8 +566,8 @@ export default function Spaces({
                   </button>
                 </div>
                 <small>
-                  {Math.ceil(d.size / 1024)} КБ ·{" "}
-                  {d.excerpt ? "Фрагмент включён" : "Не отправляется модели"}
+                  {Math.ceil(d.size / 1024)} KB ·{" "}
+                  {d.excerpt ? "Excerpt enabled" : "Not sent to the model"}
                 </small>
                 {d.excerpt && (
                   <>
@@ -578,7 +578,7 @@ export default function Spaces({
                         mutate(files(cid) + "/" + d.id, "PUT", { excerpt: "" })
                       }
                     >
-                      Отключить фрагмент
+                      Disable excerpt
                     </button>
                   </>
                 )}
@@ -587,17 +587,17 @@ export default function Spaces({
                   (preview.trim() ? (
                     <>
                       <small>
-                        Выделите до 3 000 символов из первых 100 000. До трёх
-                        файлов на чат.
+                        Select up to 3,000 characters from the first 100,000. Up to three
+                        files per chat.
                       </small>
                       {/\.xlsx$/i.test(d.name) && (
                         <small>
-                          Показаны исходные значения, в том числе скрытые. Даты
-                          могут быть числами. Формулы не вычисляются.
+                          Original values are shown, including hidden ones. Dates
+                          may be numbers. Formulas are not evaluated.
                         </small>
                       )}
                       <textarea
-                        aria-label="Текст для выделения"
+                        aria-label="Text to select from"
                         wrap={/\.(xlsx|csv)$/i.test(d.name) ? "off" : "soft"}
                         spellCheck={false}
                         rows={9}
@@ -623,14 +623,14 @@ export default function Spaces({
                           })
                         }
                       >
-                        {d.excerpt ? "Заменить" : "Включить"} фрагмент ·{" "}
+                        {d.excerpt ? "Replace" : "Enable"} excerpt ·{" "}
                         {Array.from(snippet).length}
                       </button>
                     </>
                   ) : (
                     <p>
-                      Нет доступного текста. Распознавание сканов не
-                      поддерживается.
+                      No text available. Scan recognition is not
+                      supported.
                     </p>
                   ))}
               </div>

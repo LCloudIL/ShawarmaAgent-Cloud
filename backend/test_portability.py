@@ -18,7 +18,7 @@ import library
 import portability as p
 import spaces
 
-PASSWORD = "синтетический пароль 123"
+PASSWORD = "synthetic password 123"
 HEADERS = {"content-type": "application/octet-stream", "x-test": "session"}
 FILE = b"abc\r\nxyz\n"
 
@@ -72,11 +72,11 @@ class TransferTests(unittest.TestCase):
         with self.db.begin() as c:
             c.execute(text("TRUNCATE spaces,chats,portable_imports CASCADE"))
             c.execute(
-                text("INSERT INTO spaces VALUES ('s','Работа'),('empty','Пустое')")
+                text("INSERT INTO spaces VALUES ('s','Work'),('empty','Empty')")
             )
             c.execute(
                 text(
-                    """INSERT INTO chats VALUES ('a','Синтетика','SECRET instructions','s'),
+                    """INSERT INTO chats VALUES ('a','Synthetic','SECRET instructions','s'),
                        ('b',:title,'',NULL)"""
                 ),
                 {"title": "/sh\nSECRET code"},
@@ -84,8 +84,8 @@ class TransferTests(unittest.TestCase):
             c.execute(
                 text(
                     """INSERT INTO jobs(id,chat_id,prompt,status,result,image) VALUES
-                       ('one','a','Фото','done','Ответ',:image),('two','a','В очереди','queued',NULL,NULL),
-                       ('three','a','В работе','running','SECRET partial',NULL),('four','a','Что?','failed','Ошибка',NULL),
+                       ('one','a','Photo','done','Answer',:image),('two','a','Queued','queued',NULL,NULL),
+                       ('three','a','Running','running','SECRET partial',NULL),('four','a','What?','failed','Error',NULL),
                        ('five','b',:raw,'done','SECRET result',NULL),('six','a',:code,'failed',NULL,NULL),
                        ('seven','b','/js SECRET','cancelled',NULL,NULL)"""
                 ),
@@ -105,7 +105,7 @@ class TransferTests(unittest.TestCase):
             c.execute(
                 text(
                     """INSERT INTO library_entries(id,chat_id,kind,title,body,enabled,relevant) VALUES
-                       ('g',NULL,'memory','Общая','Глобальная',true,false), ('local','a','skill','Навык','Локальный',true,true)"""
+                       ('g',NULL,'memory','Shared','Global',true,false), ('local','a','skill','Skill','Local',true,true)"""
                 )
             )
 
@@ -136,7 +136,7 @@ class TransferTests(unittest.TestCase):
     def test_roundtrip(self):
         a, b = self.export(), self.export()
         self.assertNotEqual(a, b)
-        for data in (PASSWORD.encode(), FILE, self.jpeg, "Синтетика".encode()):
+        for data in (PASSWORD.encode(), FILE, self.jpeg, "Synthetic".encode()):
             self.assertNotIn(data, a)
         plain = p._open(PASSWORD, a)
         self.assertNotIn(b"SECRET", plain)
@@ -156,7 +156,7 @@ class TransferTests(unittest.TestCase):
             ),
         )
         self.assertFalse(data["duplicate"])
-        self.assertNotIn("Ответ", str(data))
+        self.assertNotIn("Answer", str(data))
         with self.db.connect() as c:
             self.assertEqual(c.scalar(text("SELECT count(*) FROM portable_imports")), 0)
             self.assertEqual(c.scalar(text("SELECT count(*) FROM chats")), 2)
@@ -167,13 +167,13 @@ class TransferTests(unittest.TestCase):
             self.assertEqual(c.scalar(text("SELECT count(*) FROM chats")), 4)
             cid, sid, instructions = c.execute(
                 text(
-                    "SELECT id,space_id,instructions FROM chats WHERE title='Синтетика' AND id<>'a'"
+                    "SELECT id,space_id,instructions FROM chats WHERE title='Synthetic' AND id<>'a'"
                 )
             ).one()
             self.assertNotEqual(sid, "s")
             self.assertEqual(
                 c.scalar(text("SELECT name FROM spaces WHERE id=:s"), {"s": sid}),
-                "Работа",
+                "Work",
             )
             self.assertEqual(instructions, "")
             rows = c.execute(
@@ -185,7 +185,7 @@ class TransferTests(unittest.TestCase):
             self.assertEqual(
                 [x.status for x in rows], ["done", "cancelled", "cancelled", "failed"]
             )
-            self.assertEqual(rows[0].result, "Ответ")
+            self.assertEqual(rows[0].result, "Answer")
             self.assertEqual(
                 rows[0].created_at,
                 c.scalar(text("SELECT created_at FROM jobs WHERE id='one'")),
@@ -216,8 +216,8 @@ class TransferTests(unittest.TestCase):
     def test_scopes(self):
         a = self.export("chat", "a")
         info, _ = self.preview(a)
-        self.assertEqual(info["names"], ["Работа"])
-        self.assertEqual(info["titles"], ["Синтетика"])
+        self.assertEqual(info["names"], ["Work"])
+        self.assertEqual(info["titles"], ["Synthetic"])
         self.assertEqual(info["counts"]["global_entries"], 0)
         self.assertEqual(info["counts"]["entry"], 1)
         info, _ = self.preview(self.export("global"))
@@ -244,9 +244,9 @@ class TransferTests(unittest.TestCase):
                 self.post("export", scope="all", chat_id=None).status_code, 413
             )
         a = self.export()
-        r = self.post("preview", a, password="неправильный пароль")
+        r = self.post("preview", a, password="wrong password")
         self.assertEqual(r.status_code, 422)
-        self.assertNotIn("неправильный пароль", r.text)
+        self.assertNotIn("wrong password", r.text)
         altered = a[:-1] + bytes([a[-1] ^ 1])
         damaged = self.post("preview", altered)
         self.assertEqual(damaged.status_code, 422)
@@ -306,7 +306,7 @@ class TransferTests(unittest.TestCase):
             )
             c.execute(
                 text(
-                    "INSERT INTO jobs(id,chat_id,prompt,result,status) VALUES('reply','a','','Ответ','done')"
+                    "INSERT INTO jobs(id,chat_id,prompt,result,status) VALUES('reply','a','','Answer','done')"
                 )
             )
         a = self.export("chat", "a")
@@ -325,7 +325,7 @@ class TransferTests(unittest.TestCase):
             self.assertEqual(
                 c.scalar(
                     text(
-                        "SELECT count(*) FROM jobs WHERE prompt='' AND result='Ответ' AND status='done'"
+                        "SELECT count(*) FROM jobs WHERE prompt='' AND result='Answer' AND status='done'"
                     )
                 ),
                 2,

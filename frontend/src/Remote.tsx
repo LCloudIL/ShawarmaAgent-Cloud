@@ -87,7 +87,7 @@ export default function Remote({
           };
         }
       } catch {
-        if (alive) notice("Не удалось обновить окно.");
+        if (alive) notice("Could not refresh the window.");
       } finally {
         if (alive && !es) timer = window.setTimeout(poll, 900);
       }
@@ -111,12 +111,12 @@ export default function Remote({
         body: JSON.stringify(body),
       });
       const data = await r.json();
-      if (!r.ok) throw Error(data.detail || "Ошибка запроса");
+      if (!r.ok) throw Error(data.detail || "Request error");
       if (endpoint.startsWith("remote/"))
         show((prev) => (prev ? { ...prev, waiting: true } : null));
       if (success) notice(success);
     } catch (e) {
-      notice(e instanceof Error ? e.message : "Ошибка соединения");
+      notice(e instanceof Error ? e.message : "Connection error");
     } finally {
       lock(false);
     }
@@ -131,9 +131,9 @@ export default function Remote({
         next: a === "finish" ? null : { action: a, value: v, selector: s },
       },
       a === "save_session"
-        ? "Сессия зашифрована и сохранена."
+        ? "Session encrypted and saved."
         : a === "extend"
-          ? "Сеанс продлён на 5 минут."
+          ? "Session extended by 5 minutes."
           : "",
     );
   };
@@ -151,35 +151,35 @@ export default function Remote({
 
   return (
     <div className="stForm" style={{ maxWidth: "100%", gap: 12 }}>
-      <button onClick={back}>← К сценариям</button>
+      <button onClick={back}>← To scenarios</button>
       <p>
-        Живой CDP-браузер (до 15 мин с автопродлением). Нажми на поле на экране и
-        печатай напрямую с клавиатуры — поддерживаются POST-логины, формы и
-        зашифрованное сохранение сессий (куки).
+        Live CDP browser (up to 15 min with auto-extension). Tap a field on screen and
+        type directly from the keyboard — POST logins, forms, and
+        encrypted session saving (cookies) are supported.
       </p>
       {!active && (
         <>
           <small>
             {hosts.length
-              ? `Разрешено: ${hosts.join(", ")}`
-              : "Политика: любой публичный HTTPS (кроме приватных сетей)"}
+              ? `Allowed: ${hosts.join(", ")}`
+              : "Policy: any public HTTPS (except private networks)"}
           </small>
           <input
             value={url}
-            aria-label="Открыть адрес"
+            aria-label="Open address"
             onChange={(e) => path(e.target.value)}
           />
           {sessions.length > 0 && (
             <label style={{ display: "grid", gap: 4, fontSize: 13 }}>
-              Загрузить сохранённую сессию (куки / логин):
+              Load a saved session (cookies / login):
               <select
                 value={sessionId}
                 onChange={(e) => setSessionId(e.target.value)}
               >
-                <option value="">Чистый браузер (без кук)</option>
+                <option value="">Clean browser (no cookies)</option>
                 {sessions.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.name} ({s.domain} · {s.cookie_count} кук)
+                    {s.name} ({s.domain} · {s.cookie_count} cookies)
                   </option>
                 ))}
               </select>
@@ -187,7 +187,7 @@ export default function Remote({
           )}
           <input
             value={saveSessionName}
-            placeholder="Сохранить сессию после работы (имя, опционально)"
+            placeholder="Save the session after work (name, optional)"
             maxLength={64}
             onChange={(e) => setSaveSessionName(e.target.value)}
           />
@@ -202,11 +202,11 @@ export default function Remote({
                   session_id: sessionId || null,
                   save_session_name: saveSessionName.trim() || null,
                 },
-                "Запуск живого браузера…",
+                "Starting the live browser…",
               )
             }
           >
-            Открыть живую страницу
+            Open live page
           </button>
         </>
       )}
@@ -214,13 +214,13 @@ export default function Remote({
         <div className="line" style={{ flexWrap: "wrap", gap: 8 }}>
           <small>
             {frame
-              ? `${run?.live_frame?.host || frame.host} · шаг ${frame.step} · вкладка ${1 + frame.current}/${frame.tabs}${run?.live_frame?.cdp || frame.cdp ? " · LIVE CDP" : ""}`
-              : "Ожидание браузера…"}
+              ? `${run?.live_frame?.host || frame.host} · step ${frame.step} · tab ${1 + frame.current}/${frame.tabs}${run?.live_frame?.cdp || frame.cdp ? " · LIVE CDP" : ""}`
+              : "Waiting for the browser…"}
           </small>
           <div style={{ display: "flex", gap: 6 }}>
             {frame && (
               <button disabled={busy || run?.waiting} onClick={() => action("extend")}>
-                +5 мин
+                +5 min
               </button>
             )}
             <button
@@ -231,7 +231,7 @@ export default function Remote({
                   : void fetch("/api/jobs/" + run?.id, { method: "DELETE" })
               }
             >
-              Завершить
+              Finish
             </button>
           </div>
         </div>
@@ -248,7 +248,7 @@ export default function Remote({
               }}
             />
             <button disabled={!navUrl.trim()} onClick={() => action("goto", navUrl.trim())}>
-              Перейти
+              Go
             </button>
           </div>
           <div tabIndex={0} className="ww-stage focusable" onKeyDown={handleKey}>
@@ -258,7 +258,7 @@ export default function Remote({
                 borderRadius: 8,
                 cursor: run?.waiting ? "progress" : "crosshair",
               }}
-              alt="Серверная вкладка"
+              alt="Server tab"
               draggable={false}
               src={"data:image/jpeg;base64," + displayFrame}
               onClick={(e) => {
@@ -280,7 +280,7 @@ export default function Remote({
             <div className="ww-kbd-bar">
               <input
                 type={hideTyped ? "password" : "text"}
-                placeholder="Вводи текст / пароль в активное поле…"
+                placeholder="Type text / password into the active field…"
                 value={typed}
                 onChange={(e) => setTyped(e.target.value)}
                 onKeyDown={(e) => {
@@ -292,7 +292,7 @@ export default function Remote({
                 }}
               />
               <button type="button" onClick={() => setHideTyped((v) => !v)}>
-                {hideTyped ? "Показать" : "Пароль"}
+                {hideTyped ? "Show" : "Password"}
               </button>
               <button
                 className="primary"
@@ -303,7 +303,7 @@ export default function Remote({
                   action("type", t);
                 }}
               >
-                Ввести
+                Enter
               </button>
               <button onClick={() => action("key", "Enter")}>↵</button>
               <button onClick={() => action("key", "Backspace")}>⌫</button>
@@ -311,44 +311,44 @@ export default function Remote({
             </div>
 
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-              <button onClick={() => action("back")}>Назад</button>
+              <button onClick={() => action("back")}>Back</button>
               <button onClick={() => action("scroll", "-640")}>↑</button>
               <button onClick={() => action("scroll", "640")}>↓</button>
-              <button onClick={() => action("scroll", "0")}>Обновить</button>
+              <button onClick={() => action("scroll", "0")}>Refresh</button>
               <button onClick={() => action("save_session", saveSessionName.trim() || frame.host)}>
-                Сохранить сессию
+                Save session
               </button>
               {Array.from({ length: frame.tabs }, (_, i) => (
                 <button key={i} onClick={() => action("tab", String(i))}>
-                  Вкладка {i + 1}
+                  Tab {i + 1}
                 </button>
               ))}
             </div>
 
             <details>
-              <summary style={{ fontSize: 13 }}>Точный ввод по CSS-селектору</summary>
+              <summary style={{ fontSize: 13 }}>Precise input by CSS selector</summary>
               <div style={{ display: "grid", gap: 6, marginTop: 6 }}>
                 <input
-                  aria-label="Селектор"
-                  placeholder="CSS-селектор, например article"
+                  aria-label="Selector"
+                  placeholder="CSS selector, for example article"
                   value={selector}
                   onChange={(e) => pick(e.target.value)}
                 />
                 <input
-                  aria-label="Текст или адрес"
-                  placeholder="Текст или адрес новой вкладки"
+                  aria-label="Text or address"
+                  placeholder="Text or new tab address"
                   value={value}
                   onChange={(e) => write(e.target.value)}
                 />
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                   <button disabled={!selector || !value} onClick={() => action("fill", value, selector)}>
-                    Заполнить
+                    Fill
                   </button>
                   <button disabled={!selector} onClick={() => action("extract", "", selector)}>
-                    Взять текст
+                    Take text
                   </button>
                   <button disabled={!value} onClick={() => action("newtab", value)}>
-                    Новая вкладка
+                    New tab
                   </button>
                 </div>
               </div>
@@ -361,13 +361,13 @@ export default function Remote({
         <>
           <small>
             {run.status === "done"
-              ? "Готово. Итог и снимки доступны в «Запусках»."
-              : "Сеанс завершён или прерван. Проверьте журнал."}{" "}
-            Записано шагов: {run.recording.length}.
+              ? "Done. The result and snapshots are available in Runs."
+              : "Session ended or was interrupted. Check the log."}{" "}
+            Steps recorded: {run.recording.length}.
           </small>
           <input
             value={title}
-            placeholder="Название нового сценария"
+            placeholder="New scenario name"
             maxLength={64}
             onChange={(e) => name(e.target.value)}
           />
@@ -377,11 +377,11 @@ export default function Remote({
               post(
                 "pilot" + query,
                 { name: title, url: run.url, steps: run.recording.slice(0, 20) },
-                "Сценарий сохранён. Перейдите к списку.",
+                "Scenario saved. Go to the list.",
               )
             }
           >
-            Сохранить запись как сценарий
+            Save recording as a scenario
           </button>
         </>
       )}

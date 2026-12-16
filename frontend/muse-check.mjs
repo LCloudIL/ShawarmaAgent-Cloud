@@ -18,7 +18,7 @@ const btn = (name) => p.getByRole("button", { name, exact: true }),
   label = (name) => p.getByLabel(name, { exact: true });
 const click = (name) => btn(name).click();
 const top = async () => {
-  await click("Назад");
+  await click("Back");
 };
 const go = (name) =>
   p.locator(".stGrid > button").filter({ hasText: name }).first().click();
@@ -38,30 +38,30 @@ try {
   await p.goto("https://" + process.env.DOMAIN);
   await p.locator("input[name=password]").fill(process.env.APP_PASSWORD);
   await p.locator("input[name=code]").fill(process.env.TEST_OTP);
-  await click("Войти");
-  await click("Настроить чат");
-  await go("Профиль чата");
-  await p.locator("[name=title]").fill("Тестовый чат Muse");
-  await click("Создать чат");
+  await click("Sign in");
+  await click("Configure chat");
+  await go("Chat profile");
+  await p.locator("[name=title]").fill("Muse test chat");
+  await click("Create chat");
   await p.locator(".studio[open]").waitFor({ state: "hidden" });
-  await click("Настроить чат");
-  await go("Модели и расходы");
+  await click("Configure chat");
+  await go("Models and costs");
   await p.getByTestId("muse-profile").click();
   const models = p.getByTestId("muse-model");
   await models.selectOption("muse-wonder-1.0");
   assert.equal(await models.locator("option").count(), 3);
-  await click("Сохранить и выбрать");
+  await click("Save and select");
   await p.locator(".model-picker [role=status]").waitFor();
-  await click("Закрыть студию");
-  await label("Задание").fill("Контрольный вопрос");
-  await click("Отправить");
+  await click("Close Studio");
+  await label("Task").fill("Test question");
+  await click("Send");
   await p
     .locator(".history")
-    .getByText("Ответ тестового профиля Muse", { exact: true })
+    .getByText("Muse test profile response", { exact: true })
     .waitFor();
   await p.getByTestId("sidebar-settings").click();
   await p.getByTestId("settings-providers").click();
-  await p.getByText(/Последний · muse-wonder-1.0/).waitFor();
+  await p.getByText(/Last · muse-wonder-1.0/).waitFor();
   await shot("muse-models");
   await p.getByTestId("studio-back-btn").click();
   await p.getByTestId("settings-providers").waitFor();

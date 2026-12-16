@@ -139,7 +139,7 @@ def _export_categories(c, categories: list[str]) -> dict:
 
 def _restore_payload(c, payload: dict) -> dict:
     if not isinstance(payload, dict) or payload.get("format") != "shawarma-rc6-backup":
-        raise HTTPException(422, "Неизвестный формат снимка резервной копии.")
+        raise HTTPException(422, "Unknown backup snapshot format.")
     counts = {}
     if isinstance(payload.get("chats"), list):
         n = 0
@@ -150,7 +150,7 @@ def _restore_payload(c, payload: dict) -> dict:
                 VALUES(:id,:t,:i,:m,:h) ON CONFLICT(id) DO UPDATE SET title=excluded.title,
                 instructions=excluded.instructions""",
                 id=ch["id"],
-                t=str(ch.get("title") or "Чат")[:64],
+                t=str(ch.get("title") or "Chat")[:64],
                 i=str(ch.get("instructions") or "")[:6000],
                 m=bool(ch.get("use_memory", True)),
                 h=bool(ch.get("use_history", True)),
@@ -191,7 +191,7 @@ def _restore_payload(c, payload: dict) -> dict:
                     id=item.get("id") or uuid4().hex,
                     cid=cid,
                     k=db_kind,
-                    t=str(item.get("title") or "Запись")[:120],
+                    t=str(item.get("title") or "Entry")[:120],
                     b=str(item.get("body") or "")[:16000],
                     en=bool(item.get("enabled", True)),
                     rel=bool(item.get("relevant", False)),
@@ -213,7 +213,7 @@ def _restore_payload(c, payload: dict) -> dict:
             pe=str(s.get("persona") or "")[:2000],
             tn=str(s.get("tone") or "")[:1000],
             ru=str(s.get("rules") or "")[:4000],
-            lg=str(s.get("language") or "Русский")[:40],
+            lg=str(s.get("language") or "English")[:40],
         )
         counts["soul"] = 1
     if isinstance(payload.get("mcp_meta"), list):
@@ -236,7 +236,7 @@ def _restore_payload(c, payload: dict) -> dict:
 
 class CreateBackupPayload(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-    label: str = Field(default="Снимок настроек", min_length=1, max_length=80)
+    label: str = Field(default="Settings snapshot", min_length=1, max_length=80)
     categories: list[
         Literal[
             "chats",
@@ -306,7 +306,7 @@ def install(app, db, owner):
                 c, "SELECT label, payload_json FROM backup_snapshots WHERE id=:id", id=bid
             ).first()
             if not row:
-                raise HTTPException(404, "Снимок не найден")
+                raise HTTPException(404, "Snapshot not found")
             return Response(
                 content=row.payload_json.encode("utf-8"),
                 media_type="application/json",
@@ -322,7 +322,7 @@ def install(app, db, owner):
                 c, "SELECT payload_json FROM backup_snapshots WHERE id=:id", id=bid
             ).first()
             if not row:
-                raise HTTPException(404, "Снимок не найден")
+                raise HTTPException(404, "Snapshot not found")
             counts = _restore_payload(c, json.loads(row.payload_json))
             return {"ok": True, "restored": counts}
 
@@ -332,7 +332,7 @@ def install(app, db, owner):
         try:
             payload = json.loads(raw.decode("utf-8"))
         except Exception:
-            raise HTTPException(422, "Ожидается JSON-файл снимка ShawarmaAgentCLOUD.")
+            raise HTTPException(422, "A ShawarmaAgentCLOUD snapshot JSON file is expected.")
         with db.begin() as c:
             counts = _restore_payload(c, payload)
         return {"ok": True, "restored": counts}
@@ -341,5 +341,5 @@ def install(app, db, owner):
     def api_delete(bid: str, auth=Depends(owner)):
         with db.begin() as c:
             if not _q(c, "DELETE FROM backup_snapshots WHERE id=:id", id=bid).rowcount:
-                raise HTTPException(404, "Снимок не найден")
+                raise HTTPException(404, "Snapshot not found")
             return {"ok": True}

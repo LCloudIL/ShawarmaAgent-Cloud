@@ -17,13 +17,13 @@ import library
 BASE = "/api/bundles"
 DOC = {
     "format": "pebble-skill-1",
-    "title": "Отчёты",
+    "title": "Reports",
     "files": [
-        {"name": "SKILL.md", "text": "Дай сводку."},
-        {"name": "references/prices.txt", "text": "Прайс: 100 ₽"},
+        {"name": "SKILL.md", "text": "Give a summary."},
+        {"name": "references/prices.txt", "text": "Price: 100 ₽"},
     ],
 }
-NEW = dict(DOC, title="Новые отчёты")
+NEW = dict(DOC, title="New reports")
 
 
 def owner(r: Request):
@@ -104,7 +104,7 @@ class Tests(unittest.TestCase):
         with self.db.connect() as c, patch.dict(
             "os.environ", {"MEMORY_EMBEDDING_KEY": ""}
         ):
-            self.assertIn("Прайс: 100 ₽", library.context(c, "a", "Отчёты"))
+            self.assertIn("Price: 100 ₽", library.context(c, "a", "Reports"))
         changed = self.req("PUT", p + "?base=1", json=NEW)
         self.assertEqual(changed["published"], 1)
         self.assertEqual(self.entries(), [entry])

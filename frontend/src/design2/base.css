@@ -476,8 +476,8 @@ img {
   color: var(--accent);
   width: 21px;
 }
-.d-menu button[aria-label="Документы чата"]:after {
-  content: "Документы чата";
+.d-menu button[aria-label="Chat documents"]:after {
+  content: "Chat documents";
 }
 .d-menu button:hover {
   color: var(--accent);
@@ -735,7 +735,7 @@ img {
 .d-model [role="alert"] {
   color: var(--ios-red);
 }
-.d-menu > div > button[aria-label="Документы чата"]:after {
+.d-menu > div > button[aria-label="Chat documents"]:after {
   font: inherit;
 }
 @media (prefers-color-scheme: dark) {

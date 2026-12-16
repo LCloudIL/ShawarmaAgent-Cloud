@@ -15,8 +15,8 @@ import library
 BASE = "/api/library"
 NOTE = dict(
     kind="memory",
-    title="Стиль",
-    body="Пиши кратко",
+    title="Style",
+    body="Write briefly",
     scope="global",
     enabled=True,
     relevant=False,
@@ -24,8 +24,8 @@ NOTE = dict(
 SKILL = dict(
     NOTE,
     kind="skill",
-    title="Данные",
-    body="Отчёты по продажам",
+    title="Data",
+    body="Sales reports",
     scope="chat",
     relevant=True,
 )
@@ -61,7 +61,7 @@ class Tests(unittest.TestCase):
         with self.db.begin() as c:
             c.execute(text("TRUNCATE memory_vectors, library_entries"))
 
-    def ctx(self, cid="a", prompt="Отчёты"):
+    def ctx(self, cid="a", prompt="Reports"):
         with self.db.connect() as c:
             return library.context(c, cid, prompt)
 
@@ -100,7 +100,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(r.status_code, 201)
         path = BASE + "/" + r.json()["id"]
         self.assertEqual(self.ctx("b"), "")
-        self.assertEqual(self.ctx(prompt="другое"), "")
+        self.assertEqual(self.ctx(prompt="other"), "")
         self.assertIn(SKILL["body"], self.ctx())
         for method, payload in [
             ("GET", None),
@@ -113,7 +113,7 @@ class Tests(unittest.TestCase):
                 404,
             )
         self.assertEqual(
-            len(self.api.get(BASE, params={"chat_id": "a", "q": "ПРОДАЖ"}).json()), 1
+            len(self.api.get(BASE, params={"chat_id": "a", "q": "SALES"}).json()), 1
         )
         self.assertFalse(
             self.api.patch(path + "?chat_id=a", json={"enabled": False}).json()[

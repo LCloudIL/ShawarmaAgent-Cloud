@@ -1,39 +1,39 @@
-# Установка ShawarmaAgent Cloud на Ubuntu Server 24.04
+# Installing ShawarmaAgent Cloud on Ubuntu Server 24.04
 
-Generic-инструкция для установки на **ваш собственный домен** (в примерах —
-`example.com`, подставьте свой). Один владелец, один VPS, Docker Compose.
-Порядок: хост и DNS → Docker → (опционально) gVisor → код → `cloud.sh init`
-→ TOTP → `up` → `verify` → резервная копия. Подробности помощника —
-[CLOUD-CLI.md](CLOUD-CLI.md), вход и второй фактор — [AUTH.md](AUTH.md).
+A generic guide for installing on **your own domain** (examples use
+`example.com`; substitute yours). One owner, one VPS, Docker Compose.
+Order: host and DNS → Docker → (optionally) gVisor → code → `cloud.sh init`
+→ TOTP → `up` → `verify` → backup. Helper details —
+[CLOUD-CLI.md](CLOUD-CLI.md); sign-in and the second factor — [AUTH.md](AUTH.md).
 
-Не вставляйте в чаты и тикеты пароли, токены, QR-коды, `.env` и необработанные
-журналы. Не печатайте полный `docker compose config` / `docker inspect` — там
-секреты.
+Do not paste passwords, tokens, QR codes, `.env` or raw
+logs into chats and tickets. Do not print the full `docker compose config` / `docker inspect` — they contain
+secrets.
 
-## 1. Хост, домен и сеть
+## 1. Host, domain and network
 
-- Полноценная 64-битная VM с systemd (предпочтительно amd64). Ориентир, не
-  гарантированный минимум: 2 vCPU / 4 ГБ RAM / 40 ГБ SSD для базового стека;
-  с Chromium, OCR и песочницей — 4 vCPU / 8 ГБ и больше. Заложите место под
-  образы, данные и резервные копии.
-- Ubuntu 24.04 LTS, синхронизация времени включена (важно для TOTP и TLS),
-  штатные обновления безопасности установлены.
-- DNS: A-запись вашего домена на IP сервера; AAAA — только при рабочем IPv6 до
-  самого сервера. Нужен прямой TLS до Caddy: без CDN или чужого HTTPS-прокси
-  перед ним.
-- Открыты входящие **TCP 443** и **UDP 443** (HTTP/3). Порт 80 не нужен: Caddy
-  получает сертификат по ACME TLS-ALPN-01 через 443. PostgreSQL, Redis, API и
-  Docker наружу не открывайте. Помните, что Docker может обходить фильтры UFW
-  для опубликованных портов.
-- Исходящий доступ: DNS, APT, реестры образов, npm/PyPI (сборка), ACME и API
-  выбранных AI-провайдеров.
-- Административный доступ по SSH-ключу и резервная консоль провайдера
-  проверены **до** изменения правил фаервола.
+- A full 64-bit VM with systemd (preferably amd64). A guideline, not a
+  guaranteed minimum: 2 vCPU / 4 GB RAM / 40 GB SSD for the base stack;
+  with Chromium, OCR and the sandbox — 4 vCPU / 8 GB and more. Allow room for
+  images, data and backups.
+- Ubuntu 24.04 LTS, time synchronization enabled (important for TOTP and TLS),
+  standard security updates installed.
+- DNS: an A record for your domain pointing to the server IP; AAAA only with working IPv6 all the way to
+  the server itself. Direct TLS to Caddy is required: no CDN or third-party HTTPS proxy
+  in front of it.
+- Inbound **TCP 443** and **UDP 443** (HTTP/3) open. Port 80 is not needed: Caddy
+  obtains the certificate via ACME TLS-ALPN-01 over 443. Do not expose PostgreSQL, Redis, the API or
+  Docker to the outside. Remember that Docker can bypass UFW filters
+  for published ports.
+- Outbound access: DNS, APT, image registries, npm/PyPI (build), ACME and the APIs of
+  your chosen AI providers.
+- Administrative SSH-key access and the provider's rescue console
+  verified **before** changing firewall rules.
 
-## 2. Docker Engine и Compose
+## 2. Docker Engine and Compose
 
-Только если Docker ещё не установлен (если установлен — проверьте
-`docker compose version` и поддержку `--wait`).
+Only if Docker is not installed yet (if it is, check
+`docker compose version` and `--wait` support).
 
 ```bash
 sudo apt update
@@ -55,105 +55,105 @@ sudo systemctl enable --now docker
 sudo docker version
 sudo docker compose version
 sudo docker run --rm hello-world
-dig +short A example.com   # ваш домен: должен вернуть IP этого сервера
+dig +short A example.com   # your domain: must return this server's IP
 ```
 
-Нужен плагин Compose v2 (`docker compose`), не старый Python `docker-compose`.
-Доступ к Docker равносилен root — не добавляйте лишних пользователей в группу
+The Compose v2 plugin (`docker compose`) is required, not the old Python `docker-compose`.
+Docker access is equivalent to root — do not add extra users to the
 `docker`.
 
-## 3. gVisor (только для профиля Linux-песочницы `--compute`)
+## 3. gVisor (only for the Linux sandbox profile `--compute`)
 
-Песочница запускается **только** под gVisor runtime `runsc`; отката на runc
-нет, и `cloud.sh` откажется стартовать профиль compute без зарегистрированного
-`runsc`. Установите gVisor по официальной инструкции
-(<https://gvisor.dev/docs/user_guide/install/>) и зарегистрируйте runtime в
-Docker, затем проверьте:
+The sandbox runs **only** under the gVisor runtime `runsc`; there is no fallback to runc,
+and `cloud.sh` will refuse to start the compute profile without a registered
+`runsc`. Install gVisor following the official guide
+(<https://gvisor.dev/docs/user_guide/install/>) and register the runtime in
+Docker, then verify:
 
 ```bash
-sudo docker info --format '{{json .Runtimes}}'   # должен содержать "runsc"
+sudo docker info --format '{{json .Runtimes}}'   # must contain "runsc"
 ```
 
-Если песочница не нужна, пропустите этот шаг и не используйте `--compute`.
+If you do not need the sandbox, skip this step and do not use `--compute`.
 
-## 4. Код и инициализация
+## 4. Code and initialization
 
 ```bash
 sudo mkdir -p /opt/shawarma-agent
-# распакуйте релизный архив или клонируйте репозиторий в этот каталог, затем:
+# unpack the release archive or clone the repository into this directory, then:
 cd /opt/shawarma-agent
 sudo chmod 0750 cloud.sh backup.sh ops/*.sh
 sudo ./cloud.sh init --domain example.com --provider ui
 ```
 
-- `--domain` — ваш домен голым именем хоста, без схемы, порта и пути. Без
-  аргументов `init` спросит домен и провайдера в интерактивном терминале.
-- `--provider ui` — рекомендуемый старт: ключи провайдеров добавляются потом в
-  веб-интерфейсе, в `.env` AI-ключей нет. Альтернативы: `openai`, `anthropic`,
-  `gemini`, `muse` (Meta Model API), `chatgpt`, `copilot` — см.
+- `--domain` — your domain as a bare hostname, without scheme, port or path. With no
+  arguments, `init` asks for the domain and provider in an interactive terminal.
+- `--provider ui` — the recommended start: provider keys are added later in the
+  web interface, and `.env` holds no AI keys. Alternatives: `openai`, `anthropic`,
+  `gemini`, `muse` (Meta Model API), `chatgpt`, `copilot` — see
   [CLOUD-CLI.md](CLOUD-CLI.md).
-- Профили: `--compute` (gVisor-песочница), `--browser` (живой Chromium),
-  `--chatgpt`, `--copilot`. Включайте только то, что готовы проверить.
-- `init` создаёт `.env` (0600) с доменом, профилями и тремя сгенерированными
-  секретами (`APP_PASSWORD`, `SECRET_KEY`, пароль PostgreSQL) и не затирает
-  существующий файл. Сохраните `APP_PASSWORD` из `.env` в менеджер паролей,
-  открыв файл только в приватном терминале. Сделайте зашифрованную копию
-  `.env` вне сервера.
+- Profiles: `--compute` (gVisor sandbox), `--browser` (live Chromium),
+  `--chatgpt`, `--copilot`. Enable only what you are ready to verify.
+- `init` creates `.env` (0600) with the domain, profiles and three generated
+  secrets (`APP_PASSWORD`, `SECRET_KEY`, the PostgreSQL password) and does not overwrite an
+  existing file. Save `APP_PASSWORD` from `.env` into a password manager,
+  opening the file only in a private terminal. Make an encrypted copy of
+  `.env` off the server.
 
-Имя каталога установки — на ваш выбор, но не переименовывайте его после
-первого запуска: имя проекта Compose (и его тома) определяется каталогом.
+The install directory name is your choice, but do not rename it after the
+first launch: the Compose project name (and its volumes) is derived from the directory.
 
-## 5. Второй фактор (TOTP) до первого запуска
+## 5. Second factor (TOTP) before the first launch
 
-Выполните [AUTH.md](AUTH.md): на доверенном личном компьютере запустите
-`python backend/enroll.py`, отсканируйте QR в приложение-аутентификатор и
-доставьте файл `owner_totp` на сервер защищённым каналом:
+Follow [AUTH.md](AUTH.md): on a trusted personal computer, run
+`python backend/enroll.py`, scan the QR into an authenticator app and
+deliver the `owner_totp` file to the server over a secure channel:
 
 ```bash
 sudo install -d -m 0700 secrets
-# скопируйте owner_totp в secrets/ защищённым способом (scp), затем:
+# copy owner_totp into secrets/ securely (scp), then:
 sudo chown 10001:10001 secrets/owner_totp
 sudo chmod 0400 secrets/owner_totp
 ```
 
-Без корректного `secrets/owner_totp` API не стартует, и `cloud.sh up` честно
-откажется продолжать.
+Without a valid `secrets/owner_totp` the API will not start, and `cloud.sh up` will honestly
+refuse to continue.
 
-## 6. Запуск и проверка
+## 6. Launch and verification
 
 ```bash
-sudo ./cloud.sh config    # валидация .env и Compose без вывода секретов
-sudo ./cloud.sh up        # сборка и запуск, ожидание готовности
-sudo ./cloud.sh ps        # состояние сервисов
-sudo ./cloud.sh verify    # контейнеры + https://<ваш-домен>/api/health
-curl -fsS https://example.com/api/health   # ваш домен
+sudo ./cloud.sh config    # validate .env and Compose without printing secrets
+sudo ./cloud.sh up        # build and start, wait for readiness
+sudo ./cloud.sh ps        # service status
+sudo ./cloud.sh verify    # containers + https://<your-domain>/api/health
+curl -fsS https://example.com/api/health   # your domain
 ```
 
-Первый выпуск сертификата может занять минуту — повторите `verify` позже.
-Затем с телефона: откройте `https://<ваш-домен>`, войдите с `APP_PASSWORD` и
-TOTP-кодом, добавьте PWA на домашний экран (на iOS вход в Safari и в PWA —
-разные хранилища, входите из установленной PWA), добавьте провайдера в
-«Настройки → Модели и расходы» и проверьте один безобидный запрос и фоновое
-задание.
+The first certificate issuance may take a minute — repeat `verify` later.
+Then from your phone: open `https://<your-domain>`, sign in with `APP_PASSWORD` and the
+TOTP code, add the PWA to the home screen (on iOS, Safari and PWA sign-ins are
+separate storages; sign in from the installed PWA), add a provider in
+"Settings → Models and spending" and check one harmless request and a background
+job.
 
-## 7. Резервные копии и обновления
+## 7. Backups and updates
 
-- Настройте зашифрованные резервные копии и **проверьте восстановление** до
-  переноса рабочих данных: [RECOVERY.md](RECOVERY.md). Таймер
-  `ops/install-timer.sh` ставится только после успешного ручного цикла
-  восстановления и требует публичный age-ключ в `/etc/lavash/backup.recipient`.
-- Обновление: резервная копия → новый код в отдельный каталог/ревизию →
-  `sudo ./cloud.sh up` (пересборка) → `verify`. Не удаляйте тома и не очищайте
-  Redis: в нём очередь и сеансы.
-- Остановка без потери данных: `sudo ./cloud.sh stop`.
+- Set up encrypted backups and **verify restore** before
+  moving production data: [RECOVERY.md](RECOVERY.md). The
+  `ops/install-timer.sh` timer is installed only after a successful manual restore
+  cycle and requires a public age key in `/etc/lavash/backup.recipient`.
+- Update: backup → new code in a separate directory/revision →
+  `sudo ./cloud.sh up` (rebuild) → `verify`. Do not delete volumes or clear
+  Redis: it holds the queue and sessions.
+- Stop without data loss: `sudo ./cloud.sh stop`.
 
-## 8. Если что-то не завелось
+## 8. If something did not come up
 
-- `verify` падает на HTTPS — проверьте DNS (A/AAAA), TCP 443 до сервера и что
-  перед Caddy нет чужого TLS-прокси; подождите выпуск сертификата.
-- `up` отказывается из-за TOTP — проверьте `secrets/` (0700) и
-  `secrets/owner_totp` (10001:10001, 0400) по [AUTH.md](AUTH.md).
-- Профиль compute не стартует — `runsc` не зарегистрирован в Docker (шаг 3);
-  это намеренный отказ, а не баг.
-- Диагностика без утечки секретов: `sudo ./cloud.sh ps`, журналы отдельных
-  сервисов (`docker compose logs api` и т.п.) — не публикуйте их целиком.
+- `verify` fails on HTTPS — check DNS (A/AAAA), TCP 443 to the server and that
+  no third-party TLS proxy sits in front of Caddy; wait for certificate issuance.
+- `up` refuses because of TOTP — check `secrets/` (0700) and
+  `secrets/owner_totp` (10001:10001, 0400) per [AUTH.md](AUTH.md).
+- The compute profile does not start — `runsc` is not registered in Docker (step 3);
+  this is a deliberate refusal, not a bug.
+- Diagnostics without leaking secrets: `sudo ./cloud.sh ps`, logs of individual
+  services (`docker compose logs api`, etc.) — do not publish them in full.

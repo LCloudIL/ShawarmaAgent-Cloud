@@ -21,21 +21,21 @@ try {
   await p.goto("https://" + process.env.DOMAIN);
   await p.locator("input[name=password]").fill(process.env.APP_PASSWORD);
   await p.locator("input[name=code]").fill(process.env.TEST_OTP);
-  await text("Войти").click();
-  await p.locator('button[aria-label="Документы чата"]').click();
+  await text("Sign in").click();
+  await p.locator('button[aria-label="Chat documents"]').click();
   await p.locator(".attach input[type=file]").setInputFiles({
     name: "note.txt",
     mimeType: "text/plain",
     buffer: Buffer.from("sample-line"),
   });
-  await text("Прикрепить к сообщению").click();
-  await label("Задание").fill("Подготовь сводку");
-  await label("Отправить").click();
-  await label("Экспорт ответа").click();
+  await text("Attach to message").click();
+  await label("Task").fill("Prepare a summary");
+  await label("Send").click();
+  await label("Export reply").click();
   console.log("PASS: document attached and processed");
   const dialog = p.locator(".reply-export");
   await p.evaluate(()=>{const insert=document.body.append.bind(document.body);document.body.append=(...nodes)=>{insert(...nodes);for(const node of nodes){if(node instanceof HTMLIFrameElement && node.className==='reply-print-frame') node.contentWindow.print=()=>{window.testPrint=node.contentDocument.documentElement.outerHTML;};}}});
-  await dialog.locator('button').filter({hasText:'Печать / PDF'}).click();
-  const html=await p.evaluate(()=>window.testPrint);assert.ok(html.includes('Кофе')&&html.includes('425')&&html.includes('<table>')&&!html.includes('Подготовь сводку')&&!html.includes('sample-line'));
+  await dialog.locator('button').filter({hasText:'Print / PDF'}).click();
+  const html=await p.evaluate(()=>window.testPrint);assert.ok(html.includes('Coffee')&&html.includes('425')&&html.includes('<table>')&&!html.includes('Prepare a summary')&&!html.includes('sample-line'));
   await p.setContent(html);const result=await p.pdf({format:'A4',printBackground:true});assert.equal(result.subarray(0,4).toString(),'%PDF');console.log('PASS: isolated print document, heading and table, no user prompt or attachment, rendered PDF',result.length,'bytes');
 }finally {await b.close();await rm(tmp,{recursive:true,force:true})}

@@ -137,7 +137,7 @@ def install(app, db, owner):
         cid = uuid4().hex
         with db.begin() as c:
             if not _q(c, "SELECT 1 FROM chats WHERE id=:c", c=data.chat_id).scalar():
-                raise HTTPException(404, "Чат не найден")
+                raise HTTPException(404, "Chat not found")
             _q(
                 c,
                 """INSERT INTO ask_cards(id,chat_id,job_id,question,options_json,multi_select,allow_custom)
@@ -158,7 +158,7 @@ def install(app, db, owner):
         with db.begin() as c:
             row = _q(c, "SELECT * FROM ask_cards WHERE id=:id FOR UPDATE", id=card_id).first()
             if not row:
-                raise HTTPException(404, "Карточка вопроса не найдена")
+                raise HTTPException(404, "Question card not found")
             _q(
                 c,
                 "UPDATE ask_cards SET answer=:a, status='answered' WHERE id=:id",

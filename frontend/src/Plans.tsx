@@ -21,7 +21,7 @@ export default function Plans({ choose }: { choose: (id: string) => void }) {
       set(items);
       if (items.find((p) => p.id === "chatgpt")?.connected) show("");
     } catch {
-      report("Не удалось обновить статус подписок.");
+      report("Could not refresh the subscription status.");
     }
   }
   useEffect(() => {
@@ -40,7 +40,7 @@ export default function Plans({ choose }: { choose: (id: string) => void }) {
     if (busy) return;
     if (
       which === "logout" &&
-      !confirm("Отключить этот аккаунт для всех чатов и расписаний?")
+      !confirm("Disconnect this account for all chats and schedules?")
     )
       return;
     report("");
@@ -59,12 +59,12 @@ export default function Plans({ choose }: { choose: (id: string) => void }) {
       else {
         if (d.revoked === false)
           report(
-            "Локальный вход завершён. Подтвердить отзыв разрешения не удалось. Отключите приложение в настройках ChatGPT.",
+            "Local sign-out complete. Revoking the permission could not be confirmed. Disconnect the app in ChatGPT settings.",
           );
         await refresh();
       }
     } catch (e) {
-      report(e instanceof Error ? e.message : "Ошибка подключения");
+      report(e instanceof Error ? e.message : "Connection error");
     } finally {
       lock(false);
     }
@@ -72,14 +72,14 @@ export default function Plans({ choose }: { choose: (id: string) => void }) {
   return (
     <section className="mp-plans">
       <div className="mp-actions">
-        <strong>Подписки</strong>
+        <strong>Subscriptions</strong>
         <button type="button" onClick={() => void refresh()}>
-          Обновить
+          Refresh
         </button>
       </div>
       <p>
-        Подключения владельца общие для установки. Выбор модели — отдельно для
-        каждого чата. Только текст. Действуют квоты и условия тарифа провайдера.
+        The owner's connections are shared across the installation. Model selection is separate for
+        each chat. Text only. Provider quotas and plan terms apply.
       </p>
       {accounts.map((a) => (
         <div key={a.id} className="planrow">
@@ -87,22 +87,22 @@ export default function Plans({ choose }: { choose: (id: string) => void }) {
             <strong>{a.label}</strong>
             <p>
               {!a.enabled
-                ? "Модуль не включён на сервере"
+                ? "Module not enabled on the server"
                 : !a.available
-                  ? "Нет связи с модулем"
+                  ? "No connection to the module"
                   : a.connected
-                    ? "Подключено"
-                    : "Вход не выполнен"}
+                    ? "Connected"
+                    : "Not signed in"}
             </p>
           </div>
           {a.connected && (
             <>
               <button type="button" onClick={() => choose(a.id)}>
-                Создать профиль
+                Create profile
               </button>
               {a.id === "chatgpt" && (
                 <button disabled={busy} onClick={() => auth(a.id, "models")}>
-                  Мои модели
+                  My models
                 </button>
               )}
               <button
@@ -110,28 +110,28 @@ export default function Plans({ choose }: { choose: (id: string) => void }) {
                 disabled={busy}
                 onClick={() => auth(a.id, "logout")}
               >
-                Выйти
+                Sign out
               </button>
             </>
           )}
           {a.id === "chatgpt" && a.available && !a.connected && (
             <>
               <small>
-                Первое подключение — с компьютера, на котором настроен локальный
-                возврат 127.0.0.1:1455 по инструкции SUBSCRIPTIONS.md.
+                The first connection is from a computer where the local
+                callback 127.0.0.1:1455 is configured per the SUBSCRIPTIONS.md instructions.
               </small>
               <button
                 type="button"
                 disabled={busy || !!prompt}
                 onClick={() => auth("chatgpt", "login")}
               >
-                Подготовить вход
+                Prepare sign-in
               </button>
             </>
           )}
           {a.id === "copilot" && a.available && !a.connected && (
             <small>
-              Войдите через официальный Copilot CLI в контейнере. Инструкция:
+              Sign in via the official Copilot CLI in the container. Instructions:
               SUBSCRIPTIONS.md
             </small>
           )}
@@ -143,12 +143,12 @@ export default function Plans({ choose }: { choose: (id: string) => void }) {
             Continue with ChatGPT ↗
           </a>
           <button type="button" onClick={() => show("")}>
-            Закрыть
+            Close
           </button>
         </div>
       )}
       {models.length > 0 && (
-        <p>Доступные ID для профиля: {models.join(" · ")}</p>
+        <p>Available IDs for the profile: {models.join(" · ")}</p>
       )}
       {problem && <p role="alert">{problem}</p>}
     </section>

@@ -2,7 +2,7 @@
 - PATCH /api/providers/{pid}/model preserves base_url & settings (never clobbers custom endpoints)
 - openrouter/xai/kimi default URLs never fall back to api.openai.com
 - AI_STREAM=1 gracefully falls back when stream_options is rejected (400/422) or upstream returns JSON/incomplete SSE
-- ProviderError surfaces cleanly instead of generic 'Не удалось получить ответ'
+- ProviderError surfaces cleanly instead of generic 'Failed to get a response'
 """
 
 from __future__ import annotations
@@ -116,8 +116,8 @@ def test_stream_options_400_falls_back_to_clean_stream_and_handles_missing_done(
             200,
             lines=[
                 "data: ",
-                'data: {"choices":[{"delta":{"content":"Привет, "}}]}',
-                'data: {"choices":[{"delta":{"content":"бро!"},"finish_reason":"stop"}]}',
+                'data: {"choices":[{"delta":{"content":"Hello, "}}]}',
+                'data: {"choices":[{"delta":{"content":"bro!"},"finish_reason":"stop"}]}',
             ],
         )
 
@@ -138,7 +138,7 @@ def test_stream_options_400_falls_back_to_clean_stream_and_handles_missing_done(
         progress=chunks.append,
         retries=False,
     )
-    assert str(reply) == "Привет, бро!"
+    assert str(reply) == "Hello, bro!"
     assert len(stream_calls) == 2
     assert "stream_options" in stream_calls[0]
     assert "stream_options" not in stream_calls[1]

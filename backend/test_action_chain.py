@@ -64,19 +64,19 @@ class ActionCase(unittest.TestCase):
         self.action("allow", 409, proposal_id=pid, consent=True)
         self.assertIsNone(self.pending())
         self.action("resume")
-        self.answer("Текст вместо команды")
+        self.answer("Text instead of a command")
         self.assertEqual(self.state()["status"], "running")
 
     def test_single_claim_and_immutable_inputs(self):
         doc = self.ui.post(
-            "/api/drive/a/files", json=dict(name="scan.txt", text="Исходник")
+            "/api/drive/a/files", json=dict(name="scan.txt", text="Source")
         ).json()
         self.submit(files=[doc["id"]])
         self.cmd["inputs"] = ["doc1.txt"]
         self.answer(json.dumps(self.cmd))
         self.ui.put(
             "/api/drive/a/files/" + doc["id"],
-            json=dict(text="изменение", rev=doc["rev"]),
+            json=dict(text="change", rev=doc["rev"]),
         )
         m = self.state()
         body = dict(
@@ -98,7 +98,7 @@ class ActionCase(unittest.TestCase):
             self.assertEqual(p["code"], "print(42)")
             self.assertEqual(list(p["inputs"]), ["doc1.txt"])
             self.assertEqual(
-                base64.b64decode(p["inputs"]["doc1.txt"]).decode(), "Исходник"
+                base64.b64decode(p["inputs"]["doc1.txt"]).decode(), "Source"
             )
             self.assertEqual(p["outputs"], ["report.txt"])
             return {"exit": 0, "output": "42", "files": {"report.txt": "NDI="}}
@@ -111,7 +111,7 @@ class ActionCase(unittest.TestCase):
             ex.assert_called_once()
             ai.assert_not_called()
         self.assertEqual(self.state()["runs"][0]["status"], "done")
-        self.assertIn("42", self.answer("Итог"))
+        self.assertIn("42", self.answer("Result"))
         self.assertEqual(self.state()["calls"], 3)
         self.assertEqual(self.ui.get("/api/lab/a").json()["files"], {})
 
@@ -133,7 +133,7 @@ class ActionCase(unittest.TestCase):
             ex.assert_not_called()
         self.assertEqual(self.state()["status"], "failed")
         self.action("retry")
-        self.answer("Новый шаг")
+        self.answer("New step")
         self.assertEqual(len(self.state()["runs"]), 1)
 
     def test_disabled_scope(self):

@@ -1,53 +1,53 @@
-# Миссии · интерфейс владельца
+# Missions · owner UI
 
-Из поля чата с обычным текстом длиной до 4 000 символов без вложений и расписания нажмите **«Открыть как миссию»**. Для нового диалога создаётся пустой чат. Исходный черновик сохраняется до создания миссии. Выбрать документы можно внутри неё. Альтернатива: в существующем чате откройте «Миссии». Список сверху переключает между задачами этого чата. Если есть незавершённая миссия, панель сначала показывает её. Для нового запуска нажмите «+» или выберите «Новая миссия».
+From the chat field with plain text up to 4,000 characters, no attachments, and no schedule, click **"Open as mission"**. For a new conversation, an empty chat is created. The original draft is kept until the mission is created. Documents can be chosen inside it. Alternative: in an existing chat, open "Missions". The list at the top switches between this chat's tasks. If there is an unfinished mission, the panel shows it first. For a new run, click "+" or choose "New mission".
 
-1. Опишите цель (до 4000 знаков). При необходимости отметьте до трёх документов из «Файлов». Исходники доступны только для чтения. По умолчанию миссия текстовая. Если нужны Linux или публичный браузер, отметьте их при создании. Выбор инструмента разрешает модели **предложить** действие, но не запустить его.
-2. Проверьте закрепляемую модель и разрешите передачу данных и расходы. На миссию приходится **1 запрос на план, до 6 на рабочие шаги, максимум 1 на корректировку**. Общий предел — **10 запросов с учётом ручных повторов**, не 10 повторов. Денежная стоимость зависит от провайдера. Изменение выбора документов, инструментов или модели сбрасывает согласие.
-3. Нажмите «Запустить миссию». Сначала модель предложит план. Проверьте порядок, поправьте текст, добавьте, поднимите, опустите или удалите шаги. В плане должно быть 1–6 шагов по 1–800 знаков; последний шаг формирует итог. Работу запускает «Утвердить план».
-4. Под индикатором виден текущий шаг. У завершённых шагов раскройте «Снимок шага» для чтения ответа. Их тексты и порядок менять нельзя. Для готовой миссии панель показывает новый Markdown-файл из раздела «Файлы».
+1. Describe the goal (up to 4000 characters). If needed, select up to three documents from "Files". The sources are read-only. By default, the mission is text-only. If Linux or the public browser is needed, select them at creation. Selecting a tool allows the model to **propose** an action, but not to run it.
+2. Check the pinned model and allow data transfer and spending. A mission gets **1 request for the plan, up to 6 for work steps, and at most 1 for adjustment**. The overall limit is **10 requests including manual retries**, not 10 retries. The monetary cost depends on the provider. Changing the document, tool, or model selection resets consent.
+3. Click "Start mission". First the model proposes a plan. Check the order, edit the text, and add, move up, move down, or delete steps. The plan must have 1–6 steps of 1–800 characters each; the last step produces the final result. "Approve plan" starts the work.
+4. The current step is visible under the indicator. For completed steps, expand "Step N snapshot" to read the reply. Their texts and order cannot be changed. For a finished mission, the panel shows the new Markdown file from the "Files" section.
 
-## Как проверить и разрешить действие
+## How to review and allow an action
 
-На каждом из шагов 1–5 модель может запросить один выбранный инструмент. Последний шаг, даже в коротком плане, всегда формирует итог без инструментов. Недоступные на сервере инструменты нельзя выбрать.
+At each of steps 1–5, the model may request one selected tool. The last step, even in a short plan, always produces the final result without tools. Tools unavailable on the server cannot be selected.
 
-Предложение действует 15 минут, в том числе при ожидании в очереди. При истечении срока, смене профиля или отключении инструмента сервер не выполнит устаревший запуск.
+A proposal is valid for 15 minutes, including while waiting in the queue. If it expires, the profile changes, or the tool is disabled, the server will not perform the stale run.
 
-При статусе **«Нужно разрешение»** (`tool_review`) проверьте предложение и местное время окончания его действия. Карточка показывает неизменяемые данные, а не редактор:
+At the **"Permission needed"** status (`tool_review`), check the proposal and the local time when it expires. The card shows immutable data, not an editor:
 
-- **Linux** — язык, весь код, имена входных и выходных файлов. На вход передаются только перечисленные копии для чтения: `doc1.txt`, `doc2.txt` и т. д. — первые 8 000 знаков предпросмотра каждого выбранного документа; `step1.txt`, `step2.txt` и т. д. — первые 6 000 знаков предыдущих результатов. Доступа ко всему диску нет. До 8 секунд, без сети и автосинхронизации. Код, вывод и доступные выходные файлы смотрите в «Студия → Лаборатория → Журнал» этого чата.
-- **Публичный браузер** — начальный URL и действия по порядку: команда, селектор и значение (`""` — пустая строка). Доступны только разрешённые публичные сайты. Сайт видит запросы. Не разрешайте действия, передающие секреты, личные или платёжные данные. Для ручного старта отметьте «Начать с паузы» (по умолчанию выключено). После запуска откройте «Смотреть браузер» и выберите «Вернуть агенту» в течение 90 секунд.
+- **Linux** — the language, all the code, and the input and output file names. Only the listed read-only copies are passed as input: `doc1.txt`, `doc2.txt`, etc. — the first 8,000 characters of each selected document's preview; `step1.txt`, `step2.txt`, etc. — the first 6,000 characters of previous results. There is no access to the whole disk. Up to 8 seconds, no network, no auto-sync. See the code, output, and available output files in "Studio → Lab → Log" for this chat.
+- **Public browser** — the starting URL and the actions in order: command, selector, and value (`""` is an empty string). Only allowed public sites are available. The site sees the requests. Do not allow actions that transmit secrets, personal data, or payment data. For a manual start, check "Start paused" (off by default). After launch, open "Watch browser" and choose "Return to agent" within 90 seconds.
 
-**Первые 6 000 знаков вывода получит модель при следующем запросе.** Для одного запуска отметьте согласие и нажмите «Разрешить один раз». Для каждого следующего предложения требуется новое согласие. Просроченное предложение разрешить нельзя. «Отклонить» ставит миссию на паузу без выполнения действия. Чтобы изменить задание, отклоните предложение и скорректируйте план, если корректировка ещё доступна.
+**The model receives the first 6,000 characters of output on the next request.** For a single run, check the consent box and click "Allow once". Each subsequent proposal requires new consent. An expired proposal cannot be allowed. "Reject" pauses the mission without performing the action. To change the task, reject the proposal and adjust the plan, if adjustment is still available.
 
-При статусе **«Инструмент в работе»** (`tool_running`) и после завершения смотрите «Запуски инструментов». «Смотреть браузер» открывает существующий запуск или его сохранённые кадры, а не новую страницу на сайте. Закрытие просмотра не закрывает Студию и не останавливает сценарий. Во время проверки и выполнения можно остановить саму миссию.
+At the **"Tool running"** status (`tool_running`) and after completion, see "Tool runs". "Watch browser" opens the existing run or its saved frames, not a new page on the site. Closing the viewer does not close Studio and does not stop the scenario. During review and execution, the mission itself can be stopped.
 
-## Управление
+## Controls
 
-- **Пауза** отменяет ожидающий шаг или отбрасывает ответ на уже отправленный запрос. Провайдер может взять плату. **Продолжить** снова запускает незавершённый шаг.
-- **Скорректировать с моделью** доступно на проверке или на паузе, один раз на миссию. Опишите пожелание (1–800 знаков). Модель работает с серверным планом: несохранённые ручные правки не передаются. После корректировки проверьте план перед утверждением.
-- **Повторить** доступно после ошибки, пока остаются запросы. После сбоя инструмента повтор шага запрашивает новое решение модели, а не перезапускает инструмент. **Остановить → Да, остановить** завершает миссию без возможности продолжить. Отмена не отзывает уже отправленные запросы и не отменяет выполненные действия.
-- На видимой странице данные обновляются каждые 2 секунды при планировании, работе, проверке действия и запуске инструмента, иначе каждые 10 секунд. Есть ручное обновление. При конфликте версий (HTTP 409) панель запрашивает состояние заново и не повторяет команду. Если версия изменилась, скопируйте нужный текст из «Ваш черновик», затем нажмите «Сбросить черновик» и перенесите изменения в актуальный план. Черновики хранятся только в памяти открытой панели. При обрыве связи проверьте список перед повторным запуском.
+- **Pause** cancels the pending step or discards the reply to a request already sent. The provider may charge for it. **Resume** restarts the unfinished step.
+- **Adjust with the model** is available during review or while paused, once per mission. Describe your wish (1–800 characters). The model works with the server-side plan: unsaved manual edits are not passed to it. After adjustment, check the plan before approving it.
+- **Retry** is available after an error while requests remain. After a tool failure, retrying the step requests a new model decision rather than restarting the tool. **Stop → Yes, stop** ends the mission with no way to resume. Cancellation does not recall requests already sent and does not undo actions already performed.
+- On a visible page, data refreshes every 2 seconds during planning, work, action review, and tool execution, otherwise every 10 seconds. Manual refresh is available. On a version conflict (HTTP 409), the panel re-requests the state and does not repeat the command. If the version has changed, copy the text you need from "Your draft", then click "Reset draft" and transfer the changes into the current plan. Drafts are stored only in the open panel's memory. If the connection drops, check the list before launching again.
 
-## Проверка интерфейса
+## UI verification
 
-`frontend/src/Missions.tsx` экспортирует компонент по умолчанию с параметром `chatId: string`. Селекторы Playwright — `getByTestId('missions')` для панели и `getByTestId('mission-' + имя)` для остальных элементов:
+`frontend/src/Missions.tsx` default-exports a component with a `chatId: string` parameter. Playwright selectors are `getByTestId('missions')` for the panel and `getByTestId('mission-' + name)` for the other elements:
 
-- `select` (пустое значение — новая миссия), `goal`, `file` (группа), `linux`, `browser`, `consent`, `launch`;
-- `action-consent`, `allow`, `deny`, `guide` (только браузер), `watch` (по кнопке на каждый браузерный запуск);
-- `status` (также `.msnView[data-status="review"]` и другие статусы API), `step` (только редактируемые), `add`, `approve`; стрелки и удаление — `getByLabel('Поднять шаг 2')`, `Опустить шаг 1`, `Удалить шаг 2`;
-- `current`, `snapshot` (раскрыть вложенный `summary`), `pause`, `resume`, `retry`, `cancel`, `confirm`;
-- `adjust-toggle`, `feedback`, `adjust`, `output`. Кнопка обновления имеет имя «Обновить миссии».
+- `select` (empty value means a new mission), `goal`, `file` (group), `linux`, `browser`, `consent`, `launch`;
+- `action-consent`, `allow`, `deny`, `guide` (browser only), `watch` (one button per browser run);
+- `status` (also `.msnView[data-status="review"]` and other API statuses), `step` (editable ones only), `add`, `approve`; arrows and deletion are `getByLabel('Move step 2 up')`, `Move step 1 down`, `Delete step 2`;
+- `current`, `snapshot` (expand the nested `summary`), `pause`, `resume`, `retry`, `cancel`, `confirm`;
+- `adjust-toggle`, `feedback`, `adjust`, `output`. The refresh button is named "Refresh missions".
 
 
-## Лимиты и снимки
+## Limits and snapshots
 
-До пяти открытых миссий на чат. Каждому вызову передаётся цель, до 8 000 знаков на выбранный снимок и при наличии до 6 000 знаков каждого предыдущего результата. Документы фиксируются при создании. Редактирование и удаление исходных файлов не удаляет снимки. Без явного выбора инструментов выполнение остаётся текстовым. После исчерпания квоты файлов результат остаётся в снимке. Прерванная корректировка не отправляется второй раз: «Повторить» возвращает к проверке прежнего плана.
+Up to five open missions per chat. Each call receives the goal, up to 8,000 characters per selected snapshot, and, if present, up to 6,000 characters of each previous result. Documents are fixed at creation. Editing or deleting the source files does not delete the snapshots. Without explicit tool selection, execution stays text-only. After the file quota is exhausted, the result remains in the snapshot. An interrupted adjustment is not sent a second time: "Retry" returns to reviewing the previous plan.
 
-## Передача между шагами
+## Hand-off between steps
 
-Одна миссия не равна одной долгоживущей оболочке. Для каждого промежуточного шага модель может вернуть текст либо одно структурированное предложение. Следующий шаг получает только текстовый результат и ранее разрешённые материалы. Встроенные предложения Linux поддерживают Shell, Python и Node.js. Это отдельные запуски в профиле `compute.yaml` на gVisor, не команды хостовой Ubuntu. Копии в `/work` можно изменять внутри задания, но изменения исходных документов не записываются. Файлы-результаты (до четырёх) находятся в журнале лаборатории, не передаются автоматически во внешнюю модель. Код на выполнение не становится новым заданием, если он встретился в тексте сайта или в загруженном файле.
+One mission is not one long-lived shell. For each intermediate step, the model may return text or one structured proposal. The next step receives only the text result and previously allowed materials. Built-in Linux proposals support Shell, Python, and Node.js. These are separate runs in the `compute.yaml` profile on gVisor, not host Ubuntu commands. Copies in `/work` can be modified inside the task, but changes to the source documents are not written back. Result files (up to four) are in the lab log and are not automatically passed to the external model. Code to execute does not become a new task if it appeared in site text or in an uploaded file.
 
-Для браузера — до 12 действий на предложение: переход на указанный URL, щелчок, ожидание элемента, прокрутка, извлечение текста, снимок, возврат и вкладки. Каждый новый запуск начинает отдельный временный контекст. Внутри запуска «Смотреть браузер» позволяет взять и вернуть управление той же вкладкой. Ввод паролей, платежи, действия с личными сессиями и автоматическая отправка форм не входят в этот режим. Проверьте публичный URL, параметры и весь сценарий: удалённые сайты видят запросы.
+For the browser, up to 12 actions per proposal: navigate to the specified URL, click, wait for an element, scroll, extract text, snapshot, back, and tabs. Each new run starts a separate temporary context. Within a run, "Watch browser" lets you take and return control of the same tab. Entering passwords, payments, actions with personal sessions, and automatic form submission are not part of this mode. Check the public URL, parameters, and the whole scenario: remote sites see the requests.
 
-Если пользователь отклонил действие, истёк срок карточки либо произошёл сбой, повторное обращение к инструменту без нового разрешения не выполняется. При восстановлении из штатного резервного архива старые разрешения на ожидании аннулируются. Уже отправленный сетевой запрос не отзывается отменой.
+If the user rejected the action, the card expired, or a failure occurred, the tool is not called again without new approval. When restoring from a standard backup archive, old pending approvals are invalidated. A network request already sent is not recalled by cancellation.

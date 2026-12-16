@@ -29,7 +29,7 @@ function filename(title: string) {
     .replace(/\s+/g, " ")
     .trim();
   return (
-    "Ответ" +
+    "Reply" +
     (name ? " — " + Array.from(name).slice(0, 48).join("").trimEnd() : "")
   );
 }
@@ -134,7 +134,7 @@ function parseReply(text: string) {
       tables: [],
       cells: 0,
       warning:
-        "Не удалось разобрать ответ или превышен лимит размера. Сохраните исходный Markdown.",
+        "Failed to parse the reply or the size limit was exceeded. Save the original Markdown.",
     };
   }
 }
@@ -157,7 +157,7 @@ async function xlsx(tables: Grid[]) {
   const { default: ExcelJS } = await import("exceljs");
   const book = new ExcelJS.Workbook();
   tables.forEach((rows, i) => {
-    const sheet = book.addWorksheet(`Таблица ${i + 1}`, {
+    const sheet = book.addWorksheet(`Table ${i + 1}`, {
       views: [{ state: "frozen", ySplit: 1 }],
     });
     // Use only string cells, never formula objects or hyperlinks.
@@ -249,12 +249,12 @@ async function docx(blocks: Block[]) {
   });
   return Packer.toBlob(
     new Document({
-      title: "Ответ ShawarmaAgent",
+      title: "ShawarmaAgent reply",
       creator: "ShawarmaAgent",
       styles: {
         default: {
           document: {
-            run: { language: { value: "ru-RU" }, font: "Arial", size: 23 },
+            run: { language: { value: "en-US" }, font: "Arial", size: 23 },
           },
         },
       },
@@ -266,7 +266,7 @@ async function docx(blocks: Block[]) {
 // Print an isolated document, not the chat, even when printing without background styles.
 function printAnswer(blocks: Block[], title: string) {
   const frame = document.createElement("iframe");
-  frame.title = "Печать ответа";
+  frame.title = "Print reply";
   frame.className = "reply-print-frame";
   document.body.append(frame);
   const cleanup = () => frame.remove();
@@ -274,7 +274,7 @@ function printAnswer(blocks: Block[], title: string) {
     const doc = frame.contentDocument;
     const win = frame.contentWindow;
     if (!doc || !win || !win.print) throw Error();
-    doc.documentElement.lang = "ru";
+    doc.documentElement.lang = "en";
     doc.title = title;
     const css = doc.createElement("style");
     css.textContent = `body{font:12pt/1.45 sans-serif;overflow-wrap:anywhere;color:#201d1a} p,pre,h1,h2,h3,h4,h5,h6{white-space:pre-wrap} h1,h2,h3,h4,h5,h6{break-after:avoid} table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:10pt} th,td{border:1px solid #999;padding:4pt;text-align:left;vertical-align:top} tr{break-inside:avoid}`;
@@ -333,7 +333,7 @@ function ExportPanel({
   const [archived, mark] = useState("");
   async function archive() {
     if (!file || archived || busy) return;
-    mark("Сохранение…");
+    mark("Saving…");
     setError("");
     try {
       const data = new FormData();
@@ -347,13 +347,13 @@ function ExportPanel({
         throw Error(
           typeof err.detail === "string"
             ? err.detail
-            : "Проверьте размер и формат файла.",
+            : "Check the file size and format.",
         );
       }
-      mark("Сохранено в файлах чата");
+      mark("Saved to chat files");
     } catch (e) {
       mark("");
-      setError(e instanceof Error ? e.message : "Ошибка сохранения");
+      setError(e instanceof Error ? e.message : "Save error");
     }
   }
   const stem = filename(title);
@@ -379,7 +379,7 @@ function ExportPanel({
         (cells > 5000 || tables.some((t) => t[0].length > 63))
       ) {
         setError(
-          "Для Word таблицы слишком большие. Выберите XLSX или Markdown.",
+          "The tables are too large for Word. Choose XLSX or Markdown.",
         );
         return;
       }
@@ -387,7 +387,7 @@ function ExportPanel({
         kind === "xlsx" &&
         tables.some((t) => t.some((r) => r.some((v) => v.length > 32767)))
       ) {
-        setError("В ячейке больше 32 767 символов. Сохраните таблицу в CSV.");
+        setError("A cell has more than 32,767 characters. Save the table as CSV.");
         return;
       }
       let blob: Blob;
@@ -419,7 +419,7 @@ function ExportPanel({
       if (!dialog.current?.open) return;
       const name =
         stem +
-        (kind === "csv" ? ` — таблица ${selected + 1}` : "") +
+        (kind === "csv" ? ` — table ${selected + 1}` : "") +
         "." +
         kind;
       const url = URL.createObjectURL(blob);
@@ -433,8 +433,8 @@ function ExportPanel({
     } catch {
       setError(
         kind === "pdf"
-          ? "Печать недоступна. Попробуйте другой браузер."
-          : "Не удалось создать файл. Повторите попытку или выберите другой формат.",
+          ? "Printing is unavailable. Try another browser."
+          : "Failed to create the file. Try again or choose another format.",
       );
     } finally {
       setBusy(null);
@@ -474,39 +474,39 @@ function ExportPanel({
     >
       <div className="reply-export-body">
         <div className="reply-export-head">
-          <h2 id={id}>Экспорт ответа</h2>
+          <h2 id={id}>Export reply</h2>
           <button
             type="button"
-            aria-label="Закрыть"
+            aria-label="Close"
             onClick={() => dialog.current?.close()}
           >
             <X />
           </button>
         </div>
-        <p>Только этот ответ. Файл создаётся на устройстве.</p>
+        <p>Only this reply. The file is created on your device.</p>
         <div className="reply-export-options">
-          {option("md", FileCode2, "Markdown", "Исходник .md")}
-          {option("txt", FileText, "TXT", "Простой текст", !blocks.length)}
-          {option("docx", FileType2, "Word", "Документ .docx", !blocks.length)}
+          {option("md", FileCode2, "Markdown", "Source .md")}
+          {option("txt", FileText, "TXT", "Plain text", !blocks.length)}
+          {option("docx", FileType2, "Word", "Document .docx", !blocks.length)}
           {option(
             "pdf",
             Printer,
-            "Печать / PDF",
-            "Выберите «Сохранить как PDF»",
+            "Print / PDF",
+            'Choose "Save as PDF"',
             !blocks.length,
           )}
         </div>
-        <h3>Таблицы{tables.length ? ` · ${tables.length}` : ""}</h3>
+        <h3>Tables{tables.length ? ` · ${tables.length}` : ""}</h3>
         {!tables.length ? (
           <p>
             {warning ||
-              "Для CSV и XLSX нужна таблица Markdown. В этом ответе её нет."}
+              "CSV and XLSX need a Markdown table. This reply has none."}
           </p>
         ) : (
           <>
             {tables.length > 1 && (
               <label>
-                Таблица для CSV
+                Table for CSV
                 <select
                   value={selected}
                   disabled={!!busy}
@@ -521,24 +521,24 @@ function ExportPanel({
               </label>
             )}
             <div className="reply-export-options">
-              {option("csv", Table2, "CSV", `Таблица ${selected + 1} · UTF-8`)}
+              {option("csv", Table2, "CSV", `Table ${selected + 1} · UTF-8`)}
               {option(
                 "xlsx",
                 Sheet,
                 "Excel · XLSX",
-                tables.length === 1 ? "Один лист" : "Все таблицы по листам",
+                tables.length === 1 ? "One sheet" : "All tables, one sheet each",
               )}
             </div>
           </>
         )}
         <div role="status">
           {busy
-            ? `Готовим ${busy.toUpperCase()}…`
+            ? `Preparing ${busy.toUpperCase()}…`
             : file && (
                 <>
-                  Файл готов.{" "}
+                  File ready.{" "}
                   <a href={file.url} download={file.name}>
-                    Скачать «{file.name}» ещё раз
+                    Download "{file.name}" again
                   </a>
                 </>
               )}
@@ -549,7 +549,7 @@ function ExportPanel({
             disabled={!!archived || !!busy}
             onClick={() => void archive()}
           >
-            {archived || "Сохранить в файлы чата"}
+            {archived || "Save to chat files"}
           </button>
         )}
         {error && <div role="alert">{error}</div>}
@@ -565,8 +565,8 @@ export default function ExportReply({ text, title, chatId }: Props) {
       <button
         type="button"
         className="reply-export-open"
-        title="Экспорт ответа"
-        aria-label="Экспорт ответа"
+        title="Export reply"
+        aria-label="Export reply"
         aria-haspopup="dialog"
         disabled={!text.trim()}
         onClick={() => setOpen(true)}

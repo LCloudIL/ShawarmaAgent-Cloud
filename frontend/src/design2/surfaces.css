@@ -576,7 +576,7 @@ dialog:is(.work-desk, .studio.attach, .watch, .reply-export)[open],
     .msnStop,
     .vault-test-err,
     [role="alert"],
-    button[aria-label^="Удалить"]
+    button[aria-label^="Delete"]
   ),
 .ios-pill.red,
 .ios-badge.red,
@@ -586,7 +586,7 @@ dialog:is(.work-desk, .studio.attach, .watch, .reply-export)[open],
   color: var(--danger, var(--ios-red, #c63945));
 }
 :is(.work-page, .ios-sheet)
-  :is(.danger, .msnStop, button[aria-label^="Удалить"]) {
+  :is(.danger, .msnStop, button[aria-label^="Delete"]) {
   background: var(--panel);
 }
 .ios-pill.accent,
@@ -1028,7 +1028,7 @@ dialog:is(.work-desk, .studio.attach, .watch, .reply-export)[open],
   background: #161a22;
   color: #f4f6fa;
 }
-.lab textarea[aria-label="Текст или код"],
+.lab textarea[aria-label="Text or code"],
 .drive textarea {
   min-height: 34dvh;
 }

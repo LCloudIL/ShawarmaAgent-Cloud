@@ -141,7 +141,7 @@ class NotificationsTest(unittest.TestCase):
         self.conn.assert_called_once_with("api.telegram.org", timeout=5)
         self.assertEqual(
             json.loads(self.conn.return_value.request.call_args.kwargs["body"]),
-            {"chat_id": "1234567", "text": "Задача завершена."},
+            {"chat_id": "1234567", "text": "Job completed."},
         )
         self.client.put(self.path, json=dict(pref, enabled=False))
         self.assertFalse(self.client.get(self.path).json()["telegram"])

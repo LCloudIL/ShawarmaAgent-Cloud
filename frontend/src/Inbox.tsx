@@ -40,20 +40,20 @@ type State = {
   runs: RecordRow[];
 };
 const status: Record<string, string> = {
-  queued: "В очереди",
-  running: "Обработка",
-  done: "Готово",
-  cancelled: "Отменено",
-  failed: "Ошибка",
+  queued: "Queued",
+  running: "Processing",
+  done: "Done",
+  cancelled: "Cancelled",
+  failed: "Error",
 };
 const active = (r: Rule) =>
   !!r.folder && !r.stopped && (r.remaining > 0 || r.busy);
 const mode = (s: string) =>
   s === "local"
-    ? "Извлечение текста"
+    ? "Text extraction"
     : s === "csv"
-      ? "Сводка CSV · Linux"
-      : "Анализ моделью";
+      ? "CSV summary · Linux"
+      : "Model analysis";
 export default function Inbox({
   chatId,
   open,
@@ -68,7 +68,7 @@ export default function Inbox({
     [lang, setLang] = useState("mixed"),
     [engine, change] = useState("local"),
     [goal, write] = useState(
-      "Составь краткое резюме, выпиши даты, суммы и действия. Неизвестные данные пометь явно.",
+      "Write a brief summary; list dates, amounts, and actions. Mark unknown data explicitly.",
     ),
     [error, fail] = useState(""),
     [busy, lock] = useState(false),
@@ -98,7 +98,7 @@ export default function Inbox({
       if (id === seq.current) set(body);
     } catch {
       if (id === seq.current)
-        fail("Не удалось обновить данные. Проверьте подключение.");
+        fail("Could not refresh the data. Check your connection.");
     }
   }
   useEffect(() => {
@@ -116,7 +116,7 @@ export default function Inbox({
     if (
       stop &&
       !confirm(
-        "Остановить правило и отменить его активные задания? Уже отправленные данные отозвать нельзя.",
+        "Stop the rule and cancel its active jobs? Data already sent cannot be recalled.",
       )
     )
       return;
@@ -143,7 +143,7 @@ export default function Inbox({
       consent("");
       await refresh();
     } catch (e) {
-      fail(e instanceof Error ? e.message : "Повторите попытку.");
+      fail(e instanceof Error ? e.message : "Please try again.");
     } finally {
       lock(false);
     }
@@ -153,12 +153,12 @@ export default function Inbox({
       <section>
         <div className="inbFlow">
           <span>
-            <FolderInput /> Папка
+            <FolderInput /> Folder
           </span>
           <ArrowRight />
           <span>
             {agent ? <Bot /> : <ScanText />}
-            {agent ? "Анализ" : csv ? "Linux" : "Текст"}
+            {agent ? "Analysis" : csv ? "Linux" : "Text"}
           </span>
           <ArrowRight />
           <span>
@@ -166,17 +166,17 @@ export default function Inbox({
             {agent ? "MD" : "TXT"}
           </span>
         </div>
-        <h3>Правило для папки</h3>
+        <h3>Folder rule</h3>
         <p>
-          Сервер берёт по одному документу, даже если телефон выключен. Сначала
-          уже добавленные, затем новые или изменённые. Результат сохраняется вне
-          папки, исходник остаётся на месте.
+          The server takes one document at a time, even if the phone is off. First
+          the ones already added, then new or changed ones. The result is saved outside
+          the folder; the source stays in place.
         </p>
         {!state ? (
-          <p>Читаем настройки…</p>
+          <p>Reading settings…</p>
         ) : !available.length ? (
           <button className="primary" onClick={open}>
-            Создать папку в «Файлах»
+            Create a folder in "Files"
           </button>
         ) : (
           <form
@@ -187,36 +187,36 @@ export default function Inbox({
           >
             <fieldset disabled={busy}>
               <label>
-                Откуда брать документы
+                Where to take documents from
                 <select
                   required
                   value={current?.id || ""}
                   onChange={(e) => choose(e.target.value)}
                 >
-                  <option value="">Выберите папку</option>
+                  <option value="">Select a folder</option>
                   {available.map((f) => (
                     <option value={f.id} key={f.id}>
-                      {f.name} · {f.count} шт.
+                      {f.name} · {f.count} items
                     </option>
                   ))}
                 </select>
               </label>
               <div className="inbPair">
                 <label>
-                  Язык сканов
+                  Scan language
                   <select
                     disabled={csv}
                     value={lang}
                     onChange={(e) => setLang(e.target.value)}
                   >
                     <option value="mixed">RU + UK + EN</option>
-                    <option value="ru">Русский</option>
-                    <option value="uk">Українська</option>
+                    <option value="ru">Russian</option>
+                    <option value="uk">Ukrainian</option>
                     <option value="en">English</option>
                   </select>
                 </label>
                 <label>
-                  Лимит попыток
+                  Attempt limit
                   <select value={limit} onChange={(e) => cap(+e.target.value)}>
                     {[1, 2, 3, 5, 10].map((n) => (
                       <option key={n}>{n}</option>
@@ -226,16 +226,16 @@ export default function Inbox({
               </div>
               {csv ? (
                 <small>
-                  Только CSV до 64 КиБ: шапка, 2–64 столбца, до 2 000 строк.
-                  Разделитель — запятая, точка с запятой или табуляция. Для
-                  числовых столбцов: сумма, среднее, минимум, максимум. Другие
-                  файлы пропускаются.
+                  CSV only, up to 64 KiB: header, 2–64 columns, up to 2,000 rows.
+                  The delimiter is a comma, semicolon, or tab. For
+                  numeric columns: sum, mean, minimum, maximum. Other
+                  files are skipped.
                 </small>
               ) : (
                 <small>
-                  PDF: OCR первых 5 страниц. Для остальных документов — до 100
-                  000 знаков из предпросмотра. Ошибки и отмены тоже расходуют
-                  попытку.
+                  PDF: OCR of the first 5 pages. For other documents, up to 100
+                  000 characters from the preview. Errors and cancellations also consume
+                  an attempt.
                 </small>
               )}
               <div className="inbPair inbModes">
@@ -250,17 +250,17 @@ export default function Inbox({
                     }}
                   >
                     {a === "agent"
-                      ? "С моделью"
+                      ? "With a model"
                       : a === "csv"
                         ? "CSV · Linux"
-                        : "Без ИИ"}
+                        : "Without AI"}
                   </button>
                 ))}
               </div>
               {agent ? (
                 <>
                   <label>
-                    Задача для каждого файла
+                    Task for each file
                     <textarea
                       value={goal}
                       required
@@ -279,24 +279,24 @@ export default function Inbox({
                       required
                     />
                     <span>
-                      Разрешаю передавать до 16 000 знаков из каждого документа
-                      этой папки, включая будущие, в{" "}
-                      {state.profile.split(" · ").slice(0, 2).join(" · ")}. До{" "}
-                      {limit * 4} запросов, возможна оплата. Без истории и
-                      памяти чата.
+                      I allow sending up to 16,000 characters from each document in
+                      this folder, including future ones, to{" "}
+                      {state.profile.split(" · ").slice(0, 2).join(" · ")}. Up to{" "}
+                      {limit * 4} requests; charges may apply. Without chat history or
+                      memory.
                     </span>
                   </label>
                 </>
               ) : csv ? (
                 <small>
                   {state.compute
-                    ? "Фиксированная программа Python, без модели и сети. Потребуется работающий runner."
-                    : "Вычисления отключены. Нужен профиль compute с gVisor."}
+                    ? "A fixed Python program, without a model or network. A working runner is required."
+                    : "Compute is disabled. A compute profile with gVisor is required."}
                 </small>
               ) : (
                 <small>
-                  Только ваш сервер. Нет запросов к модели, доступа к терминалу
-                  или внешним сайтам.
+                  Only your server. No model requests, terminal access,
+                  or external sites.
                 </small>
               )}
               <button
@@ -308,7 +308,7 @@ export default function Inbox({
                 }
               >
                 <Play />
-                Включить правило
+                Enable rule
               </button>
             </fieldset>
           </form>
@@ -317,51 +317,51 @@ export default function Inbox({
       </section>
       <section>
         <div className="inbTitle">
-          <h3>Наблюдение</h3>
+          <h3>Monitoring</h3>
           <button
             onClick={() => {
               fail("");
               void refresh();
             }}
-            aria-label="Обновить автопилот"
+            aria-label="Refresh autopilot"
           >
             <RefreshCw />
           </button>
         </div>
-        {!state?.rules.some(active) && <p>Нет активных правил.</p>}
+        {!state?.rules.some(active) && <p>No active rules.</p>}
         {state?.rules.filter(active).map((r) => (
           <div className="inbRow" key={r.id}>
             <strong>
               {state.folders.find((f) => f.id === r.folder)?.name || r.label}
             </strong>
             <small>
-              {mode(r.mode)} · {r.lang} · осталось {r.remaining}
+              {mode(r.mode)} · {r.lang} · {r.remaining} left
             </small>
             {r.goal && <p>{r.goal}</p>}
             {r.mode === "agent" && r.profile !== state.profile && (
               <p role="alert">
-                Смена профиля. Остановите и создайте правило заново.
+                Profile changed. Stop the rule and create it again.
               </p>
             )}
             <button disabled={busy} onClick={() => save(r)}>
               <PauseCircle />
-              Остановить
+              Stop
             </button>
           </div>
         ))}
-        <h3>Последние запуски</h3>
+        <h3>Recent runs</h3>
         {state?.runs.length === 0 && (
-          <p>Здесь появятся результаты, вызовы инструментов и ошибки.</p>
+          <p>Results, tool calls, and errors will appear here.</p>
         )}
         {state?.runs.map((r) => (
           <div className="inbRow" key={r.id}>
             <small>
-              {new Date(r.created_at).toLocaleString("ru-RU")} ·{" "}
+              {new Date(r.created_at).toLocaleString("en-US")} ·{" "}
               {r.phase || status[r.status]}
             </small>
             <strong>{r.source_name}</strong>
             {!!r.tools.length && (
-              <small>Инструменты: {r.tools.join(", ")}</small>
+              <small>Tools: {r.tools.join(", ")}</small>
             )}
             {r.output && (
               <button onClick={open}>
@@ -374,17 +374,17 @@ export default function Inbox({
         ))}
         {state?.rules.some((r) => !active(r)) && (
           <details>
-            <summary>Завершённые правила</summary>
+            <summary>Completed rules</summary>
             {state.rules
               .filter((r) => !active(r))
               .map((r) => (
                 <p key={r.id}>
                   {r.label} · {mode(r.mode)} ·{" "}
                   {r.stopped
-                    ? "остановлено"
+                    ? "stopped"
                     : !r.folder
-                      ? "нет папки"
-                      : "лимит исчерпан"}
+                      ? "no folder"
+                      : "limit exhausted"}
                 </p>
               ))}
           </details>

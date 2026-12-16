@@ -80,23 +80,23 @@ def _is_forbidden_ip(ip) -> bool:
 
 def validate(url):
     if not isinstance(url, str) or len(url) > 2048 or "\\" in url or any(ord(x) < 33 for x in url):
-        raise ValueError("Недопустимые символы в адресе")
+        raise ValueError("Invalid characters in the address")
     u = urlsplit(url)
     if u.scheme != "https":
-        raise ValueError("Разрешён только HTTPS")
+        raise ValueError("Only HTTPS is allowed")
     if u.username is not None or u.password is not None:
-        raise ValueError("Запрещены логин и пароль в URL")
+        raise ValueError("Username and password in the URL are forbidden")
     if u.port not in (None, 443):
-        raise ValueError("Разрешён только стандартный порт 443")
+        raise ValueError("Only the standard port 443 is allowed")
     host = (u.hostname or "").lower()
     if not host:
-        raise ValueError("Некорректный домен")
+        raise ValueError("Invalid domain")
     expected_netlocs = (host, host + ":443", f"[{host}]", f"[{host}]:443")
     if u.netloc.lower() not in expected_netlocs:
-        raise ValueError("Некорректный домен")
+        raise ValueError("Invalid domain")
     own = os.environ.get("DOMAIN", "").strip().lower()
     if own and host == own:
-        raise ValueError("Доступ к собственному домену запрещён")
+        raise ValueError("Access to your own domain is forbidden")
     # Reject private/loopback/metadata IP literals immediately in all modes.
     try:
         ip = ipaddress.ip_address(host)
@@ -104,18 +104,18 @@ def validate(url):
         ip = None
     if ip is not None:
         if _is_forbidden_ip(ip):
-            raise ValueError("Адрес в приватном или служебном диапазоне")
+            raise ValueError("Address in a private or service range")
     elif host in ("localhost", "localhost.localdomain") or host.endswith((".local", ".internal", ".localhost")):
-        raise ValueError("Адрес в приватном или служебном диапазоне")
+        raise ValueError("Address in a private or service range")
     p = policy()
     if p == "off":
-        raise ValueError("Браузер отключён политикой BROWSER_POLICY=off")
+        raise ValueError("Browser is disabled by BROWSER_POLICY=off policy")
     if p == "allowlist":
         if host not in hosts():
-            raise ValueError("Домен вне списка BROWSER_HOSTS")
+            raise ValueError("Domain is not in the BROWSER_HOSTS list")
     else:
         if ip is None and not _DOMAIN_RE.fullmatch(host):
-            raise ValueError("Некорректный публичный домен")
+            raise ValueError("Invalid public domain")
     return host
 
 
@@ -125,7 +125,7 @@ def _check_dns(host: str):
         for a in socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
     ]
     if not ips or any(_is_forbidden_ip(x) for x in ips):
-        raise ValueError("Адрес в приватном или служебном диапазоне")
+        raise ValueError("Address in a private or service range")
     return ips
 
 
@@ -138,7 +138,7 @@ def log_blocked(db, host: str, reason: str, job_id: str = ""):
                 c,
                 "INSERT INTO pilot_blocked(host,reason,job_id) VALUES(:h,:r,:j)",
                 h=(host or "unknown")[:255],
-                r=(reason or "Заблокировано")[:300],
+                r=(reason or "Blocked")[:300],
                 j=(job_id or "")[:64],
             )
             q(
@@ -205,7 +205,7 @@ class Flow(BaseModel):
             ):
                 raise ValueError()
             if not manual and x.action == "fill" and re.search(
-                "password|passwd|пароль", x.selector, re.I
+                "password|passwd|\u043f\u0430\u0440\u043e\u043b\u044c", x.selector, re.I
             ):
                 raise ValueError()
             if x.action == "point" and (
@@ -284,7 +284,7 @@ def save_browser_session(db, name: str, domain: str, state_obj: dict, *, session
     enc = provider_vault.encrypt_secret(raw)
     cookies = state_obj.get("cookies") if isinstance(state_obj, dict) else []
     count = len(cookies) if isinstance(cookies, list) else 0
-    clean_name = (name or domain or "Сессия").strip()[:64]
+    clean_name = (name or domain or "Session").strip()[:64]
     clean_dom = (domain or "").strip()[:120]
     with db.begin() as c:
         if session_id and q(c, "SELECT 1 FROM browser_sessions WHERE id=:id", id=session_id).scalar():
@@ -365,17 +365,17 @@ def install(app, db, owner):
     def api_delete_session(sid: str, auth=Depends(owner)):
         with db.begin() as c:
             if not q(c, "DELETE FROM browser_sessions WHERE id=:id", id=sid).rowcount:
-                raise HTTPException(404, "Сессия не найдена")
+                raise HTTPException(404, "Session not found")
             return {"ok": True}
 
     @app.post("/api/remote")
     def open_live(chat_id: str, data: Live, auth=Depends(owner)):
         if not enabled():
-            raise HTTPException(409, "Режим браузера не включён")
+            raise HTTPException(409, "Browser mode is not enabled")
         try:
             validate(data.url)
         except ValueError:
-            raise HTTPException(422, "Нужен HTTPS-адрес разрешённого сайта")
+            raise HTTPException(422, "An HTTPS address of an allowed site is required")
         with db.begin() as c:
             q(c, "SELECT pg_advisory_xact_lock(171342)")
             if q(
@@ -383,10 +383,10 @@ def install(app, db, owner):
                 "SELECT 1 FROM pilot_live l JOIN jobs j ON j.id=l.job_id WHERE j.status IN ('queued','running')",
             ).first():
                 raise HTTPException(
-                    409, "Уже есть открытое окно. Закройте его или дождитесь окончания."
+                    409, "A window is already open. Close it or wait for it to finish."
                 )
             if not q(c, "SELECT 1 FROM chats WHERE id=:i", i=chat_id).first():
-                raise HTTPException(404, "Чат не найден")
+                raise HTTPException(404, "Chat not found")
             jid = uuid4().hex
             q(
                 c,
@@ -469,7 +469,7 @@ def install(app, db, owner):
                 i=jid,
             ).first()
             if not r or not r.frame or r.frame["step"] != command.step or r.command:
-                raise HTTPException(409, "Страница обновляется")
+                raise HTTPException(409, "Page is refreshing")
             rec = list(r.recording or [])
             if command.next:
                 if command.next.action not in ("extend", "save_session"):
@@ -477,7 +477,7 @@ def install(app, db, owner):
                 try:
                     Flow(name="live", url=r.url, steps=[command.next]).check(manual=True)
                 except ValueError:
-                    raise HTTPException(422, "Проверьте параметры действия")
+                    raise HTTPException(422, "Check the action parameters")
             q(
                 c,
                 "UPDATE pilot_live SET command=CAST(:cmd AS jsonb),recording=CAST(:rec AS jsonb) WHERE job_id=:i",
@@ -551,19 +551,19 @@ def install(app, db, owner):
             host = validate(body.url)
             return {"ok": True, "host": host, "policy": policy()}
         except ValueError as exc:
-            return {"ok": False, "reason": str(exc) or "Адрес отклонён", "policy": policy()}
+            return {"ok": False, "reason": str(exc) or "Address rejected", "policy": policy()}
 
     @app.post("/api/pilot")
     def save(chat_id: str, flow: Flow, auth=Depends(owner)):
         try:
             flow.check()
         except ValueError:
-            raise HTTPException(422, "Проверьте адрес, разрешённые домены и шаги.")
+            raise HTTPException(422, "Check the address, allowed domains and steps.")
         with db.begin() as c:
             if not q(
                 c, "SELECT id FROM chats WHERE id=:cid FOR UPDATE", cid=chat_id
             ).first():
-                raise HTTPException(404, "Чат не найден")
+                raise HTTPException(404, "Chat not found")
             if flow.id:
                 if not q(
                     c,
@@ -572,7 +572,7 @@ def install(app, db, owner):
                     cid=chat_id,
                     d=flow.model_dump_json(),
                 ).rowcount:
-                    raise HTTPException(404, "Нет такого сценария")
+                    raise HTTPException(404, "No such scenario")
             else:
                 if (
                     q(
@@ -582,7 +582,7 @@ def install(app, db, owner):
                     ).scalar()
                     >= 60
                 ):
-                    raise HTTPException(409, "Максимум 60 сценариев на чат")
+                    raise HTTPException(409, "Maximum 60 scenarios per chat")
                 flow.id = uuid4().hex
                 q(
                     c,
@@ -611,7 +611,7 @@ def install(app, db, owner):
                 c, "SELECT jpeg FROM pilot_photos WHERE job_id=:i AND n=:n", i=jid, n=n
             ).scalar()
         if not jpeg:
-            raise HTTPException(404, "Нет снимка")
+            raise HTTPException(404, "No snapshot")
         return Response(bytes(jpeg), media_type="image/jpeg")
 
 
@@ -642,13 +642,13 @@ def fetch(
 ):
     m = (method or "GET").upper()
     if m not in _ALLOWED_METHODS:
-        raise ValueError("Недопустимый HTTP-метод")
+        raise ValueError("Invalid HTTP method")
     try:
         host = validate(url)
         ips = _check_dns(host)
     except ValueError as exc:
         bad_host = (urlsplit(url).hostname or url[:80]) if isinstance(url, str) else "invalid"
-        log_blocked(db, bad_host, str(exc) or "Адрес отклонён", job_id)
+        log_blocked(db, bad_host, str(exc) or "Address rejected", job_id)
         raise
     address = next((x for x in ips if x.version == 4), ips[0])
     headers = {
@@ -665,7 +665,7 @@ def fetch(
     if req_body_b64 and m in ("POST", "PUT", "PATCH", "DELETE"):
         raw = base64.b64decode(req_body_b64, validate=True)
         if len(raw) > _MAX_REQ_BODY_BYTES:
-            raise ValueError("Слишком большое тело запроса")
+            raise ValueError("Request body too large")
         body_bytes = raw
 
     with httpx.Client(timeout=12, trust_env=False, follow_redirects=False) as client:
@@ -686,7 +686,7 @@ def fetch(
                     log_blocked(
                         db,
                         urlsplit(dest).hostname or dest[:80],
-                        f"Перенаправление заблокировано: {exc}",
+                        f"Redirect blocked: {exc}",
                         job_id,
                     )
                     raise
@@ -699,13 +699,13 @@ def fetch(
             if not allow_error_status and m == "GET":
                 r.raise_for_status()
             if r.headers.get("content-encoding", "identity") != "identity":
-                raise ValueError("Неподдерживаемое сжатие ответа")
+                raise ValueError("Unsupported response compression")
             data = bytearray()
             start = time.monotonic()
             for part in r.iter_raw(16384):
                 data.extend(part)
                 if len(data) > PUBLIC_MAX_RESPONSE_BYTES or time.monotonic() - start > 12:
-                    raise ValueError("Превышен размер ответа")
+                    raise ValueError("Response size exceeded")
             return {
                 "status": r.status_code,
                 "body": base64.b64encode(data).decode(),
@@ -822,7 +822,7 @@ def render(
                             log_blocked(
                                 db,
                                 req_host,
-                                f"Превышен лимит уникальных хостов на макрос ({PUBLIC_MAX_HOSTS})",
+                                f"Unique host limit per macro exceeded ({PUBLIC_MAX_HOSTS})",
                                 job_id,
                             )
                             save(path.with_suffix(".response"), {"blocked": True})
@@ -846,36 +846,36 @@ def render(
                         reply = {"blocked": True}
                     size += len(reply.get("body", ""))
                     if size > (80000000 if is_live else 40000000):
-                        raise JobError("Лимит загрузки страницы превышен.")
+                        raise JobError("Page load limit exceeded.")
                     save(path.with_suffix(".response"), reply)
                     del jobs[path]
                 time.sleep(0.04)
-        raise JobError("Истекло время ожидания браузера.")
+        raise JobError("Browser wait time expired.")
     finally:
         shutil.rmtree(folder, ignore_errors=True)
 
 
 def run(db, job, generate, *, approved_flow: Optional[Flow] = None, guide=False):
     if not enabled():
-        raise JobError("Включите браузерный профиль и список доменов на сервере.")
+        raise JobError("Enable the browser profile and domain list on the server.")
     question = None
     if approved_flow is not None:
         # The mission prompt is a display label, not a flow reference or a question.
         if not isinstance(approved_flow, Flow) or not job.prompt.startswith(
             MISSION_BROWSER_PREFIX
         ):
-            raise JobError("Нет подтверждённого сценария миссии.")
+            raise JobError("No approved mission scenario.")
         interactive = False
     else:
         args = job.prompt.split(maxsplit=2)
         if not args or args[0] not in ("/browse", "/guide", "/remote"):
-            raise JobError("Укажите сценарий из Студии.")
+            raise JobError("Specify a scenario from Studio.")
         interactive = args[0] == "/remote"
         guide = args[0] == "/guide"
         if interactive:
             args.append("live")
         if len(args) < 2:
-            raise JobError("Укажите сценарий из Студии.")
+            raise JobError("Specify a scenario from Studio.")
         if len(args) == 3:
             question = args[2]
     session_id = None
@@ -895,7 +895,7 @@ def run(db, job, generate, *, approved_flow: Optional[Flow] = None, guide=False)
             data = (
                 {
                     "url": url,
-                    "name": "Ручной сеанс",
+                    "name": "Manual session",
                     "steps": [],
                     "interactive": True,
                     "save_session": bool(save_session_name),
@@ -919,11 +919,11 @@ def run(db, job, generate, *, approved_flow: Optional[Flow] = None, guide=False)
                 p=guide,
             )
         if not data:
-            raise JobError("Сценарий не найден в этом чате.")
+            raise JobError("Scenario not found in this chat.")
         try:
             Flow(**data).check()
         except ValueError:
-            raise JobError("Уточните список разрешённых доменов.")
+            raise JobError("Refine the allowed domain list.")
         q(
             c,
             "INSERT INTO pilot_runs(job_id,name) VALUES(:i,:n)",
@@ -941,10 +941,10 @@ def run(db, job, generate, *, approved_flow: Optional[Flow] = None, guide=False)
             if not q(
                 c,
                 "UPDATE jobs SET phase=:phase WHERE id=:i AND status='running'",
-                phase="Браузер · шаг " + str(max(0, len(log) - 1)),
+                phase="Browser · step " + str(max(0, len(log) - 1)),
                 i=job.id,
             ).rowcount:
-                raise JobError("Отменено")
+                raise JobError("Cancelled")
             q(
                 c,
                 "UPDATE pilot_runs SET log=CAST(:l AS jsonb) WHERE job_id=:i",
@@ -987,7 +987,7 @@ def run(db, job, generate, *, approved_flow: Optional[Flow] = None, guide=False)
         if isinstance(ss, dict) and isinstance(ss.get("state"), dict):
             save_browser_session(
                 db,
-                ss.get("name") or save_session_name or ss.get("domain") or "Сессия",
+                ss.get("name") or save_session_name or ss.get("domain") or "Session",
                 ss.get("domain") or "",
                 ss["state"],
                 session_id=session_id,
@@ -1040,7 +1040,7 @@ def run(db, job, generate, *, approved_flow: Optional[Flow] = None, guide=False)
         error = (
             str(exc)
             if isinstance(exc, JobError)
-            else "Сбой браузера: проверьте контейнер и разрешённые домены."
+            else "Browser failure: check the container and allowed domains."
         )
         with db.begin() as c:
             q(c, "UPDATE pilot_runs SET error=:e WHERE job_id=:i", i=job.id, e=error)
@@ -1076,4 +1076,4 @@ def run(db, job, generate, *, approved_flow: Optional[Flow] = None, guide=False)
                 },
             ]
         )
-    return body or "Сценарий выполнен. Снимки доступны в Студии."
+    return body or "Scenario completed. Snapshots are available in Studio."

@@ -1,7 +1,7 @@
-// Тесты offline-очереди без сборки и без браузера:
+// Offline queue tests without a build or browser:
 //   node test-offline-queue.mjs
-// Node >= 22.6 импортирует .ts напрямую (type stripping), а offlineQueue.ts
-// написан на «стираемом» TypeScript, поэтому отдельная компиляция не нужна.
+// Node >= 22.6 imports .ts directly (type stripping), and offlineQueue.ts
+// is written in erasable TypeScript, so no separate compilation is needed.
 import assert from "node:assert/strict";
 import {
   attachOnlineListener,
@@ -22,49 +22,49 @@ function fakeStorage() {
   };
 }
 
-// Чистые функции: parse/serialize/enqueueInto/removeFrom.
+// Pure functions: parse/serialize/enqueueInto/removeFrom.
 assert.deepEqual(parseQueue(null), []);
-assert.deepEqual(parseQueue("не json"), []);
+assert.deepEqual(parseQueue("not json"), []);
 assert.deepEqual(parseQueue('{"a":1}'), []);
 const parsed = parseQueue(
   JSON.stringify([
-    { chatId: "c1", text: "привет", clientKey: "k1" },
-    { chatId: "c1", text: "дубль", clientKey: "k1" },
-    { chatId: "c1", text: "без ключа" },
-    "мусор",
+    { chatId: "c1", text: "hello", clientKey: "k1" },
+    { chatId: "c1", text: "duplicate", clientKey: "k1" },
+    { chatId: "c1", text: "no key" },
+    "garbage",
   ]),
 );
-assert.equal(parsed.length, 1, "дедуп по clientKey и отсев мусора");
-assert.equal(parsed[0].text, "привет");
+assert.equal(parsed.length, 1, "dedup by clientKey and garbage filtering");
+assert.equal(parsed[0].text, "hello");
 assert.deepEqual(parseQueue(serializeQueue(parsed)), parsed);
 
 const base = [
-  { chatId: "c1", text: "а", clientKey: "k1", createdAt: 1, attempts: 0 },
+  { chatId: "c1", text: "a", clientKey: "k1", createdAt: 1, attempts: 0 },
 ];
-assert.equal(enqueueInto(base, { ...base[0], text: "б" }), base);
+assert.equal(enqueueInto(base, { ...base[0], text: "b" }), base);
 assert.equal(enqueueInto(base, { ...base[0], clientKey: "k2" }).length, 2);
 assert.deepEqual(removeFrom(base, "k1"), []);
-assert.equal(removeFrom(base, "нет").length, 1);
+assert.equal(removeFrom(base, "missing").length, 1);
 
-// Очередь: enqueue + персистентность + дедуп.
+// Queue: enqueue + persistence + dedup.
 const storage = fakeStorage();
 let tick = 1000;
 const queue = createOfflineQueue({ storage, now: () => tick++ });
-queue.enqueue({ chatId: "c1", text: "первое", clientKey: "k1" });
-queue.enqueue({ chatId: "c1", text: "первое (повтор)", clientKey: "k1" });
-const auto = queue.enqueue({ chatId: "c2", text: "второе" });
-assert.ok(auto.clientKey, "clientKey генерируется, если не задан");
+queue.enqueue({ chatId: "c1", text: "first", clientKey: "k1" });
+queue.enqueue({ chatId: "c1", text: "first (repeat)", clientKey: "k1" });
+const auto = queue.enqueue({ chatId: "c2", text: "second" });
+assert.ok(auto.clientKey, "clientKey is generated if not set");
 assert.equal(queue.size(), 2);
-assert.equal(queue.list()[0].text, "первое", "первая версия побеждает");
+assert.equal(queue.list()[0].text, "first", "first version wins");
 
-// Новая очередь поверх того же storage видит сохранённые сообщения.
+// A new queue over the same storage sees the saved messages.
 const restored = createOfflineQueue({ storage });
 assert.deepEqual(
   restored.list().map((m) => m.clientKey),
   ["k1", auto.clientKey],
 );
 
-// flush: успех по порядку, очередь пустеет и storage чистится.
+// flush: success in order, queue empties and storage is cleared.
 const sentOrder = [];
 const result = await restored.flush(async (m) => {
   sentOrder.push(m.clientKey);
@@ -73,7 +73,7 @@ assert.deepEqual(sentOrder, ["k1", auto.clientKey]);
 assert.deepEqual(result, { sent: 2, remaining: 0 });
 assert.equal(storage.map.size, 0);
 
-// flush: ошибка останавливает очередь, порядок и attempts сохраняются.
+// flush: an error stops the queue, order and attempts are preserved.
 const failing = createOfflineQueue({ storage: fakeStorage() });
 failing.enqueue({ chatId: "c1", text: "1", clientKey: "a" });
 failing.enqueue({ chatId: "c1", text: "2", clientKey: "b" });
@@ -82,17 +82,17 @@ const failed = await failing.flush(async () => {
   calls += 1;
   throw new Error("offline");
 });
-assert.equal(calls, 1, "после ошибки остальные не трогаем");
+assert.equal(calls, 1, "after an error we do not touch the rest");
 assert.deepEqual(failed, { sent: 0, remaining: 2 });
 assert.equal(failing.list()[0].attempts, 1);
 
-// Повторный flush после восстановления сети досылает всё ровно по одному разу.
+// A repeated flush after network recovery sends everything exactly once.
 const delivered = [];
 await failing.flush(async (m) => void delivered.push(m.clientKey));
 await failing.flush(async (m) => void delivered.push(m.clientKey));
 assert.deepEqual(delivered, ["a", "b"]);
 
-// Параллельные flush не дублируют отправку.
+// Parallel flushes do not duplicate sending.
 const parallel = createOfflineQueue({ storage: fakeStorage() });
 parallel.enqueue({ chatId: "c1", text: "x", clientKey: "p1" });
 let parallelCalls = 0;
@@ -103,7 +103,7 @@ const slowSend = async () => {
 await Promise.all([parallel.flush(slowSend), parallel.flush(slowSend)]);
 assert.equal(parallelCalls, 1);
 
-// online listener: flush по событию и отписка.
+// online listener: flush on event and unsubscribe.
 const listeners = new Map();
 const target = {
   addEventListener: (type, fn) => listeners.set(type, fn),
@@ -117,9 +117,9 @@ const detach = attachOnlineListener(
   listened,
   target,
 );
-// Сразу flush не было (navigator.onLine в Node не определён как false,
-// но очередь досылается при attach, если онлайн) — допускаем оба пути,
-// главное: сообщение уходит ровно один раз.
+// There was no immediate flush (navigator.onLine in Node is not defined as false,
+// but the queue is sent on attach if online) — allow both paths,
+// the main thing: the message is sent exactly once.
 listeners.get("online")?.();
 await new Promise((r) => setTimeout(r, 30));
 assert.deepEqual(viaOnline, ["o1"]);

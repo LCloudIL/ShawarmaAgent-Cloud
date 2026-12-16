@@ -19,7 +19,7 @@ MAX_DEPTH = 8
 TRASH_COUNT = 50
 TRASH_BYTES = 25 * 1024**2
 TEXT = {"txt", "md", "csv", "json"}
-STALE = "Данные изменились. Обновите список и повторите действие."
+STALE = "The data has changed. Refresh the list and repeat the action."
 
 
 def init(c):
@@ -97,7 +97,7 @@ class Export(Stamp, lab.Version):
 
 def _safe(*values):
     if any("\0" in x or len(x) > 160 for x in values):
-        raise HTTPException(422, "Проверьте запрос")
+        raise HTTPException(422, "Check the request")
 
 
 def _lock(c, *chats):
@@ -106,7 +106,7 @@ def _lock(c, *chats):
     for cid in sorted(set(chats)):
         _safe(cid)
         if not q(c, "SELECT id FROM chats WHERE id=:cid FOR UPDATE", cid=cid).first():
-            raise HTTPException(404, "Чат не найден")
+            raise HTTPException(404, "Chat not found")
 
 
 def _row(c, cid, fid, rev=None, table="space_files"):
@@ -119,7 +119,7 @@ def _row(c, cid, fid, rev=None, table="space_files"):
         fid=fid,
     ).first()
     if not row:
-        raise HTTPException(404, "Запись не найдена в этом чате")
+        raise HTTPException(404, "Record not found in this chat")
     if rev is not None and row.rev != rev:
         raise HTTPException(409, STALE)
     return row
@@ -129,20 +129,20 @@ def _folder_name(c, cid, fid, parent, value, creating=False):
     """Check the proposed tree while holding _lock, including all moved descendants."""
     name = spaces.clean(value)
     if "/" in name or "\\" in name or name in (".", ".."):
-        raise HTTPException(422, "Укажите название папки без пути")
+        raise HTTPException(422, "Specify a folder name without a path")
     rows = q(
         c, "SELECT id,name,parent FROM drive_folders WHERE chat_id=:cid", cid=cid
     ).all()
     if creating and len(rows) >= 32:
-        raise HTTPException(409, "Не более 32 папок в чате")
+        raise HTTPException(409, "At most 32 folders per chat")
     parents = {r.id: r.parent for r in rows}
     if parent is not None and parent not in parents:
-        raise HTTPException(404, "Родительская папка не найдена в этом чате")
+        raise HTTPException(404, "Parent folder not found in this chat")
     if any(
         r.id != fid and r.parent == parent and r.name.casefold() == name.casefold()
         for r in rows
     ):
-        raise HTTPException(409, "Папка с таким названием здесь уже есть")
+        raise HTTPException(409, "A folder with this name already exists here")
     parents[fid] = parent
     # At most 32 chains of 8 nodes. No recursive query or user-supplied path.
     for node in parents:
@@ -150,10 +150,10 @@ def _folder_name(c, cid, fid, parent, value, creating=False):
         while node is not None:
             if node in seen:
                 raise HTTPException(
-                    409, "Нельзя переместить папку в себя или её подпапку"
+                    409, "Cannot move a folder into itself or its subfolder"
                 )
             if len(seen) >= MAX_DEPTH:
-                raise HTTPException(409, f"Не более {MAX_DEPTH} уровней папок")
+                raise HTTPException(409, f"At most {MAX_DEPTH} folder levels")
             if node not in parents:
                 raise HTTPException(409, STALE)
             seen.add(node)
@@ -168,7 +168,7 @@ def _suffix(name):
 def _destination(c, cid, folder, name, original=None, exclude=None):
     name = spaces.filename(name)
     if original and _suffix(name) != _suffix(original):
-        raise HTTPException(422, "Сохраните исходное расширение файла")
+        raise HTTPException(422, "Keep the original file extension")
     if folder:
         _row(c, cid, folder, table="drive_folders")
     rows = q(
@@ -180,7 +180,7 @@ def _destination(c, cid, folder, name, original=None, exclude=None):
     )
     if any(r.id != exclude and r.name.casefold() == name.casefold() for r in rows):
         raise HTTPException(
-            409, "Файл с таким именем уже есть в папке. Выберите другое имя."
+            409, "A file with this name already exists in the folder. Choose another name."
         )
     return name
 
@@ -195,7 +195,7 @@ def _quota(c, cid, size, exclude=None):
         exclude=exclude,
     ).one()
     if count >= 20 or total >= 500 or used + size > 100 * 1024**2:
-        raise HTTPException(409, "Лимит: 20 файлов на чат, всего 500 файлов и 100 МиБ")
+        raise HTTPException(409, "Limit: 20 files per chat, 500 files and 100 MiB in total")
 
 
 def _add(c, cid, folder, name, data, preview):
@@ -227,7 +227,7 @@ def trash(c, cid, fid, rev=None):
     if count >= TRASH_COUNT or used + len(row.body) > TRASH_BYTES:
         raise HTTPException(
             409,
-            "Корзина заполнена (50 файлов или 25 МиБ). Удалите из неё ненужные файлы навсегда.",
+            "Trash is full (50 files or 25 MiB). Permanently delete unneeded files from it.",
         )
     if not q(
         c,
@@ -248,13 +248,13 @@ def _checked(values):
     except ValueError:
         raise HTTPException(
             422,
-            "Лаборатория: до 16 файлов, 64 КиБ на файл, 256 КиБ всего. Проверьте имена.",
+            "Lab: up to 16 files, 64 KiB per file, 256 KiB in total. Check the names.",
         ) from None
 
 
 def _text(name, data):
     if _suffix(name) not in TEXT or len(data) > EDIT_LIMIT:
-        raise HTTPException(422, "Редактор: TXT, MD, CSV или JSON до 100 000 байт")
+        raise HTTPException(422, "Editor: TXT, MD, CSV, or JSON up to 100,000 bytes")
     return spaces.extract(name, data)
 
 
@@ -343,7 +343,7 @@ def install(app, db, owner):
             if ("name" not in fields and "parent" not in fields) or (
                 "name" in fields and item.name is None
             ):
-                raise HTTPException(422, "Укажите название или расположение папки")
+                raise HTTPException(422, "Specify the folder name or location")
             # Legacy PATCH {name, rev} must never move a nested folder to root.
             parent = item.parent if "parent" in fields else row.parent
             q(
@@ -367,7 +367,7 @@ def install(app, db, owner):
                 id=fid,
             ).first():
                 raise HTTPException(
-                    409, "Сначала переместите или удалите файлы и подпапки"
+                    409, "First move or delete the files and subfolders"
                 )
             q(c, "DELETE FROM drive_folders WHERE id=:id", id=fid)
             return {"id": fid}
@@ -406,7 +406,7 @@ def install(app, db, owner):
         for h in history:
             if h["id"] == version:
                 return base64.b64decode(h["data"], validate=True)
-        raise HTTPException(404, "Версия не найдена")
+        raise HTTPException(404, "Version not found")
 
     def change(cid, fid, rev, data=None, version=None):
         # Parse (including isolated JSON validation) outside all write locks.
@@ -415,7 +415,7 @@ def install(app, db, owner):
             if rev != old.rev:
                 raise HTTPException(409, STALE)
             if len(old.body) > EDIT_LIMIT:
-                raise HTTPException(422, "Файл слишком велик для редактора")
+                raise HTTPException(422, "File too large for the editor")
             history = json.loads(old.drive_history)
             if version is not None:
                 data = _snapshot(history, version)
@@ -532,7 +532,7 @@ def install(app, db, owner):
                 raise HTTPException(409, STALE)
             encoded = _checked(state["files"]).get(item.source)
             if encoded is None:
-                raise HTTPException(404, "Файл лаборатории не найден")
+                raise HTTPException(404, "Lab file not found")
         data = base64.b64decode(encoded, validate=True)
         preview = spaces.extract(name, data)
         with db.begin() as c:
@@ -550,12 +550,12 @@ def install(app, db, owner):
             row = _row(c, cid, fid, item.rev)
             if any(n.casefold() == item.name.casefold() for n in files):
                 raise HTTPException(
-                    409, "В лаборатории уже есть такой файл. Измените имя копии."
+                    409, "The lab already has such a file. Change the copy name."
                 )
             if item.preview:
                 if not row.preview.strip() or not item.name.lower().endswith(".txt"):
                     raise HTTPException(
-                        422, "Для текстовой копии нужен непустой текст и имя с .txt"
+                        422, "A text copy needs non-empty text and a name ending in .txt"
                     )
                 data = (
                     row.preview.encode()[: lab.LIMIT].decode("utf-8", "ignore").encode()
@@ -563,7 +563,7 @@ def install(app, db, owner):
             else:
                 if len(row.body) > lab.LIMIT or _suffix(row.name) != _suffix(item.name):
                     raise HTTPException(
-                        422, "Оригинал должен быть до 64 КиБ, с исходным расширением"
+                        422, "The original must be up to 64 KiB, with its original extension"
                     )
                 data = row.body
             files[item.name] = base64.b64encode(data).decode()

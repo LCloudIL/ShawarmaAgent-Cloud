@@ -17,9 +17,9 @@ URL = "https://fixture.example/"
 PROGRAM = "/^Price [0-9]+$/ {print 2 * $2}"
 EXPECTED = "awk '" + PROGRAM + "' step1.txt"
 STEPS = [
-    "Открой страницу и прочитай цену",
-    "Вычисли стоимость двух штук",
-    "Составь отчёт",
+    "Open the page and read the price",
+    "Calculate the cost of two items",
+    "Write a report",
 ]
 
 
@@ -53,7 +53,7 @@ def generate(msgs):
             }
         )
     assert "84" in completed[1]
-    return "# Отчёт\n\nЦена за штуку: 42. За две штуки: **84**."
+    return "# Report\n\nPrice per item: 42. For two items: **84**."
 
 
 def fetch(url):

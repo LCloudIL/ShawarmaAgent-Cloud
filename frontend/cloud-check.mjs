@@ -18,7 +18,7 @@ const btn = (name) => p.getByRole("button", { name, exact: true }),
   label = (name) => p.getByLabel(name, { exact: true });
 const click = (name) => btn(name).click();
 const top = async () => {
-  await click("Назад");
+  await click("Back");
 };
 const go = (name) =>
   p.locator(".stGrid > button").filter({ hasText: name }).first().click();
@@ -33,23 +33,23 @@ try {
   await p.goto("https://" + process.env.DOMAIN);
   await p.locator("input[name=password]").fill(process.env.APP_PASSWORD);
   await p.locator("input[name=code]").fill(process.env.TEST_OTP);
-  await click("Войти");
-  await click("Настроить чат");
-  await go("Профиль чата");
-  await p.locator("[name=title]").fill("Финансовый отчёт");
-  await click("Создать чат");
+  await click("Sign in");
+  await click("Configure chat");
+  await go("Chat profile");
+  await p.locator("[name=title]").fill("Financial report");
+  await click("Create chat");
   await p.locator(".studio[open]").waitFor({ state: "hidden" });
-  await click("Настроить чат");
+  await click("Configure chat");
   const ms = (name) => p.getByTestId("mission-" + name);
-  await go("Миссии");
+  await go("Missions");
   await ms("goal").fill(
-    "Проверь два платежа: 400 грн и 425 грн. Подготовь записку в Markdown.",
+    "Check two payments: 400 UAH and 425 UAH. Prepare a note in Markdown.",
   );
   await ms("consent").check();
   await ms("launch").click();
   await p.locator('.msnView[data-status="review"]').waitFor();
   assert.equal(await ms("step").count(), 2);
-  await ms("step").first().fill("Сложить суммы и проверить валюту");
+  await ms("step").first().fill("Add the amounts and check the currency");
   await shot("mission-review");
   await ms("approve").click();
   const a = ms("output").locator("a");
@@ -57,17 +57,17 @@ try {
   const data = await p.request.get(
     new URL(await a.getAttribute("href"), p.url()).href,
   );
-  assert.ok((await data.text()).includes("825 грн"));
+  assert.ok((await data.text()).includes("825 UAH"));
   await shot("mission-done");
   console.log(
     "PASS: mission plan -> owner edits -> two worker steps -> saved Markdown",
   );
   await top();
-  await go("Субагенты");
+  await go("Sub-agents");
   await p
     .locator(".swarm form textarea")
     .first()
-    .fill("Проверь итог 825 грн для платежей 400 и 425.");
+    .fill("Check the total of 825 UAH for payments of 400 and 425.");
   const boxes = p.locator(".swarm fieldset input[type=checkbox]");
   await boxes.nth(0).check();
   await boxes.nth(1).check();
@@ -75,7 +75,7 @@ try {
   await p.locator(".sw-card .sw-done").nth(1).waitFor();
   await p
     .locator(".sw-card button")
-    .filter({ hasText: "Собрать синтез" })
+    .filter({ hasText: "Build synthesis" })
     .click();
   await p.locator(".sw-card .sw-done").nth(2).waitFor();
   console.log("PASS: two independent responses -> owner requests synthesis");

@@ -54,11 +54,11 @@ def init(c):
         )
 
 
-def parse_skill_md(raw_text: str, fallback_name: str = "Навык") -> dict:
+def parse_skill_md(raw_text: str, fallback_name: str = "Skill") -> dict:
     """Parse SKILL.md with optional YAML frontmatter (MinisSkills / Claude / OpenClaw)."""
     text_in = (raw_text or "").replace("\r\n", "\n").strip()
     if not text_in:
-        raise HTTPException(422, "Пустой файл SKILL.md.")
+        raise HTTPException(422, "Empty SKILL.md file.")
     meta = {}
     body = text_in
     m = _FRONTMATTER_RE.match(text_in)
@@ -79,16 +79,16 @@ def parse_skill_md(raw_text: str, fallback_name: str = "Навык") -> dict:
         trig_str = str(triggers or "").strip()
     header_parts = []
     if desc:
-        header_parts.append(f"Описание: {desc}")
+        header_parts.append(f"Description: {desc}")
     if trig_str:
-        header_parts.append(f"Когда применять: {trig_str}")
+        header_parts.append(f"When to apply: {trig_str}")
     full_body = (
         ("\n".join(header_parts) + "\n\n" + body) if header_parts else body
     ).replace("\x00", "")[:16000]
     if not full_body.strip():
-        raise HTTPException(422, "В SKILL.md отсутствует текст инструкций.")
+        raise HTTPException(422, "SKILL.md has no instruction text.")
     return {
-        "title": title or "Навык",
+        "title": title or "Skill",
         "body": full_body,
         "description": desc,
         "relevant": bool(triggers),
@@ -144,7 +144,7 @@ def extract_memory_writes(c, chat_id: str, job_id: str, reply_text: str) -> tupl
         if not isinstance(obj, dict):
             return match.group(0)
         body = str(obj.get("body") or "").strip()[:4000]
-        title = str(obj.get("title") or body[:48] or "Запись памяти").strip()[:120]
+        title = str(obj.get("title") or body[:48] or "Memory entry").strip()[:120]
         if not body:
             return match.group(0)
         entry_id = uuid4().hex
@@ -215,7 +215,7 @@ def install(app, db, owner):
         target_chat = data.chat_id if data.scope == "chat" else None
         with db.begin() as c:
             if target_chat and not _q(c, "SELECT 1 FROM chats WHERE id=:cid", cid=target_chat).scalar():
-                raise HTTPException(422, "Чат не найден.")
+                raise HTTPException(422, "Chat not found.")
             entry = _insert_skill(c, parsed, target_chat)
             return {"imported": 1, "entries": [entry]}
 
@@ -228,12 +228,12 @@ def install(app, db, owner):
     ):
         raw = await file.read(4 * 1024 * 1024)
         if not raw:
-            raise HTTPException(422, "Пустой файл.")
+            raise HTTPException(422, "Empty file.")
         target_chat = chat_id if scope == "chat" else None
         imported = []
         with db.begin() as c:
             if target_chat and not _q(c, "SELECT 1 FROM chats WHERE id=:cid", cid=target_chat).scalar():
-                raise HTTPException(422, "Чат не найден.")
+                raise HTTPException(422, "Chat not found.")
             if (file.filename or "").lower().endswith(".md"):
                 parsed = parse_skill_md(
                     raw.decode("utf-8", errors="replace"),
@@ -244,7 +244,7 @@ def install(app, db, owner):
                 try:
                     zf = zipfile.ZipFile(io.BytesIO(raw))
                 except zipfile.BadZipFile:
-                    raise HTTPException(422, "Ожидается файл .md или .zip с SKILL.md внутри.")
+                    raise HTTPException(422, "A .md file or a .zip with SKILL.md inside is expected.")
                 with zf:
                     md_names = [
                         n
@@ -261,17 +261,17 @@ def install(app, db, owner):
                     for name in md_names[:20]:
                         content = zf.read(name).decode("utf-8", errors="replace")
                         folder = name.split("/")[-2] if "/" in name else name.removesuffix(".md")
-                        parsed = parse_skill_md(content, fallback_name=folder or "Навык")
+                        parsed = parse_skill_md(content, fallback_name=folder or "Skill")
                         imported.append(_insert_skill(c, parsed, target_chat))
         if not imported:
-            raise HTTPException(422, "В архиве не найдено ни одного файла SKILL.md.")
+            raise HTTPException(422, "No SKILL.md file found in the archive.")
         return {"imported": len(imported), "entries": imported}
 
     @app.get("/api/chats/{cid}/context")
     def api_get_context(cid: str, auth=Depends(owner)):
         with db.connect() as c:
             if not _q(c, "SELECT 1 FROM chats WHERE id=:cid", cid=cid).scalar():
-                raise HTTPException(404, "Чат не найден")
+                raise HTTPException(404, "Chat not found")
             overrides = chat_overrides_map(c, cid)
             rows = _q(
                 c,
@@ -293,7 +293,7 @@ def install(app, db, owner):
     def api_put_context(cid: str, data: ChatContextPayload, auth=Depends(owner)):
         with db.begin() as c:
             if not _q(c, "SELECT 1 FROM chats WHERE id=:cid", cid=cid).scalar():
-                raise HTTPException(404, "Чат не найден")
+                raise HTTPException(404, "Chat not found")
             valid_ids = {
                 r.id
                 for r in _q(
@@ -342,7 +342,7 @@ def install(app, db, owner):
         ev_id = uuid4().hex
         with db.begin() as c:
             if not _q(c, "SELECT 1 FROM chats WHERE id=:cid", cid=data.chat_id).scalar():
-                raise HTTPException(404, "Чат не найден")
+                raise HTTPException(404, "Chat not found")
             _q(
                 c,
                 """INSERT INTO library_entries(id,chat_id,kind,title,body,enabled,relevant)
@@ -382,7 +382,7 @@ def install(app, db, owner):
                 c, "SELECT * FROM memory_events WHERE id=:id FOR UPDATE", id=event_id
             ).first()
             if not row:
-                raise HTTPException(404, "Событие памяти не найдено")
+                raise HTTPException(404, "Memory event not found")
             if not row.reverted and row.entry_id:
                 _q(c, "DELETE FROM library_entries WHERE id=:eid", eid=row.entry_id)
                 _q(

@@ -115,10 +115,10 @@ class OCRTests(unittest.TestCase):
 
     def test_languages_and_formats(self):
         self.tools()
-        mixed = "Привет Москва\nВітаю Україно\nHello London"
+        mixed = "\u041f\u0440\u0438\u0432\u0435\u0442 \u041c\u043e\u0441\u043a\u0432\u0430\n\u0412\u0456\u0442\u0430\u044e \u0423\u043a\u0440\u0430\u0457\u043d\u043e\nHello London"
         for language, kind, text in [
-            ("ru", "PNG", "Привет Москва"),
-            ("uk", "JPEG", "Вітаю Україно"),
+            ("ru", "PNG", "\u041f\u0440\u0438\u0432\u0435\u0442 \u041c\u043e\u0441\u043a\u0432\u0430"),
+            ("uk", "JPEG", "\u0412\u0456\u0442\u0430\u044e \u0423\u043a\u0440\u0430\u0457\u043d\u043e"),
             ("en", "WEBP", "Hello London"),
             ("mixed", "PNG", mixed),
         ]:
@@ -140,12 +140,12 @@ class OCRTests(unittest.TestCase):
             page("First page"),
             "PDF",
             save_all=True,
-            append_images=[page("Вітаю Україно"), page("Hello London")],
+            append_images=[page("\u0412\u0456\u0442\u0430\u044e \u0423\u043a\u0440\u0430\u0457\u043d\u043e"), page("Hello London")],
         )
         response = self.upload(scan, "application/pdf", first=2, last=3)
         self.assertEqual(response.status_code, 200, response.text)
         self.assertEqual(response.json()["pages"], 3)
-        self.assertEqual(response.json()["text"], "Вітаю Україно\n\nHello London")
+        self.assertEqual(response.json()["text"], "\u0412\u0456\u0442\u0430\u044e \u0423\u043a\u0440\u0430\u0457\u043d\u043e\n\nHello London")
         self.assertEqual(self.upload(scan, "application/pdf", first=4).status_code, 422)
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -172,7 +172,7 @@ class OCRTests(unittest.TestCase):
             result = client.post(
                 "/api/ocr/chats/a/files/" + fid + "?first=2&language=uk"
             ).json()
-            self.assertEqual(result["text"], "Вітаю Україно")
+            self.assertEqual(result["text"], "\u0412\u0456\u0442\u0430\u044e \u0423\u043a\u0440\u0430\u0457\u043d\u043e")
             self.assertEqual(len(client.get(files).json()), 1)
             revised = result["text"] + "!"
             txt = client.post(

@@ -72,8 +72,8 @@ export default function SettingsView({
     <Sheet
       open={open}
       onClose={onClose}
-      title="Настройки"
-      backLabel="Закрыть"
+      title="Settings"
+      backLabel="Close"
       fullscreen
     >
       <div className="sa-screen-enter" style={{ display: "grid", gap: 4 }}>
@@ -88,20 +88,20 @@ export default function SettingsView({
               />
             }
             iconBg="transparent"
-            title={<strong>Владелец ShawarmaAgent</strong>}
-            subtitle={`Модель: ${model || "не настроена"} · ${computeEnabled ? "Linux ON" : "Linux OFF"} · ${browserEnabled ? "Browser ON" : "Browser OFF"}`}
+            title={<strong>ShawarmaAgent owner</strong>}
+            subtitle={`Model: ${model || "not configured"} · ${computeEnabled ? "Linux ON" : "Linux OFF"} · ${browserEnabled ? "Browser ON" : "Browser OFF"}`}
             value={<span className="ios-badge accent">2.0 RC5 public</span>}
           />
         </Section>
 
         {warnings && warnings.length > 0 && (
-          <Section title="Требует внимания">
+          <Section title="Needs attention">
             {warnings.map((w, i) => (
               <Row
                 key={i}
                 icon={<Activity />}
                 iconBg="var(--ios-orange)"
-                title="Несогласованный профиль"
+                title="Inconsistent profile"
                 subtitle={w}
                 chevron
                 onClick={() => onOpenStudioPage(15)}
@@ -111,48 +111,48 @@ export default function SettingsView({
         )}
 
         <Section
-          title="Оформление и физика"
-          footer="Выбирай тему (включая чистый чёрный OLED), эффекты Liquid Glass и пружинные анимации раздельно."
+          title="Appearance and physics"
+          footer="Choose the theme (including pure black OLED), Liquid Glass effects, and spring animations separately."
         >
           <div style={{ padding: "10px 14px", display: "grid", gap: 10 }}>
             <SegmentedControl<ThemeMode>
-              label="Тема оформления"
+              label="Theme"
               value={theme}
               onChange={onTheme}
               options={[
-                { value: "system", label: "Авто" },
-                { value: "light", label: "Светлая" },
-                { value: "dark", label: "Тёмная" },
+                { value: "system", label: "Auto" },
+                { value: "light", label: "Light" },
+                { value: "dark", label: "Dark" },
                 { value: "oled", label: "OLED" },
                 { value: "retrowave", label: "Retrowave" },
               ]}
             />
             <SegmentedControl<GlassMode>
-              label="Эффекты стекла"
+              label="Glass effects"
               value={glassMode}
               onChange={onGlassMode}
               options={[
                 { value: "glass", label: "Liquid Glass" },
-                { value: "solid", label: "Непрозрачный" },
+                { value: "solid", label: "Opaque" },
               ]}
             />
             <SegmentedControl<MotionMode>
-              label="Анимации и переходы"
+              label="Animations and transitions"
               value={motionMode}
               onChange={onMotionMode}
               options={[
-                { value: "smooth", label: "Плавные пружины" },
-                { value: "reduced", label: "Уменьшенные" },
+                { value: "smooth", label: "Smooth springs" },
+                { value: "reduced", label: "Reduced" },
               ]}
             />
           </div>
         </Section>
 
-        <Section title="ИИ, провайдеры и расходы">
+        <Section title="AI, providers, and costs">
           <Row
             icon={<KeyRound />}
             iconBg="#0088ff"
-            title="Провайдеры и API-ключи"
+            title="Providers and API keys"
             subtitle="OpenAI, Anthropic + Prompt Cache, Gemini, OpenRouter, xAI, Kimi, Copilot, Ollama"
             value={model || undefined}
             chevron
@@ -162,8 +162,8 @@ export default function SettingsView({
           <Row
             icon={<Layers />}
             iconBg="#6155f5"
-            title="Группы моделей и авто-фаллбэк"
-            subtitle="Резервные провайдеры + Vision-резолвер для картинок"
+            title="Model groups and auto-fallback"
+            subtitle="Backup providers + Vision resolver for images"
             chevron
             onClick={() => onOpenSheet("groups")}
             testId="settings-groups"
@@ -171,8 +171,8 @@ export default function SettingsView({
           <Row
             icon={<Wand2 />}
             iconBg="#af52de"
-            title="Helper-модель и сжатие контекста"
-            subtitle="Быстрая модель для автоназваний, сжатия истории и текста"
+            title="Helper model and context compression"
+            subtitle="Fast model for auto-titles, history compression, and text"
             chevron
             onClick={() => onOpenSheet("helper")}
             testId="settings-helper"
@@ -180,20 +180,20 @@ export default function SettingsView({
           <Row
             icon={<BarChart3 />}
             iconBg="#34c759"
-            title="Аналитика расходов"
-            subtitle="Графики по дням, моделям и экономия на Prompt Caching"
+            title="Cost analytics"
+            subtitle="Charts by day and model, and Prompt Caching savings"
             chevron
             onClick={() => onOpenSheet("usage")}
             testId="settings-usage"
           />
         </Section>
 
-        <Section title="Личность, навыки и голос">
+        <Section title="Personality, skills, and voice">
           <Row
             icon={<Heart />}
             iconBg="#ff2d55"
-            title="«Душа» агента"
-            subtitle="Характер, тон общения, язык и постоянные правила"
+            title="Agent 'soul'"
+            subtitle="Character, tone of communication, language, and standing rules"
             chevron
             onClick={() => onOpenSheet("soul")}
             testId="settings-soul"
@@ -201,8 +201,8 @@ export default function SettingsView({
           <Row
             icon={<BookOpen />}
             iconBg="#ff8d28"
-            title="Навыки (SKILL.md) и память чата"
-            subtitle="Импорт из OpenMinis/MinisSkills и точечное включение на чат"
+            title="Skills (SKILL.md) and chat memory"
+            subtitle="Import from OpenMinis/MinisSkills and per-chat enabling"
             chevron
             onClick={() => onOpenSheet("context")}
             testId="settings-context"
@@ -210,20 +210,20 @@ export default function SettingsView({
           <Row
             icon={<Mic />}
             iconBg="#0088ff"
-            title="Голосовой режим (ASR / TTS)"
-            subtitle="Whisper, Groq, Deepgram, ElevenLabs + детектор пауз VAD"
+            title="Voice mode (ASR / TTS)"
+            subtitle="Whisper, Groq, Deepgram, ElevenLabs + VAD pause detector"
             chevron
             onClick={() => onOpenSheet("voice")}
             testId="settings-voice"
           />
         </Section>
 
-        <Section title="Подключения и окружение">
+        <Section title="Connections and environment">
           <Row
             icon={<Plug />}
             iconBg="#6155f5"
-            title="MCP-серверы"
-            subtitle="Удалённые HTTP/SSE MCP, импорт JSON и переключение на чат"
+            title="MCP servers"
+            subtitle="Remote HTTP/SSE MCP, JSON import, and per-chat toggling"
             chevron
             onClick={() => onOpenSheet("mcp")}
             testId="settings-mcp"
@@ -231,8 +231,8 @@ export default function SettingsView({
           <Row
             icon={<Share2 />}
             iconBg="#00c3d0"
-            title="Интеграции"
-            subtitle="Telegram, вебхуки и внешние подключения"
+            title="Integrations"
+            subtitle="Telegram, webhooks, and external connections"
             chevron
             onClick={() => onOpenStudioPage(21)}
             testId="settings-integrations"
@@ -240,8 +240,8 @@ export default function SettingsView({
           <Row
             icon={<KeyRound />}
             iconBg="#ff8d28"
-            title="Переменные окружения (.env)"
-            subtitle="Зашифрованные секреты для Linux-песочницы и навыков"
+            title="Environment variables (.env)"
+            subtitle="Encrypted secrets for the Linux sandbox and skills"
             chevron
             onClick={() => onOpenSheet("env")}
             testId="settings-env"
@@ -249,19 +249,19 @@ export default function SettingsView({
           <Row
             icon={<Bell />}
             iconBg="#ff383c"
-            title="Уведомления"
-            subtitle="Web Push и Telegram"
+            title="Notifications"
+            subtitle="Web Push and Telegram"
             chevron
             onClick={() => onOpenStudioPage(6)}
           />
         </Section>
 
-        <Section title="Безопасность, бэкапы и сервер">
+        <Section title="Security, backups, and server">
           <Row
             icon={<Fingerprint />}
             iconBg="#34c759"
             title="Face ID / Passkeys"
-            subtitle="Быстрый биометрический вход через WebAuthn"
+            subtitle="Fast biometric sign-in via WebAuthn"
             chevron
             onClick={() => onOpenSheet("passkeys")}
             testId="settings-passkeys"
@@ -269,16 +269,16 @@ export default function SettingsView({
           <Row
             icon={<Smartphone />}
             iconBg="#0088ff"
-            title="Доверенные устройства"
-            subtitle="Сеансы входа на 30 дней"
+            title="Trusted devices"
+            subtitle="30-day sign-in sessions"
             chevron
             onClick={() => onOpenStudioPage(12)}
           />
           <Row
             icon={<HardDrive />}
             iconBg="#00c3d0"
-            title="Центр резервных копий"
-            subtitle="Выбор категорий, история снимков и восстановление"
+            title="Backup center"
+            subtitle="Category selection, snapshot history, and restore"
             chevron
             onClick={() => onOpenSheet("backups")}
             testId="settings-backups"
@@ -286,22 +286,22 @@ export default function SettingsView({
           <Row
             icon={<Download />}
             iconBg="#6155f5"
-            title="Перенос данных (.pwabackup / .minisbak)"
-            subtitle="Импорт архива из iOS ShawarmaAgent и экспорт"
+            title="Data transfer (.pwabackup / .minisbak)"
+            subtitle="Import an archive from iOS ShawarmaAgent, and export"
             chevron
             onClick={() => onOpenStudioPage(11)}
           />
           <Row
             icon={<Monitor />}
             iconBg="#ff8d28"
-            title="Состояние сервера"
-            subtitle="PostgreSQL, Redis, задачи, диагностика профилей"
+            title="Server status"
+            subtitle="PostgreSQL, Redis, tasks, profile diagnostics"
             chevron
             onClick={() => onOpenStudioPage(15)}
           />
         </Section>
 
-        <Section title="О приложении">
+        <Section title="About">
           <Row
             icon={<Info />}
             iconBg="#8e8e93"
@@ -317,7 +317,7 @@ export default function SettingsView({
             iconBg="#ff383c"
             title={
               <span style={{ color: "var(--ios-red)", fontWeight: 600 }}>
-                Выйти из кабинета
+                Sign out
               </span>
             }
             onClick={() => {

@@ -1,16 +1,16 @@
-// Offline-очередь отправки сообщений.
+// Offline message sending queue.
 //
-// Сообщения, которые не удалось отправить (нет сети), складываются в
-// localStorage и досылаются при возвращении онлайна. Дедупликация — по
-// clientKey: повторный enqueue с тем же ключом не создаёт дубль, а flush
-// удаляет запись только после успешной отправки, поэтому повторный flush
-// не отправит одно сообщение дважды (сервер дополнительно может дедупить
-// по clientKey).
+// Messages that could not be sent (no network) are stored in
+// localStorage and sent when back online. Deduplication is by
+// clientKey: a repeated enqueue with the same key does not create a duplicate, and flush
+// deletes a record only after a successful send, so a repeated flush
+// will not send one message twice (the server can additionally deduplicate
+// by clientKey).
 //
-// Файл намеренно написан на «стираемом» TypeScript (только аннотации типов,
-// без enum/namespace/parameter properties), поэтому Node >= 22.6 импортирует
-// его напрямую со стриппингом типов — тест test-offline-queue.mjs работает
-// без сборки.
+// The file is intentionally written in "erasable" TypeScript (type annotations only,
+// no enum/namespace/parameter properties), so Node >= 22.6 imports
+// it directly with type stripping — the test-offline-queue.mjs test works
+// without a build.
 
 export type QueuedMessage = {
   chatId: string;
@@ -49,7 +49,7 @@ function isQueuedMessage(value: unknown): value is QueuedMessage {
   );
 }
 
-/** Чистая функция: разбор сохранённой очереди, мусор отбрасывается. */
+/** Pure function: parse the saved queue; junk is discarded. */
 export function parseQueue(raw: string | null): QueuedMessage[] {
   if (!raw) return [];
   let data: unknown;
@@ -80,8 +80,8 @@ export function serializeQueue(items: QueuedMessage[]): string {
 }
 
 /**
- * Чистая функция: добавление с дедупом по clientKey. Если ключ уже в
- * очереди, список возвращается без изменений (первая версия побеждает).
+ * Pure function: add with deduplication by clientKey. If the key is already in
+ * the queue, the list is returned unchanged (the first version wins).
  */
 export function enqueueInto(
   items: QueuedMessage[],
@@ -122,14 +122,14 @@ function defaultStorage(): QueueStorage {
   try {
     const ls = (globalThis as { localStorage?: Storage }).localStorage;
     if (ls) {
-      // Проверка доступности: в приватном режиме запись может бросать.
+      // Availability check: in private mode, writing may throw.
       const probe = OFFLINE_QUEUE_KEY + ".probe";
       ls.setItem(probe, "1");
       ls.removeItem(probe);
       return ls;
     }
   } catch {
-    /* localStorage недоступен — очередь живёт только в памяти вкладки. */
+    /* localStorage unavailable — the queue lives only in tab memory. */
   }
   return memoryStorage();
 }
@@ -166,7 +166,7 @@ export function createOfflineQueue(options?: {
       if (items.length) storage.setItem(key, serializeQueue(items));
       else storage.removeItem(key);
     } catch {
-      /* Переполнение/приватный режим: очередь остаётся в памяти. */
+      /* Overflow/private mode: the queue stays in memory. */
     }
   }
 
@@ -185,7 +185,7 @@ export function createOfflineQueue(options?: {
         persist();
         return message;
       }
-      // Дубль по clientKey: возвращаем уже стоящую в очереди запись.
+      // Duplicate by clientKey: return the record already in the queue.
       return items.find((m) => m.clientKey === message.clientKey) ?? message;
     },
     list: () => [...items],
@@ -202,7 +202,7 @@ export function createOfflineQueue(options?: {
       persist();
     },
     flush(send) {
-      // Параллельные flush не должны отправлять одно сообщение дважды.
+      // Parallel flushes must not send one message twice.
       if (flushing) return flushing;
       flushing = (async (): Promise<FlushResult> => {
         let sent = 0;
@@ -212,8 +212,8 @@ export function createOfflineQueue(options?: {
             try {
               await send(head);
             } catch {
-              // Порядок важен: останавливаемся на первой ошибке,
-              // остальные ждут следующего онлайна/flush.
+              // Order matters: stop at the first error;
+              // the rest wait for the next online/flush.
               items = items.map((m) =>
                 m.clientKey === head.clientKey
                   ? { ...m, attempts: m.attempts + 1 }
@@ -237,7 +237,7 @@ export function createOfflineQueue(options?: {
   return queue;
 }
 
-/** Общая очередь приложения (localStorage). */
+/** Shared application queue (localStorage). */
 export const offlineQueue: OfflineQueue = createOfflineQueue();
 
 export function enqueue(input: EnqueueInput): QueuedMessage {
@@ -254,9 +254,9 @@ type OnlineTarget = {
 };
 
 /**
- * Подписка на возвращение сети: при событии `online` очередь досылается.
- * Если сеть уже есть и очередь не пуста — flush сразу. Возвращает функцию
- * отписки. Вне браузера (нет window) — безопасный no-op.
+ * Subscribe to the network returning: on the `online` event, the queue is sent.
+ * If the network is already up and the queue is not empty, flush immediately. Returns an
+ * unsubscribe function. Outside the browser (no window), a safe no-op.
  */
 export function attachOnlineListener(
   send: SendFn,

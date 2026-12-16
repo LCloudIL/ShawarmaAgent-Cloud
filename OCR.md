@@ -1,28 +1,28 @@
-# Распознавание сканов
+# Scan recognition
 
-В Студии выберите фото или скан с устройства либо PDF из файлов **текущего чата**. Укажите русский, украинский, английский или смешанный режим. В PDF задайте первую и, при необходимости, последнюю страницу. Нажмите «Распознать текст», проверьте цифры, имена и переносы, внесите правки. Только «Сохранить TXT в чате» добавляет новый файл. Пока текст не сохранён, при закрытии панели он теряется.
+In Studio, choose a photo or scan from your device or a PDF from the files of the **current chat**. Specify Russian, Ukrainian, English or mixed mode. For a PDF, set the first and, if needed, the last page. Click “Recognize text”, check digits, names and line breaks, and make edits. Only “Save TXT in chat” adds a new file. Until the text is saved, it is lost when the panel is closed.
 
-Распознавание выполняет Tesseract на вашем сервере. Браузеру нужна связь с сервером, но серверу не нужен интернет для распознавания. OCR не вызывает провайдеров ИИ, не создаёт заданий и не включает текст в контекст. Если потом вручную прикрепить TXT или выбрать цитату для запроса, действуют обычные правила передачи контекста. Оригинал в чате не меняется, а при прямой загрузке скан не сохраняется в базе. Предпросмотр — обычный текст без исходной вёрстки, таблиц и гарантий точности; лучше всего работает с ровным, контрастным печатным текстом. Рукопись, повёрнутые страницы и сложные колонки могут распознаваться плохо.
+Recognition is performed by Tesseract on your server. The browser needs a connection to the server, but the server does not need internet for recognition. OCR does not call AI providers, does not create tasks and does not include the text in context. If you later manually attach the TXT or select a quote for a request, the usual context-passing rules apply. The original in the chat does not change, and with a direct upload the scan is not saved in the database. The preview is plain text without the original layout, tables or accuracy guarantees; it works best with even, high-contrast printed text. Handwriting, rotated pages and complex columns may be recognized poorly.
 
-## Ограничения и эксплуатация
+## Limits and operation
 
-- Один файл до 5 МиБ. Статичные PNG, JPEG и WebP: до 16 млн пикселей и 8000 пикселей по стороне. Pillow проверяет формат и кадры, применяет ориентацию EXIF и переводит изображение в серый растр до 3200 пикселей по длинной стороне.
-- PDF до 100 страниц, без шифрования, ссылок и активного содержимого: та же проверка, что у файлов чата (`spaces.py`), затем проверка `pdfinfo`. За раз — 1–5 последовательных страниц. Poppler растеризует их по одной до 2600 пикселей по длинной стороне. Существующий текстовый слой не подставляется в результат.
-- До 100 000 символов; при переполнении выберите меньше страниц. Пустые страницы отмечаются отдельно. На сохранение действуют штатные квоты файлов чата.
-- Одна обработка на процесс API. Загрузка до 30 секунд, на обработку до 60 секунд с остановкой группы процессов. Отдельный процесс Python `-I`, приватный временный каталог с очисткой после обработки, фиксированный список переменных окружения без секретов приложения, один поток OpenMP. Linux-лимиты на процесс: 512 МиБ адресного пространства, 16 секунд CPU, 64 дескриптора, 12 МиБ на файл; у проверки PDF лимиты ниже. Это не отдельный контейнер или сетевая песочница.
-- Пересоберите образ API после обновления Dockerfile: он включает `poppler-utils`, `tesseract-ocr`, пакеты `tesseract-ocr-{rus,ukr,eng}` и `fonts-dejavu-core`. Проверьте модели: `docker compose exec api tesseract --list-langs`. Миграций и новых переменных окружения нет.
+- One file up to 5 MiB. Static PNG, JPEG and WebP: up to 16 million pixels and 8000 pixels per side. Pillow checks the format and frames, applies EXIF orientation and converts the image to a grayscale raster up to 3200 pixels on the long side.
+- PDF up to 100 pages, without encryption, links or active content: the same check as for chat files (`spaces.py`), then a `pdfinfo` check. 1–5 consecutive pages at a time. Poppler rasterizes them one by one up to 2600 pixels on the long side. An existing text layer is not substituted into the result.
+- Up to 100,000 characters; if it overflows, choose fewer pages. Empty pages are marked separately. The standard chat file quotas apply to saving.
+- One processing job per API process. Upload up to 30 seconds, processing up to 60 seconds with process-group termination. A separate Python `-I` process, a private temporary directory cleaned up after processing, a fixed list of environment variables without application secrets, one OpenMP thread. Linux per-process limits: 512 MiB of address space, 16 seconds of CPU, 64 descriptors, 12 MiB per file; the PDF check has lower limits. This is not a separate container or network sandbox.
+- Rebuild the API image after updating the Dockerfile: it includes `poppler-utils`, `tesseract-ocr`, the `tesseract-ocr-{rus,ukr,eng}` packages and `fonts-dejavu-core`. Check the models: `docker compose exec api tesseract --list-langs`. There are no migrations or new environment variables.
 
-## API владельца
+## Owner API
 
-- `POST /api/ocr` — байты одного файла в теле (не multipart), `Content-Type` равен `application/pdf`, `image/png`, `image/jpeg` или `image/webp`.
-- `POST /api/ocr/chats/{cid}/files/{fid}` — без тела, для уже сохранённого PDF этого чата.
-- Параметры обоих запросов: `language=ru|uk|en|mixed` (по умолчанию `mixed`), `first=1`, `last` по умолчанию равен `first`. Страницы нумеруются с 1 включительно. Ответ: `{"text":"…","pages":12,"first":3,"last":4,"empty":[]}`. `pages` — всего в документе, `empty` — номера страниц, на которых не найден текст.
-- Явное сохранение: `POST /api/spaces/chats/{cid}/files`, multipart-поле `file`, новый TXT в UTF-8. Отдельной операции записи в модуле OCR нет.
+- `POST /api/ocr` — bytes of one file in the body (not multipart), `Content-Type` is `application/pdf`, `image/png`, `image/jpeg` or `image/webp`.
+- `POST /api/ocr/chats/{cid}/files/{fid}` — no body, for an already saved PDF of this chat.
+- Parameters of both requests: `language=ru|uk|en|mixed` (default `mixed`), `first=1`, `last` defaults to `first`. Pages are numbered from 1 inclusive. Response: `{"text":"…","pages":12,"first":3,"last":4,"empty":[]}`. `pages` is the total in the document, `empty` lists page numbers where no text was found.
+- Explicit saving: `POST /api/spaces/chats/{cid}/files`, multipart field `file`, a new UTF-8 TXT. There is no separate write operation in the OCR module.
 
-## Проверка
+## Testing
 
-В окружении разработчика с установленными зависимостями backend, CLI из Dockerfile и тестовым `pgserver`: `cd backend && python -m unittest -v test_ocr`. Тесты генерируют изображения и сканированный PDF без текстового слоя и используют настоящий Tesseract; для проверки сохранения поднимается временная PostgreSQL. При отсутствии CLI интеграционные тесты пропускаются. Для нестандартного пути к бинарникам используйте `TEST_OCR_BIN` только при запуске тестов.
+In a developer environment with backend dependencies installed, the CLI from the Dockerfile and a test `pgserver`: `cd backend && python -m unittest -v test_ocr`. The tests generate images and a scanned PDF without a text layer and use real Tesseract; a temporary PostgreSQL is started to test saving. If the CLI is absent, integration tests are skipped. For a non-standard binary path, use `TEST_OCR_BIN` only when running tests.
 
-См. также [Автопилот](INBOX.md) для фонового OCR PDF и [Файлы](DRIVE.md).
+See also [Autopilot](INBOX.md) for background PDF OCR and [Files](DRIVE.md).
 
-Снимок в ZIP: `screens/ocr.png` — Проверка тестового изображения.
+ZIP snapshot: `screens/ocr.png` — Test image check.

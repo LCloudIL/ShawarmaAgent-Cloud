@@ -1,19 +1,19 @@
-# Чтение страниц в ShawarmaAgent
+# Reading pages in ShawarmaAgent
 
-`BrowserTools` — содержимое модального окна. Передайте `chatId` и `onInsert(fragment)`. Обработчик должен **добавлять** фрагмент в текущий черновик, не отправляя сообщение. При смене чата или размонтировании состояние чтения сбрасывается. Компонент не записывает документы в хранилище и не обращается к API приложения. После вставки действуют правила хранения и отправки самого чата.
+`BrowserTools` is the content of a modal window. Pass `chatId` and `onInsert(fragment)`. The handler must **append** the fragment to the current draft without sending a message. Switching chats or unmounting resets the reading state. The component does not write documents to storage and does not call the app API. After insertion, the chat's own storage and sending rules apply.
 
-1. Откройте сохранённый HTML, TXT или Markdown либо вставьте текст (для разметки включите «Разобрать как HTML»). Кодировка UTF-8, до 1 МиБ. Markdown читается как текст.
-2. Просмотрите текст, заголовки и ссылки. В разделе CSS укажите, например, `article p` или `h2, .lead` и нажмите «Извлечь». Извлекается текст совпавших элементов, а не значения атрибутов. Выбор сохраняется при смене раздела; одинаковые фрагменты учитываются один раз.
-3. Отметьте фрагменты и нажмите «В черновик». Источник и выдержки передаются как JSON с пометкой о недоверенных данных (до 12 000 знаков вместе с обрамлением). Это не защита от всех манипуляций моделью. Проверьте выдержки, имена файлов, параметры URL и общую длину черновика перед отправкой.
+1. Open a saved HTML, TXT, or Markdown file, or paste text (for markup, enable "Parse as HTML"). UTF-8 encoding, up to 1 MiB. Markdown is read as text.
+2. Review the text, headings, and links. In the CSS section, enter e.g. `article p` or `h2, .lead` and click "Extract". The text of matched elements is extracted, not attribute values. The selection is kept when switching sections; identical fragments are counted once.
+3. Mark fragments and click "To draft". The source and excerpts are passed as JSON marked as untrusted data (up to 12,000 characters including the framing). This is not protection against every model manipulation. Check the excerpts, file names, URL parameters, and total draft length before sending.
 
-## Границы
+## Limits
 
-HTML разбирается внутри неактивного `template` отдельного документа. Узлы не монтируются, скрипты не исполняются, ресурсы страницы не запрашиваются. React показывает только строки, ссылки не активны. Относительные ссылки файла остаются относительными; у статьи адреса разрешаются относительно URL запроса, не `<base>`. Список ссылок — данные, не список проверенных сайтов.
+HTML is parsed inside an inactive `template` of a separate document. Nodes are not mounted, scripts are not executed, and page resources are not requested. React shows only strings; links are not active. Relative links in a file stay relative; for an article, addresses resolve against the request URL, not `<base>`. The link list is data, not a list of verified sites.
 
-Это не визуальный браузер: нет вычисления стилей, динамического содержимого или точного воспроизведения пробелов. Возможны невидимый текст и пропуски. CSS применяется к очищенному фрагменту без оболочки `html`/`body`. Подсчёт слов приблизительный. Ограничения: 20 000 элементов, 160 символов селектора, 500 совпадений, до 1 048 576 символов результата. Разбор и поиск синхронные, сложные документы могут замедлить интерфейс.
+This is not a visual browser: there is no style computation, dynamic content, or exact whitespace reproduction. Invisible text and gaps are possible. CSS applies to the cleaned fragment without the `html`/`body` shell. Word counting is approximate. Limits: 20,000 elements, 160 selector characters, 500 matches, up to 1,048,576 result characters. Parsing and search are synchronous; complex documents may slow down the interface.
 
-## Необязательный HTTPS
+## Optional HTTPS
 
-Только по кнопке «Прочитать статью» браузер делает прямой GET (`mode: cors`, `credentials: omit`, `redirect: error`, `referrerPolicy: no-referrer`, `cache: no-store`). Срок ожидания — 15 с. Только `text/html`, `text/plain`, `text/markdown`. Внешний сайт видит IP, запрошенный URL и может видеть Origin приложения. Без прокси, серверного обхода CORS и повторных запросов при отказе. Даже разрешённый сайт может не поддерживать CORS: в таком случае сохраните страницу вручную.
+Only via the "Read article" button does the browser make a direct GET (`mode: cors`, `credentials: omit`, `redirect: error`, `referrerPolicy: no-referrer`, `cache: no-store`). The timeout is 15 s. Only `text/html`, `text/plain`, `text/markdown`. The external site sees the IP and the requested URL and may see the app Origin. No proxy, no server-side CORS bypass, and no retries on failure. Even an allowed site may not support CORS: in that case, save the page manually.
 
-Разрешены только точные имена `ru.wikipedia.org`, `en.wikipedia.org`, `developer.mozilla.org`, `raw.githubusercontent.com` на стандартном порту HTTPS. Адреса с учётными данными, локальные имена, любые IP-литералы, произвольные домены и собственный origin приложения отклоняются. Браузерный JavaScript не может проверить фактический IP после DNS-разрешения. В сети с подменой DNS или внутренней маршрутизацией используйте только файл или вставку; строгая изоляция на уровне IP требует сетевой политики вне приложения.
+Only the exact names `ru.wikipedia.org`, `en.wikipedia.org`, `developer.mozilla.org`, `raw.githubusercontent.com` on the standard HTTPS port are allowed. Addresses with credentials, local names, any IP literals, arbitrary domains, and the app's own origin are rejected. Browser JavaScript cannot verify the actual IP after DNS resolution. On a network with DNS spoofing or internal routing, use only a file or paste; strict IP-level isolation requires a network policy outside the app.

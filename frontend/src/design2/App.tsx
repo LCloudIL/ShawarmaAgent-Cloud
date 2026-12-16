@@ -147,7 +147,7 @@ function Panel({
       <div>
         <div className="d-menu-title">
           <b>{title}</b>
-          <button aria-label="Закрыть" onClick={close}>
+          <button aria-label="Close" onClick={close}>
             <X />
           </button>
         </div>
@@ -157,11 +157,11 @@ function Panel({
   );
 }
 const labels = {
-  queued: "В очереди",
-  running: "В работе",
-  done: "Готово",
-  failed: "Ошибка",
-  cancelled: "Отменено",
+  queued: "Queued",
+  running: "Running",
+  done: "Done",
+  failed: "Error",
+  cancelled: "Cancelled",
 };
 type Job = {
   id: string;
@@ -209,22 +209,22 @@ type State = {
 const examples = [
   {
     icon: Rows3,
-    title: "Составить план",
-    text: "Помоги составить план на неделю. Сначала спроси меня о целях и ограничениях.",
+    title: "Make a plan",
+    text: "Help me make a plan for the week. First ask me about my goals and constraints.",
   },
   {
     icon: Lightbulb,
-    title: "Найти идеи",
-    text: "Предложи пять идей для нового проекта с учётом моих интересов. Начни с пары вопросов.",
+    title: "Find ideas",
+    text: "Suggest five ideas for a new project based on my interests. Start with a couple of questions.",
   },
   {
     icon: FileText,
-    title: "Написать текст",
-    text: "Помоги написать короткое деловое письмо. Уточни, кому и о чём я хочу написать.",
+    title: "Write a text",
+    text: "Help me write a short business email. Ask me who it is for and what I want to write about.",
   },
 ];
 const date = (iso: string) =>
-  new Date(iso).toLocaleString("ru-RU", {
+  new Date(iso).toLocaleString("en-US", {
     day: "numeric",
     month: "short",
     hour: "2-digit",
@@ -239,24 +239,24 @@ const localDate = () => {
 const repeat = (n: number) =>
   (
     ({
-      0: "Один раз",
-      60: "Каждый час",
-      1440: "Каждый день",
-      10080: "Каждую неделю",
+      0: "Once",
+      60: "Every hour",
+      1440: "Every day",
+      10080: "Every week",
     }) as Record<number, string>
-  )[n] || `Каждые ${n} мин.`;
+  )[n] || `Every ${n} min.`;
 function Clip({ value }: { value: string }) {
   const [text, set] = useState("");
   return (
     <button
-      title="Скопировать ответ"
-      aria-label="Скопировать ответ"
+      title="Copy reply"
+      aria-label="Copy reply"
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(value);
-          set("Скопировано");
+          set("Copied");
         } catch {
-          set("Не удалось скопировать");
+          set("Could not copy");
         }
         setTimeout(() => set(""), 2000);
       }}
@@ -377,7 +377,7 @@ function App() {
       im.close();
       if (owner.current === id) picture(canvas.toDataURL("image/jpeg", 0.9));
     } catch {
-      warn("Не удалось открыть изображение. Выберите файл до 20 МБ.");
+      warn("Could not open the image. Choose a file up to 20 MB.");
     }
   }
   const voice = useRef<any>(null);
@@ -387,7 +387,7 @@ function App() {
     (window as any).webkitSpeechRecognition;
   function dictate() {
     if (typeof Recognition !== "function") {
-      warn("Диктовка не поддерживается этим браузером.");
+      warn("Dictation is not supported by this browser.");
       return;
     }
     if (voice.current) {
@@ -396,13 +396,13 @@ function App() {
     }
     if (
       !confirm(
-        "Распознавание речи может отправить звук голосовой службе браузера. Начать диктовку?",
+        "Speech recognition may send audio to the browser's voice service. Start dictation?",
       )
     )
       return;
     const v = new Recognition();
     voice.current = v;
-    v.lang = "ru-RU";
+    v.lang = "en-US";
     v.onresult = (e: any) => {
       if (voice.current === v)
         write((x) => (x + " " + e.results[0][0].transcript).trim());
@@ -414,7 +414,7 @@ function App() {
       }
     };
     v.onerror = () =>
-      warn("Не удалось распознать речь. Проверьте разрешение на микрофон.");
+      warn("Could not recognize speech. Check the microphone permission.");
     listen(true);
     v.start();
   }
@@ -471,7 +471,7 @@ function App() {
       )
     )
       tell(
-        "Черновик сохранён только в этой вкладке. Проверьте свободное место на устройстве.",
+        "The draft is saved only in this tab. Check the free space on the device.",
       );
   };
   useEffect(() => {
@@ -688,28 +688,28 @@ function App() {
     if (!draft.trim() || busy) return;
     if (pieces.length && (later || draft.trim().startsWith("/")))
       return warn(
-        "Разовые вложения доступны только в обычном чате. Для расписаний настройте фрагменты в Пространствах.",
+        "One-off attachments are available only in a regular chat. For schedules, set up fragments in Spaces.",
       );
     if (photo && (later || draft.trim().startsWith("/")))
-      return warn("Фото доступны только без команд и планирования.");
+      return warn("Photos are available only without teams and scheduling.");
     if (
       /^\/(python|js|sh)(\s|$)/.test(draft.trim()) &&
       !confirm(
-        "Запустить этот код в изолированной среде? Убедитесь, что код проверен и не содержит секретов.",
+        "Run this code in the isolated environment? Make sure the code has been reviewed and contains no secrets.",
       )
     )
       return;
     if (later && draft.trim().startsWith("/guide "))
       return warn(
-        "Для расписания используйте /browse: режим /guide требует вашего присутствия.",
+        "For schedules, use /browse: /guide mode requires your presence.",
       );
     if (later && !(+new Date(when) > Date.now()))
-      return warn("Выберите время в будущем");
+      return warn("Choose a time in the future");
     if (active && !later) return;
     if (!navigator.onLine && !later && !photo && !pieces.length) {
       enqueueOffline({ chatId: id, text: draft.trim() });
       clearEditor();
-      tell("Нет сети — сообщение в офлайн-очереди, отправится при подключении");
+      tell("No network — the message is in the offline queue and will be sent when you reconnect");
       return;
     }
     const finalPrompt =
@@ -738,7 +738,7 @@ function App() {
       if (owner.current === id) {
         if (later) {
           navigate(chat_id, true, false, true);
-          tell("Задание добавлено в расписание");
+          tell("Task added to the schedule");
         } else if (chat_id === id) {
           clearEditor();
           follow.current = true;
@@ -750,7 +750,7 @@ function App() {
     });
   }
   function remove(kind: "jobs" | "schedules", key: string) {
-    if (kind === "schedules" && !confirm("Удалить это задание из расписания?"))
+    if (kind === "schedules" && !confirm("Delete this task from the schedule?"))
       return;
     void act(async () => {
       await api(kind + "/" + encodeURIComponent(key), "DELETE");
@@ -888,7 +888,7 @@ function App() {
   }, [level]);
   function stop(job: string) {
     if (
-      confirm("Остановить задание? Уже отправленный запрос может быть оплачен.")
+      confirm("Stop the task? A request already sent may be charged.")
     )
       remove("jobs", job);
   }
@@ -905,7 +905,7 @@ function App() {
   const alert = error ? (
     <div role="alert">
       {error}
-      <button aria-label="Закрыть" onClick={() => warn("")}>
+      <button aria-label="Close" onClick={() => warn("")}>
         <X />
       </button>
     </div>
@@ -941,10 +941,10 @@ function App() {
         {network ? (
           <>
             <p>{network}</p>
-            <button onClick={() => void refresh()}>Повторить</button>
+            <button onClick={() => void refresh()}>Retry</button>
           </>
         ) : (
-          <span role="status">Загрузка чатов…</span>
+          <span role="status">Loading chats…</span>
         )}
       </section>
     );
@@ -989,7 +989,7 @@ function App() {
     const j = state.jobs.find((item) => item.chat_id === c.id);
     return {
       id: c.id,
-      title: c.title || "Без названия",
+      title: c.title || "Untitled",
       busy: state.jobs.some(
         (item) =>
           item.chat_id === c.id && ["running", "queued"].includes(item.status),
@@ -1001,14 +1001,14 @@ function App() {
         .replace(/\s+/g, " ")
         .slice(0, 110),
       time: j?.created_at
-        ? new Date(j.created_at).toLocaleTimeString("ru-RU", {
+        ? new Date(j.created_at).toLocaleTimeString("en-US", {
             hour: "2-digit",
             minute: "2-digit",
           })
         : "",
     };
   });
-  const title = chat?.title || "Новый чат";
+  const title = chat?.title || "New chat";
   return (
     <div className="d-root" ref={shellRef} data-wide={wide && !collapsed}>
       {watch && (
@@ -1076,7 +1076,7 @@ function App() {
           // Without a chat the picker is not opened at all (header
           // routes to global defaults); this is a defensive guard.
           throw Error(
-            "Сначала откройте чат: модель без чата задаётся в глобальных настройках по умолчанию.",
+            "Open a chat first: the model without a chat is set in the global default settings.",
           );
         }}
         onClose={() => setModelPickerOpen(false)}
@@ -1097,7 +1097,7 @@ function App() {
       <DefaultsSheet
         open={defaultsOpen}
         chatId={id}
-        backLabel={settingsOpen || returnToSettings ? "Настройки" : "Чат"}
+        backLabel={settingsOpen || returnToSettings ? "Settings" : "Chat"}
         onClose={closeDefaults}
       />
       <SettingsView
@@ -1135,7 +1135,7 @@ function App() {
           setPlatformOpen(true);
         }}
         onLogout={() =>
-          confirm("Выйти из аккаунта?") &&
+          confirm("Sign out of your account?") &&
           void act(async () => {
             await api("logout", "POST");
             reset();
@@ -1145,38 +1145,38 @@ function App() {
       <McpHubSheet
         open={rc6Sheet === "mcp"}
         onClose={closeRc6Sheet}
-        backLabel={returnToSettings ? "Настройки" : "Чат"}
+        backLabel={returnToSettings ? "Settings" : "Chat"}
         chatId={id}
       />
       <UsageStatsSheet
         open={rc6Sheet === "usage"}
         onClose={closeRc6Sheet}
-        backLabel={returnToSettings ? "Настройки" : "Чат"}
+        backLabel={returnToSettings ? "Settings" : "Chat"}
       />
       <SoulSettingsSheet
         open={rc6Sheet === "soul"}
         onClose={closeRc6Sheet}
-        backLabel={returnToSettings ? "Настройки" : "Чат"}
+        backLabel={returnToSettings ? "Settings" : "Chat"}
       />
       <EnvVarsSheet
         open={rc6Sheet === "env"}
         onClose={closeRc6Sheet}
-        backLabel={returnToSettings ? "Настройки" : "Чат"}
+        backLabel={returnToSettings ? "Settings" : "Chat"}
       />
       <BackupCenterSheet
         open={rc6Sheet === "backups"}
         onClose={closeRc6Sheet}
-        backLabel={returnToSettings ? "Настройки" : "Чат"}
+        backLabel={returnToSettings ? "Settings" : "Chat"}
       />
       <ModelGroupsSheet
         open={rc6Sheet === "groups"}
         onClose={closeRc6Sheet}
-        backLabel={returnToSettings ? "Настройки" : "Чат"}
+        backLabel={returnToSettings ? "Settings" : "Chat"}
       />
       <HelperSheet
         open={rc6Sheet === "helper"}
         onClose={closeRc6Sheet}
-        backLabel={returnToSettings ? "Настройки" : "Чат"}
+        backLabel={returnToSettings ? "Settings" : "Chat"}
         chatId={id}
         draftText={draft}
         onApplyDraft={(t) => {
@@ -1189,18 +1189,18 @@ function App() {
       <SessionContextSheet
         open={rc6Sheet === "context"}
         onClose={closeRc6Sheet}
-        backLabel={returnToSettings ? "Настройки" : "Чат"}
+        backLabel={returnToSettings ? "Settings" : "Chat"}
         chatId={id}
       />
       <PasskeysSheet
         open={rc6Sheet === "passkeys"}
         onClose={closeRc6Sheet}
-        backLabel={returnToSettings ? "Настройки" : "Чат"}
+        backLabel={returnToSettings ? "Settings" : "Chat"}
       />
       <VoiceMode
         open={rc6Sheet === "voice"}
         onClose={closeRc6Sheet}
-        backLabel={returnToSettings ? "Настройки" : "Чат"}
+        backLabel={returnToSettings ? "Settings" : "Chat"}
         lastAssistantReply={jobs[jobs.length - 1]?.result || undefined}
         onTranscript={(txt) => {
           write(txt);
@@ -1219,7 +1219,7 @@ function App() {
           create={() => navigate()}
           schedule={() => navigate("", true)}
           logout={() => {
-            if (confirm("Выйти из аккаунта?"))
+            if (confirm("Sign out of your account?"))
               void act(async () => {
                 await api("logout", "POST");
                 reset();
@@ -1239,8 +1239,8 @@ function App() {
           title={title}
           model={
             state.provider_configured === false
-              ? "Настроить модель"
-              : chat?.model || state.model || "Выбрать модель"
+              ? "Set up model"
+              : chat?.model || state.model || "Choose model"
           }
           mode={list ? "schedule" : selectMode ? "select" : "chat"}
           count={pickedIds.length}
@@ -1268,7 +1268,7 @@ function App() {
           {network && (
             <div role="alert">
               {network}
-              <button aria-label="Повторить" onClick={() => void refresh()}>
+              <button aria-label="Retry" onClick={() => void refresh()}>
                 <RefreshCw />
               </button>
             </div>
@@ -1283,7 +1283,7 @@ function App() {
             <div className="warning-bar" role="status">
               <span>{state.warnings[0]}</span>
               <button type="button" onClick={() => setStudio(15)}>
-                Диагностика
+                Diagnostics
               </button>
             </div>
           )}
@@ -1295,9 +1295,9 @@ function App() {
                 {!state.schedules.length && (
                   <div className="d-empty">
                     <CalendarClock />
-                    <h2>Нет заданий</h2>
+                    <h2>No tasks</h2>
                     <button onClick={() => navigate("", false, true)}>
-                      Запланировать
+                      Schedule
                     </button>
                   </div>
                 )}
@@ -1310,7 +1310,7 @@ function App() {
                       </b>
                       <small>{repeat(s.interval_minutes)}</small>
                       <button
-                        aria-label="Удалить задание"
+                        aria-label="Delete task"
                         disabled={busy}
                         onClick={() => remove("schedules", s.id)}
                       >
@@ -1319,7 +1319,7 @@ function App() {
                     </div>
                     <p>{s.prompt}</p>
                     <button onClick={() => navigate(s.chat_id)}>
-                      Открыть чат
+                      Open chat
                       <ChevronRight />
                     </button>
                   </article>
@@ -1328,13 +1328,13 @@ function App() {
             ) : !jobs.length ? (
               <div className="d-empty">
                 <Emblem />
-                <h1>{later ? "Что запланируем?" : "С чего начнём?"}</h1>
+                <h1>{later ? "What shall we schedule?" : "Where shall we start?"}</h1>
                 {state.provider_configured === false ? (
                   <button
                     data-testid="setup-provider-cta"
                     onClick={() => openStudioTools(3)}
                   >
-                    Настроить AI-провайдера <ChevronRight />
+                    Set up AI provider <ChevronRight />
                   </button>
                 ) : (
                   examples.map((x) => (
@@ -1468,7 +1468,7 @@ function App() {
                       <div className="d-user">
                         {j.attached && (
                           <button
-                            aria-label="Открыть фото"
+                            aria-label="Open photo"
                             onClick={() => {
                               view("/api/image/" + j.id);
                               display("image");
@@ -1477,7 +1477,7 @@ function App() {
                             <img
                               loading="lazy"
                               src={"/api/image/" + j.id}
-                              alt="Фото к заданию"
+                              alt="Task photo"
                             />
                           </button>
                         )}
@@ -1487,8 +1487,8 @@ function App() {
                           </small>
                         ))}
                         {j.prompt
-                          .replace(/^\/inbox /, "Автопилот · ")
-                          .replace(/^\/mission /, "Миссия · ")
+                          .replace(/^\/inbox /, "Autopilot · ")
+                          .replace(/^\/mission /, "Mission · ")
                           .replace(/^\/swarm /, "")}
                       </div>
                     </div>
@@ -1509,7 +1509,7 @@ function App() {
                             )
                           }
                         />
-                        Выбрать это сообщение
+                        Select this message
                       </label>
                     )}
                     {/^\/(guide|browse) /.test(j.prompt) && (
@@ -1519,8 +1519,8 @@ function App() {
                       >
                         <PanelsTopLeft />
                         {["running", "queued"].includes(j.status)
-                          ? "Смотреть браузер"
-                          : "Снимки и журнал"}
+                          ? "Watch browser"
+                          : "Snapshots and log"}
                       </button>
                     )}
                     {/^\/(mission|swarm|inbox) /.test(j.prompt) && (
@@ -1538,10 +1538,10 @@ function App() {
                       >
                         <PanelsTopLeft />
                         {j.prompt.startsWith("/mission ")
-                          ? "Миссии"
+                          ? "Missions"
                           : j.prompt.startsWith("/swarm ")
-                            ? "Субагенты"
-                            : "Автопилот"}
+                            ? "Sub-agents"
+                            : "Autopilot"}
                       </button>
                     )}
                     {j.status !== "done" && (
@@ -1554,18 +1554,18 @@ function App() {
                           labels[j.status]}
                         {active !== j.id &&
                           ["running", "queued"].includes(j.status) && (
-                            <button onClick={() => stop(j.id)}>Отменить</button>
+                            <button onClick={() => stop(j.id)}>Cancel</button>
                           )}
                       </div>
                     )}
                     {j.meta?.fallback_used && (
                       <div className="rc6-fallback-badge">
-                        Авто-фаллбэк · {j.meta.model}
+                        Auto-fallback · {j.meta.model}
                       </div>
                     )}
                     {j.meta?.vision_rerouted && (
                       <div className="rc6-fallback-badge">
-                        Vision-резолвер · {j.meta.model}
+                        Vision resolver · {j.meta.model}
                       </div>
                     )}
                     <ToolLiveBar events={showTools} />
@@ -1612,8 +1612,8 @@ function App() {
                       {j.result && <Clip value={j.result} />}
                       <button
                         type="button"
-                        title="Ответить с цитатой"
-                        aria-label="Ответить с цитатой"
+                        title="Reply with quote"
+                        aria-label="Reply with quote"
                         onClick={() => {
                           setReplyQuote({
                             owner: id,
@@ -1629,12 +1629,12 @@ function App() {
                         <ExportReply
                           chatId={j.chat_id}
                           text={j.result}
-                          title={chat?.title || "Ответ"}
+                          title={chat?.title || "Reply"}
                         />
                       )}
                       {j.result && "speechSynthesis" in window && (
                         <button
-                          aria-label="Озвучить или остановить"
+                          aria-label="Read aloud or stop"
                           onClick={() => {
                             const s = window.speechSynthesis;
                             if (s.speaking) s.cancel();
@@ -1653,7 +1653,7 @@ function App() {
                               area.current?.focus();
                             }}
                           >
-                            Повторить
+                            Retry
                           </button>
                         )}
                     </div>
@@ -1668,7 +1668,7 @@ function App() {
             {showJumpDown && (
               <button
                 className="d-jump"
-                aria-label="К новым сообщениям"
+                aria-label="To new messages"
                 onClick={() => {
                   follow.current = true;
                   if (scroll.current)
@@ -1681,12 +1681,12 @@ function App() {
             {chatTools?.compute && chatTools.mode === "auto" && (
               <button className="d-auto" disabled={busy} onClick={linux}>
                 <Terminal />
-                Linux: Авто · Выключить
+                Linux: Auto · Turn off
               </button>
             )}
             {listening && (
               <button className="d-auto" onClick={dictate}>
-                Остановить диктовку
+                Stop dictation
               </button>
             )}
             {!!id && (
@@ -1738,15 +1738,15 @@ function App() {
               )}
               {photo && (
                 <button type="button" onClick={() => picture("")}>
-                  <img src={photo} alt="Вложение" height="56" />
-                  Удалить фото
+                  <img src={photo} alt="Attachment" height="56" />
+                  Delete photo
                   <X />
                 </button>
               )}
               {later && (
                 <div className="timing">
                   <label>
-                    По местному времени
+                    Local time
                     <input
                       type="datetime-local"
                       required
@@ -1755,7 +1755,7 @@ function App() {
                     />
                   </label>
                   <label>
-                    Повтор
+                    Repeat
                     <select
                       value={interval}
                       onChange={(e) => cycle(+e.target.value)}
@@ -1776,12 +1776,12 @@ function App() {
                     style={{ color: "var(--ios-blue)", flexShrink: 0 }}
                   />
                   <span className="sa-reply-bar-text">
-                    <strong>Ответ:</strong>
+                    <strong>Reply:</strong>
                     {replyQuote.text}
                   </span>
                   <button
                     type="button"
-                    aria-label="Убрать цитату"
+                    aria-label="Remove quote"
                     onClick={() => setReplyQuote(null)}
                   >
                     <X size={14} />
@@ -1790,12 +1790,12 @@ function App() {
               )}
               {later && (
                 <button type="button" onClick={() => plan(false)}>
-                  Отменить планирование
+                  Cancel scheduling
                 </button>
               )}
               <div className="d-input">
                 <button
-                  aria-label="Добавить"
+                  aria-label="Add"
                   type="button"
                   disabled={busy}
                   onClick={() => display("add")}
@@ -1804,12 +1804,12 @@ function App() {
                 </button>
                 <textarea
                   maxLength={16000}
-                  aria-label="Задание"
+                  aria-label="Task"
                   readOnly={busy}
                   ref={area}
                   value={draft}
                   rows={1}
-                  placeholder="Сообщение"
+                  placeholder="Message"
                   onChange={(e) => write(e.target.value)}
                   onKeyDown={(e) => {
                     if (
@@ -1827,7 +1827,7 @@ function App() {
                 {active ? (
                   <button
                     key="stop"
-                    aria-label="Остановить"
+                    aria-label="Stop"
                     disabled={busy}
                     type="button"
                     className="d-primary"
@@ -1838,7 +1838,7 @@ function App() {
                 ) : draft.trim() || later ? (
                   <button
                     key="send"
-                    aria-label={later ? "Создать задание" : "Отправить"}
+                    aria-label={later ? "Create task" : "Send"}
                     className="d-primary"
                     type="submit"
                     disabled={busy || !draft.trim()}
@@ -1856,7 +1856,7 @@ function App() {
                     key="voice"
                     className="d-primary"
                     type="button"
-                    aria-label="Голосовой режим"
+                    aria-label="Voice mode"
                     data-testid="composer-voice-btn"
                     onClick={() => openSheetFromChat("voice")}
                   >
@@ -1875,10 +1875,10 @@ function App() {
             panel === "actions"
               ? title
               : panel === "add"
-                ? "Добавить"
+                ? "Add"
                 : panel === "image"
-                  ? "Фото"
-                  : "Экспорт"
+                  ? "Photo"
+                  : "Export"
           }
         >
           {panel === "actions" && (
@@ -1891,7 +1891,7 @@ function App() {
                 }}
               >
                 <SlidersHorizontal />
-                Инструменты и настройки
+                Tools and settings
               </button>
               {chatTools?.compute && chat && (
                 <button
@@ -1901,7 +1901,7 @@ function App() {
                 >
                   <Terminal />
                   Linux{" "}
-                  <small>{chatTools.mode === "auto" ? "Авто" : "Выкл"}</small>
+                  <small>{chatTools.mode === "auto" ? "Auto" : "Off"}</small>
                 </button>
               )}
               <button
@@ -1911,7 +1911,7 @@ function App() {
                 }}
               >
                 <SlidersHorizontal />
-                Инструменты чата
+                Chat tools
               </button>
               <button
                 data-testid="header-platform-btn"
@@ -1922,7 +1922,7 @@ function App() {
                 }}
               >
                 <Terminal />
-                Платформа: терминал, задачи, разрешения
+                Platform: terminal, tasks, permissions
               </button>
               <button
                 data-testid="header-context-btn"
@@ -1932,7 +1932,7 @@ function App() {
                 }}
               >
                 <BookOpen />
-                Навыки и память
+                Skills and memory
               </button>
               {!!jobs.length && (
                 <button
@@ -1943,7 +1943,7 @@ function App() {
                   }}
                 >
                   <CheckSquare />
-                  Выбрать сообщения
+                  Select messages
                 </button>
               )}
             </>
@@ -1955,7 +1955,7 @@ function App() {
               onClear={unpick}
             />
           )}
-          {panel === "image" && <img src={image} alt="Вложение" />}
+          {panel === "image" && <img src={image} alt="Attachment" />}
           {panel === "add" && (
             <>
               {!later && (
@@ -1967,7 +1967,7 @@ function App() {
                     }}
                   >
                     <ImagePlus />
-                    Прикрепить фото
+                    Attach photo
                   </button>
                   <Attachments
                     chatId={id}
@@ -1988,7 +1988,7 @@ function App() {
                     }}
                   >
                     <Wand2 />
-                    Помощник по тексту
+                    Text assistant
                   </button>
                   {draft.trim() &&
                     !photo &&
@@ -2002,7 +2002,7 @@ function App() {
                         }}
                       >
                         <ListChecks />
-                        Открыть как миссию
+                        Open as mission
                       </button>
                     )}
                   {Recognition && (
@@ -2013,7 +2013,7 @@ function App() {
                       }}
                     >
                       <Mic />
-                      Диктовка
+                      Dictation
                     </button>
                   )}
                 </>
@@ -2027,7 +2027,7 @@ function App() {
                 }}
               >
                 <CalendarClock />
-                {later ? "Отменить планирование" : "Запланировать"}
+                {later ? "Cancel scheduling" : "Schedule"}
               </button>
             </>
           )}

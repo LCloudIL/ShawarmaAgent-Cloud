@@ -17,29 +17,29 @@ export default function Devices() {
       set(await r.json());
       warn("");
     } catch {
-      warn("Не удалось загрузить устройства.");
+      warn("Could not load devices.");
     }
   }
   useEffect(() => {
     void load();
   }, []);
   async function revoke(id: string) {
-    if (!confirm("Завершить выбранные сеансы? Понадобится повторный вход."))
+    if (!confirm("End the selected sessions? Signing in again will be required."))
       return;
     try {
       const r = await fetch("/api/devices/" + id, { method: "DELETE" });
       if (!r.ok) throw Error();
       await load();
     } catch {
-      warn("Ошибка отключения.");
+      warn("Disconnect error.");
     }
   }
   return (
     <div className="stForm">
       <p>
-        Вход по паролю и коду Google Authenticator. На доверенном устройстве
-        вход сохраняется до 30 дней. Приложение на домашнем экране и обычный
-        браузер могут иметь отдельные сеансы.
+        Sign-in uses a password and a Google Authenticator code. On a trusted device,
+        sign-in is kept for up to 30 days. The Home Screen app and a regular
+        browser may have separate sessions.
       </p>
       {devices.map((d) => (
         <div
@@ -52,21 +52,21 @@ export default function Devices() {
         >
           <strong>
             {d.device}
-            {d.current ? " · это устройство" : ""}
+            {d.current ? " · this device" : ""}
           </strong>
-          <p>Вход: {new Date(d.created * 1000).toLocaleString("ru-RU")}</p>
+          <p>Signed in: {new Date(d.created * 1000).toLocaleString("en-US")}</p>
           <small>
-            {d.remember ? "Запомнено" : "Временный вход"} · до{" "}
-            {new Date(d.expires * 1000).toLocaleString("ru-RU")}
+            {d.remember ? "Remembered" : "Temporary sign-in"} · until{" "}
+            {new Date(d.expires * 1000).toLocaleString("en-US")}
           </small>
           {!d.current && (
-            <button onClick={() => revoke(d.id)}>Завершить сеанс</button>
+            <button onClick={() => revoke(d.id)}>End session</button>
           )}
         </div>
       ))}
       {error}
       <button disabled={devices.length < 2} onClick={() => revoke("others")}>
-        Выйти на всех других устройствах
+        Sign out on all other devices
       </button>
     </div>
   );

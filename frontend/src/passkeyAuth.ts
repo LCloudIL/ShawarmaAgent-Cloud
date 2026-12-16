@@ -20,9 +20,9 @@ export function passkeysSupported(): boolean {
 }
 
 export async function registerPasskey(name: string): Promise<void> {
-  if (!passkeysSupported()) throw new Error("Браузер не поддерживает Passkeys / Face ID.");
+  if (!passkeysSupported()) throw new Error("This browser does not support Passkeys / Face ID.");
   const optRes = await fetch("/api/auth/passkeys/register/options", { method: "POST" });
-  if (!optRes.ok) throw new Error("Не удалось начать регистрацию Passkey.");
+  if (!optRes.ok) throw new Error("Could not start Passkey registration.");
   const opts = await optRes.json();
 
   const cred = (await navigator.credentials.create({
@@ -36,7 +36,7 @@ export async function registerPasskey(name: string): Promise<void> {
       })),
     },
   })) as PublicKeyCredential | null;
-  if (!cred) throw new Error("Регистрация отменена.");
+  if (!cred) throw new Error("Registration cancelled.");
   const resp = cred.response as AuthenticatorAttestationResponse;
 
   const spki = typeof resp.getPublicKey === "function" ? resp.getPublicKey() : null;
@@ -56,14 +56,14 @@ export async function registerPasskey(name: string): Promise<void> {
   });
   if (!verifyRes.ok) {
     const d = await verifyRes.json().catch(() => ({}));
-    throw new Error(d.detail || "Сервер отклонил регистрацию Passkey.");
+    throw new Error(d.detail || "The server rejected Passkey registration.");
   }
 }
 
 export async function loginWithPasskey(remember = true): Promise<void> {
-  if (!passkeysSupported()) throw new Error("Браузер не поддерживает Passkeys.");
+  if (!passkeysSupported()) throw new Error("This browser does not support Passkeys.");
   const optRes = await fetch("/api/auth/passkeys/login/options", { method: "POST" });
-  if (!optRes.ok) throw new Error("Passkeys ещё не привязаны.");
+  if (!optRes.ok) throw new Error("No Passkeys are linked yet.");
   const opts = await optRes.json();
 
   const cred = (await navigator.credentials.get({
@@ -76,7 +76,7 @@ export async function loginWithPasskey(remember = true): Promise<void> {
       })),
     },
   })) as PublicKeyCredential | null;
-  if (!cred) throw new Error("Вход отменён.");
+  if (!cred) throw new Error("Sign-in cancelled.");
   const resp = cred.response as AuthenticatorAssertionResponse;
 
   const verifyRes = await fetch("/api/auth/passkeys/login/verify", {
@@ -92,6 +92,6 @@ export async function loginWithPasskey(remember = true): Promise<void> {
   });
   if (!verifyRes.ok) {
     const d = await verifyRes.json().catch(() => ({}));
-    throw new Error(d.detail || "Проверка Face ID / Passkey не пройдена.");
+    throw new Error(d.detail || "Face ID / Passkey verification failed.");
   }
 }

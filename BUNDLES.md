@@ -1,38 +1,38 @@
-# Пакеты навыков
+# Skill bundles
 
-Пакет принадлежит одному чату. **Новый пакет** открывает редактор: укажите название и инструкцию `SKILL.md`, при необходимости добавьте справочные тексты. Можно писать вручную или читать файлы UTF-8 с устройства. Сохранение, импорт и восстановление **не включают** навык и не меняют уже действующую версию.
+A bundle belongs to one chat. **New bundle** opens the editor: specify a title and the `SKILL.md` instruction, and add reference texts if needed. You can write manually or read UTF-8 files from the device. Saving, importing and restoring do **not enable** the skill and do not change the currently active version.
 
-1. Откройте пакет и проверьте все файлы. Текст показывается буквально: без HTML, обработки YAML, переходов по ссылкам, исполнения скриптов или команд. Не добавляйте секреты. Недоверенный текст может повлиять на ответы.
-2. Нажмите **Включить v…** и подтвердите. В «Памяти и навыках» появится одна включённая запись `skill` только для этого чата, с подбором по релевантности. Сначала идёт инструкция, затем справка по порядку, с заголовками файлов. Повторное включение обновляет связанную запись. Профиль чата и общий бюджет контекста [библиотеки](LIBRARY.md) по-прежнему действуют: совпадение и передача всего пакета не гарантированы. Тексты могут передаваться внешней модели и, при настройке, сервису векторизации.
-3. **История версий** показывает даты, названия и источники откатов. Можно посмотреть или скачать любую версию. **Восстановить** создаёт новую версию, не стирая промежуточных. Чтобы применить её, отдельно подтвердите включение.
-4. **Выключить** оставляет запись в библиотеке выключенной. Переключатель в самой библиотеке также работает. Если название, текст, тип, фильтр или область записи изменились вручную, пакет не перезапишет и не удалит отличающуюся запись. Проверьте её отдельно: при следующем включении создаётся новая копия. Удаление пакета стирает его историю и связанную неизменённую копию. При удалении чата удаляются его пакеты. Эти операции не отзывают уже переданные данные.
+1. Open the bundle and check all files. Text is shown literally: no HTML, YAML processing, link following, or script/command execution. Do not add secrets. Untrusted text can influence responses.
+2. Click **Enable v…** and confirm. In "Memory and skills", one enabled `skill` entry appears for this chat only, matched by relevance. The instruction comes first, then the references in order, with file headings. Enabling again updates the linked entry. The chat profile and the overall context budget of the [library](LIBRARY.md) still apply: a match and delivery of the whole bundle are not guaranteed. Texts may be passed to an external model and, if configured, to an embedding service.
+3. **Version history** shows dates, titles and rollback sources. Any version can be viewed or downloaded. **Restore** creates a new version without erasing intermediate ones. To apply it, separately confirm enabling.
+4. **Disable** leaves the library entry disabled. The toggle in the library itself also works. If the entry's title, text, type, filter or scope were changed manually, the bundle will not overwrite or delete the differing entry. Check it separately: on the next enable, a new copy is created. Deleting a bundle erases its history and the linked unchanged copy. Deleting a chat deletes its bundles. These operations do not retract data already sent.
 
-## Перенос
+## Transfer
 
-JSON — незашифрованный снимок **одной выбранной версии**. Без идентификаторов, истории, области и флага включения. Импорт создаёт отдельный пакет v1 в открытом чате. Повторный импорт создаёт дубликат. Не путайте этот формат с архивом библиотеки (там только обычные записи). Для сохранения всей истории нужна резервная копия PostgreSQL.
+JSON is an unencrypted snapshot of **one selected version**. Without identifiers, history, scope or the enabled flag. Import creates a separate v1 bundle in the open chat. Re-importing creates a duplicate. Do not confuse this format with the library archive (which holds only ordinary entries). Preserving the full history requires a PostgreSQL backup.
 
 ```json
 {
   "format": "pebble-skill-1",
-  "title": "Сводка продаж",
+  "title": "Sales summary",
   "files": [
-    {"name": "SKILL.md", "text": "Сопоставь продажи с прошлой неделей."},
-    {"name": "references/units.txt", "text": "Суммы в рублях, изменения в процентах."}
+    {"name": "SKILL.md", "text": "Compare sales with last week."},
+    {"name": "references/units.txt", "text": "Amounts in dollars, changes in percent."}
   ]
 }
 ```
 
-До 50 пакетов на чат, до 100 версий на пакет. JSON UTF-8 до 128 КиБ. Название 1–120 символов. Первый файл `SKILL.md` до 8 000 символов, затем до 8 файлов `references/имя.md` или `.txt`, до 4 000 каждый. Имя без расширения: 1–60 латинских букв, цифр, `_` или `-`, без повторов независимо от регистра. Вместе с заголовками `## имя_файла` и разделителями — до 9 000 символов. Не принимаются пустые тексты, посторонние поля, дубли ключей JSON, вложенные пути и исполняемые расширения. Не используются ZIP, файловая система или инструменты выполнения.
+Up to 50 bundles per chat, up to 100 versions per bundle. UTF-8 JSON up to 128 KiB. Title 1–120 characters. The first file `SKILL.md` up to 8,000 characters, then up to 8 files `references/name.md` or `.txt`, up to 4,000 each. The name without extension: 1–60 Latin letters, digits, `_` or `-`, with no repeats regardless of case. Together with `## filename` headings and separators — up to 9,000 characters. Empty texts, extraneous fields, duplicate JSON keys, nested paths and executable extensions are not accepted. No ZIP, filesystem or execution tools are used.
 
-## Подключение и API
+## Wiring and API
 
-Включите `bundles` в список модулей после `library`: `bundles.init(c)` в стартовой транзакции после `chats` и `library_entries`, `bundles.install(app, db, owner)` один раз. React: `import Bundles from './Bundles'` и `<Bundles chatId={chatId || ''} />` вне других форм. Новых зависимостей нет.
+Enable `bundles` in the module list after `library`: `bundles.init(c)` in the startup transaction after `chats` and `library_entries`, `bundles.install(app, db, owner)` once. React: `import Bundles from './Bundles'` and `<Bundles chatId={chatId || ''} />` outside other forms. No new dependencies.
 
-База `/api/bundles`; каждый маршрут требует `owner` и параметр `chat_id`. Для изменения существующего пакета обязателен `base` — номер текущей версии `head` (409 при конфликте). Все параметры, кроме JSON пакета, в строке запроса.
+Base `/api/bundles`; every route requires `owner` and a `chat_id` parameter. Changing an existing bundle requires `base` — the current `head` version number (409 on conflict). All parameters except the bundle JSON are in the query string.
 
-- `GET` — список; `POST` и `POST /import` — создание по JSON выше.
-- `GET /{id}` — содержимое и история; `GET /{id}/export` — переносимый JSON. Необязательный `revision` выбирает версию, иначе текущая.
-- `PUT /{id}` — новая версия из JSON; `POST /{id}/rollback` — новая версия из более ранней `revision`.
-- `POST /{id}/activate` — включить текущую версию; `POST /{id}/deactivate` — выключить связанную копию; `DELETE /{id}` — удалить пакет с историей и связанной копией.
+- `GET` — list; `POST` and `POST /import` — create from the JSON above.
+- `GET /{id}` — content and history; `GET /{id}/export` — portable JSON. The optional `revision` selects a version, otherwise the current one.
+- `PUT /{id}` — a new version from JSON; `POST /{id}/rollback` — a new version from an earlier `revision`.
+- `POST /{id}/activate` — enable the current version; `POST /{id}/deactivate` — disable the linked copy; `DELETE /{id}` — delete the bundle with its history and linked copy.
 
-Проверка из `backend`: `../../v/bin/python -B test_bundles.py -v` (изолированный временный `pgserver`).
+Verify from `backend`: `../../v/bin/python -B test_bundles.py -v` (an isolated temporary `pgserver`).

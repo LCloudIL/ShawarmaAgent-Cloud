@@ -21,17 +21,17 @@ try {
   await p.goto("https://" + process.env.DOMAIN);
   await p.locator("input[name=password]").fill(process.env.APP_PASSWORD);
   await p.locator("input[name=code]").fill(process.env.TEST_OTP);
-  await text("Войти").click();
-  await p.locator('button[aria-label="Документы чата"]').click();
+  await text("Sign in").click();
+  await p.locator('button[aria-label="Chat documents"]').click();
   await p.locator(".attach input[type=file]").setInputFiles({
     name: "note.txt",
     mimeType: "text/plain",
     buffer: Buffer.from("sample-line"),
   });
-  await text("Прикрепить к сообщению").click();
-  await label("Задание").fill("Подготовь сводку");
-  await label("Отправить").click();
-  await label("Экспорт ответа").click();
+  await text("Attach to message").click();
+  await label("Task").fill("Prepare a summary");
+  await label("Send").click();
+  await label("Export reply").click();
   console.log("PASS: document attached and processed");
   const dialog = p.locator(".reply-export");
   for (const [title, ext] of [
@@ -51,19 +51,19 @@ try {
     );
     await d.saveAs(join(tmp, "report." + ext));
     if (ext === "xlsx") {
-      await dialog.getByText("Сохранить в файлы чата").click();
-      await dialog.getByText("Сохранено в файлах чата").waitFor();
+      await dialog.getByText("Save to chat files").click();
+      await dialog.getByText("Saved to chat files").waitFor();
       console.log("PASS: saved worksheet to chat");
     }
     console.log("Exported", ext);
   }
-  await dialog.getByLabel("Закрыть", { exact: true }).click();
+  await dialog.getByLabel("Close", { exact: true }).click();
   for (const ext of ["docx", "xlsx"]) {
-    await p.locator('button[aria-label="Документы чата"]').click();
+    await p.locator('button[aria-label="Chat documents"]').click();
     await p
       .locator(".attach input[type=file]")
       .setInputFiles(join(tmp, "report." + ext));
-    const field = label("Предпросмотр документа");
+    const field = label("Document preview");
     await p.locator(".attach textarea, .attach [role=alert]").first().waitFor();
     if (!(await field.isVisible()))
       throw Error(
@@ -72,23 +72,23 @@ try {
           ": " +
           (await p.locator(".attach [role=alert]").innerText()),
       );
-    assert.match(await field.inputValue(), /Кофе/);
-    await label("Закрыть документы").click();
+    assert.match(await field.inputValue(), /Coffee/);
+    await label("Close documents").click();
     console.log("PASS: export -> reimport", ext);
   }
-  await label("Настроить чат").click();
+  await label("Configure chat").click();
   await p.locator(".stGrid>button").nth(9).click();
   const panel = p.locator(".pilot form");
-  await panel.locator("fieldset input").first().fill("Проверка цены");
+  await panel.locator("fieldset input").first().fill("Price check");
   await panel.locator("fieldset input").nth(1).fill("https://fixture.example/");
-  await panel.getByText("Добавить шаг").click();
+  await panel.getByText("Add step").click();
   await panel.locator(".pl-step select").selectOption("extract");
   await panel.locator(".pl-step input").fill("article");
-  await panel.getByText("Сохранить", { exact: true }).click();
-  await text("С паузой в начале").click();
-  await label("Отправить").click();
-  await text("Смотреть браузер").click();
-  await text("Вернуть агенту").waitFor();
+  await panel.getByText("Save", { exact: true }).click();
+  await text("With a pause at the start").click();
+  await label("Send").click();
+  await text("Watch browser").click();
+  await text("Return control to the agent").waitFor();
   const frame = p.locator(".watch img.ww-touch");
   await frame.waitFor();
   await frame.evaluate((img) => img.decode());
@@ -108,11 +108,11 @@ try {
       y: (bounds.height * 365) / 840,
     },
   });
-  await p.getByText(/Вручную · click/).waitFor();
-  await text("Вернуть агенту").click();
-  await p.locator('.watch img[alt="Снимок запуска"]').waitFor();
-  await label("Закрыть просмотр").click();
-  await p.getByText("Цена: 425 грн", { exact: true }).waitFor();
+  await p.getByText(/Manual · click/).waitFor();
+  await text("Return control to the agent").click();
+  await p.locator('.watch img[alt="Run snapshot"]').waitFor();
+  await label("Close viewing").click();
+  await p.getByText("Price: 425 UAH", { exact: true }).waitFor();
   console.log(
     "PASS: owner UI -> watch same page -> point click -> resume -> updated price appears in chat",
   );

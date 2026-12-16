@@ -50,7 +50,7 @@ class ToolLoopDetector:
         if self._counts[sig] >= self.max_same:
             return (
                 True,
-                f"Обнаружен цикл: инструмент «{name}» вызван {self._counts[sig]} раза подряд с теми же аргументами.",
+                f"Loop detected: tool '{name}' called {self._counts[sig]} times in a row with the same arguments.",
             )
         # Detect A -> B -> A -> B alternating loop
         if len(self._history) >= 4:
@@ -58,7 +58,7 @@ class ToolLoopDetector:
             if a == c and b == d and a != b:
                 return (
                     True,
-                    f"Обнаружен цикл чередования инструментов «{a[0]}» ↔ «{b[0]}».",
+                    f"Alternating tool loop detected: '{a[0]}' ↔ '{b[0]}'.",
                 )
         return False, ""
 

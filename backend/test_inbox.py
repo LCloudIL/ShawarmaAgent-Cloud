@@ -62,17 +62,17 @@ class InboxTest(unittest.TestCase):
             q(c, "TRUNCATE chats CASCADE")
             q(c, "INSERT INTO chats(id) VALUES('a'),('b')")
         self.folder = self.ui.post(
-            "/api/drive/a/folders", json={"name": "Чеки"}
+            "/api/drive/a/folders", json={"name": "Receipts"}
         ).json()["id"]
         self.doc = self.ui.post(
             "/api/drive/a/files",
-            json=dict(name="данные.txt", folder=self.folder, text="Цена: 425"),
+            json=dict(name="data.txt", folder=self.folder, text="Price: 425"),
         ).json()
         self.base = {"folder": self.folder, "limit": 3}
         self.agent = dict(
             self.base,
             mode="agent",
-            goal="Сложи суммы",
+            goal="Add up the amounts",
             consent=True,
             profile=self.state()["profile"],
         )
@@ -119,12 +119,12 @@ class InboxTest(unittest.TestCase):
         with patch.object(provider, "generate") as ai:
             self.assertEqual(inbox.execute(self.db, job), "done")
             self.assertIsNone(self.run_next())
-            self.assertEqual(self.output(), ["Цена: 425"])
+            self.assertEqual(self.output(), ["Price: 425"])
             ai.assert_not_called()
         self.assertTrue(
             self.ui.put(
                 "/api/drive/a/files/" + self.doc["id"],
-                json=dict(rev=self.doc["rev"], text="Цена: 525"),
+                json=dict(rev=self.doc["rev"], text="Price: 525"),
             ).is_success
         )
         job = self.run_next()
@@ -138,7 +138,7 @@ class InboxTest(unittest.TestCase):
         with patch.object(
             provider,
             "generate",
-            side_effect=['{"tool":"calculate","args":{"expr":"425*2"}}', "Итого: 850"],
+            side_effect=['{"tool":"calculate","args":{"expr":"425*2"}}', "Total: 850"],
         ) as ai:
             self.assertEqual(inbox.handle(self.db, job), "done")
             self.assertEqual(ai.call_count, 2)
@@ -155,7 +155,7 @@ class InboxTest(unittest.TestCase):
 
         def stop(*a):
             self.assertTrue(self.ui.delete(self.path + "/" + rule).is_success)
-            return "отменено"
+            return "cancelled"
 
         with patch.object(provider, "generate", side_effect=stop):
             self.assertIsNone(inbox.execute(self.db, job))
@@ -196,17 +196,17 @@ class InboxTest(unittest.TestCase):
         with patch.dict(os.environ, ENABLE_COMPUTE="1"):
             self.assertEqual(self.ui.post(self.path, json=data).status_code, 201)
             self.assertIsNone(self.run_next())
-            csv = "Товар;Сумма;Оплачено\nЧай;33,57;14\nКофе;12,10;1\nСок;-5,67;\n"
+            csv = "Item;Amount;Paid\nTea;33,57;14\nCoffee;12,10;1\nJuice;-5,67;\n"
             self.assertTrue(
                 self.ui.post(
                     "/api/drive/a/files",
-                    json=dict(folder=self.folder, name="таблица.csv", text=csv),
+                    json=dict(folder=self.folder, name="table.csv", text=csv),
                 ).is_success
             )
 
             def mock(p):
                 self.assertEqual(p["language"], "python")
-                self.assertNotIn("Кофе", p["code"])
+                self.assertNotIn("Coffee", p["code"])
                 self.assertEqual(set(p["inputs"]), {"input.csv"})
                 result = csv_report.summary(
                     base64.b64decode(p["inputs"]["input.csv"]).decode()
@@ -223,9 +223,9 @@ class InboxTest(unittest.TestCase):
                 self.assertEqual(inbox.handle(self.db, self.run_next()), "done")
                 ai.assert_not_called()
             report = self.output()[0]
-            self.assertIn("Сумма: 40.00", report)
-            self.assertIn("Сумма: 15", report)
-            self.assertIn("заполнено 2 из 3", report)
+            self.assertIn("Sum: 40.00", report)
+            self.assertIn("Sum: 15", report)
+            self.assertIn("filled 2 of 3", report)
 
     def test_csv_file_on_local_python(self):
         import sys, subprocess, csv_report
@@ -237,7 +237,7 @@ class InboxTest(unittest.TestCase):
             cmd = [sys.executable, "-I", "-B", str(Path(csv_report.__file__).resolve())]
             subprocess.run(cmd, cwd=tmp, check=True, timeout=8)
             self.assertIn(
-                "Сумма: 5.43", Path(tmp, "summary.txt").read_text(encoding="utf8")
+                "Sum: 5.43", Path(tmp, "summary.txt").read_text(encoding="utf8")
             )
             for bad in ["a,b\n1,2,3", "a;b,c\n1;2,3", ""]:
                 with self.assertRaises(ValueError):

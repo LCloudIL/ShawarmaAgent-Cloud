@@ -1,20 +1,20 @@
-# Участие в разработке
+# Contributing
 
-Спасибо за интерес. Проект — однопользовательский self-hosted агент; изменения
-оцениваются по тому, не ломают ли они существующие установки и их данные.
+Thanks for your interest. The project is a single-user self-hosted agent; changes
+are judged by whether they break existing installations and their data.
 
-## Перед началом
+## Before you start
 
-- Не присылайте секреты, `.env`, журналы с данными и личные домены/адреса в
-  issue и PR. Для примеров используйте `example.com`.
-- Крупные изменения сначала обсудите в issue: что меняется, что затрагивает,
-  как проверяется, что происходит с существующими данными при обновлении.
-- Уязвимости — приватно, см. [SECURITY.md](SECURITY.md).
+- Do not send secrets, `.env`, logs with data, or personal domains/addresses in
+  issues and PRs. Use `example.com` for examples.
+- Discuss large changes in an issue first: what changes, what it affects,
+  how it is verified, what happens to existing data on upgrade.
+- Vulnerabilities — privately, see [SECURITY.md](SECURITY.md).
 
-## Локальные проверки
+## Local checks
 
 ```bash
-# backend (нужен Python 3.12 и зависимости из backend/requirements.txt)
+# backend (Python 3.12 and the dependencies from backend/requirements.txt are needed)
 python -m pytest backend -q
 python3 -m unittest discover -s ops -p test_cloud_cli.py
 
@@ -22,19 +22,19 @@ python3 -m unittest discover -s ops -p test_cloud_cli.py
 cd frontend && npm ci && npm run build && node layout-check.mjs
 ```
 
-CI (`.github/workflows/check.yml`) гоняет те же проверки плюс браузерные
-сценарии и сборку контейнеров. PR должен быть зелёным.
+CI (`.github/workflows/check.yml`) runs the same checks plus browser
+scenarios and container builds. The PR must be green.
 
-## Правила изменений
+## Change rules
 
-- Маленькие логические коммиты; сообщение объясняет «зачем», а не только «что».
-- Тесты правим честно под новую реальность, а не глушим: если поведение
-  изменилось намеренно — обновите тест и объясните в PR.
-- Миграции данных должны переживать обновление существующей установки:
-  `ALTER TABLE ... IF NOT EXISTS`, значения по умолчанию, обратная совместимость
-  чтения. Удаление данных — только отдельным явным решением.
-- Песочница: никакого отката с gVisor `runsc` на runc и никакого прямого
-  интернета в обход egress-прокси.
-- Документация обновляется в том же PR, что и поведение. Интерфейс и docs —
-  по-русски; код, идентификаторы и коммиты могут быть по-английски.
-- Лицензия вкладов — GPL-3.0, как и всего проекта ([LICENSE](LICENSE)).
+- Small logical commits; the message explains "why", not just "what".
+- Fix tests honestly for the new reality instead of silencing them: if behavior
+  changed intentionally, update the test and explain it in the PR.
+- Data migrations must survive upgrading an existing installation:
+  `ALTER TABLE ... IF NOT EXISTS`, default values, backward-compatible
+  reading. Deleting data only by a separate explicit decision.
+- Sandbox: no fallback from gVisor `runsc` to runc and no direct
+  internet bypassing the egress proxy.
+- Documentation is updated in the same PR as the behavior. The interface and docs are
+  in English; code, identifiers, and commits may also be in English.
+- The contribution license is GPL-3.0, like the whole project ([LICENSE](LICENSE)).

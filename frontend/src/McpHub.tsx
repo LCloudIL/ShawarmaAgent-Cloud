@@ -87,14 +87,14 @@ export default function McpHubSheet({
     });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) {
-      setErr(d.detail || "Не удалось добавить MCP-сервер.");
+      setErr(d.detail || "Failed to add the MCP server.");
       return;
     }
     setName("");
     setUrl("");
     setAuthHeader("");
     setMode("list");
-    setNote("MCP-сервер добавлен. Нажми «Инструменты», чтобы проверить связь.");
+    setNote("MCP server added. Tap 'Tools' to check the connection.");
     await load();
   }
 
@@ -108,11 +108,11 @@ export default function McpHubSheet({
     });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) {
-      setErr(d.detail || "Ошибка импорта JSON.");
+      setErr(d.detail || "JSON import error.");
       return;
     }
     setMode("list");
-    setNote(`Импортировано серверов: ${d.imported}`);
+    setNote(`Servers imported: ${d.imported}`);
     await load();
   }
 
@@ -124,9 +124,9 @@ export default function McpHubSheet({
       if (r.ok) {
         const d = await r.json();
         if (d.server?.last_status === "ok") {
-          setNote(`Найдено инструментов: ${d.server.tool_count}`);
+          setNote(`Tools found: ${d.server.tool_count}`);
         } else {
-          setErr(d.server?.last_error || "Не удалось подключиться к MCP-серверу.");
+          setErr(d.server?.last_error || "Failed to connect to the MCP server.");
         }
         await load();
       }
@@ -157,7 +157,7 @@ export default function McpHubSheet({
     <Sheet
       open={open}
       onClose={onClose}
-      title="MCP-серверы"
+      title="MCP servers"
       backLabel={backLabel}
       fullscreen
       right={
@@ -169,12 +169,12 @@ export default function McpHubSheet({
             </button>
             <button type="button" className="ios-btn plain compact" onClick={() => setMode("add")}>
               <Plus size={16} />
-              Добавить
+              Add
             </button>
           </div>
         ) : (
           <button type="button" className="ios-btn plain compact" onClick={() => setMode("list")}>
-            Назад
+            Back
           </button>
         )
       }
@@ -184,18 +184,18 @@ export default function McpHubSheet({
         {err && <div className="vault-test-err">{err}</div>}
 
         {mode === "add" && (
-          <Section title="Новый удалённый MCP (HTTP / SSE)">
+          <Section title="New remote MCP (HTTP / SSE)">
             <div className="rc6-form-pad">
               <label className="rc6-field">
-                <span>Название</span>
+                <span>Name</span>
                 <input
-                  placeholder="Например, GitHub Docs MCP"
+                  placeholder="E.g. GitHub Docs MCP"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                 />
               </label>
               <label className="rc6-field">
-                <span>HTTPS URL эндпоинта</span>
+                <span>Endpoint HTTPS URL</span>
                 <input
                   placeholder="https://mcp.example.com/v1"
                   value={url}
@@ -203,7 +203,7 @@ export default function McpHubSheet({
                 />
               </label>
               <label className="rc6-field">
-                <span>Заголовок Authorization (опционально, шифруется AES-256-GCM)</span>
+                <span>Authorization header (optional, encrypted with AES-256-GCM)</span>
                 <input
                   type="password"
                   placeholder="Bearer ..."
@@ -217,7 +217,7 @@ export default function McpHubSheet({
                 disabled={!name.trim() || !url.trim()}
                 onClick={() => void addServer()}
               >
-                Сохранить MCP-сервер
+                Save MCP server
               </button>
             </div>
           </Section>
@@ -225,8 +225,8 @@ export default function McpHubSheet({
 
         {mode === "json" && (
           <Section
-            title="Импорт из JSON (Claude Desktop / Cursor)"
-            footer="Поддерживается стандартный формат { mcpServers: { name: { url, headers } } }."
+            title="Import from JSON (Claude Desktop / Cursor)"
+            footer="The standard format is supported { mcpServers: { name: { url, headers } } }."
           >
             <div className="rc6-form-pad">
               <textarea
@@ -236,7 +236,7 @@ export default function McpHubSheet({
                 onChange={(e) => setRawJson(e.target.value)}
               />
               <button type="button" className="ios-btn primary" onClick={() => void importJson()}>
-                Импортировать серверы
+                Import servers
               </button>
             </div>
           </Section>
@@ -250,12 +250,12 @@ export default function McpHubSheet({
               </div>
             )}
             {!loading && !servers.length && (
-              <Section title="Нет подключённых MCP-серверов">
+              <Section title="No MCP servers connected">
                 <Row
                   icon={<Plug />}
                   iconBg="#5856d6"
-                  title="Подключи внешний MCP-сервер"
-                  subtitle="Добавь URL вручную или вставь JSON из Claude Desktop / Cursor. Инструменты станут доступны через /mcp."
+                  title="Connect an external MCP server"
+                  subtitle="Add a URL manually or paste JSON from Claude Desktop / Cursor. Tools will become available via /mcp."
                   chevron
                   onClick={() => setMode("json")}
                 />
@@ -263,8 +263,8 @@ export default function McpHubSheet({
             )}
             {servers.length > 0 && (
               <Section
-                title={chatId ? "MCP для текущего чата" : "Подключённые MCP-серверы"}
-                footer="Включай только нужные серверы для каждого чата — агент видит их инструменты по команде /mcp."
+                title={chatId ? "MCP for the current chat" : "Connected MCP servers"}
+                footer="Enable only the servers you need for each chat — the agent sees their tools via the /mcp command."
               >
                 {servers.map((srv) => (
                   <div key={srv.id} className="rc6-mcp-item">
@@ -272,13 +272,13 @@ export default function McpHubSheet({
                       icon={<Plug />}
                       iconBg={srv.last_status === "ok" ? "#34c759" : srv.last_status === "error" ? "#ff3b30" : "#5856d6"}
                       title={srv.name}
-                      subtitle={`${srv.url} · ${srv.tool_count} инстр.${srv.last_error ? ` · ${srv.last_error}` : ""}`}
+                      subtitle={`${srv.url} · ${srv.tool_count} tools${srv.last_error ? ` · ${srv.last_error}` : ""}`}
                       trailing={
                         chatId ? (
                           <Toggle
                             checked={Boolean(srv.chat_enabled ?? srv.enabled)}
                             onChange={(v) => void toggleForChat(srv, v)}
-                            label={`Включить ${srv.name}`}
+                            label={`Enable ${srv.name}`}
                           />
                         ) : undefined
                       }
@@ -291,7 +291,7 @@ export default function McpHubSheet({
                         onClick={() => void discover(srv.id)}
                       >
                         <RefreshCw size={13} />
-                        {busyId === srv.id ? "Проверка…" : "Инструменты"}
+                        {busyId === srv.id ? "Checking…" : "Tools"}
                       </button>
                       <button
                         type="button"
@@ -300,7 +300,7 @@ export default function McpHubSheet({
                         onClick={() => void remove(srv.id)}
                       >
                         <Trash2 size={13} />
-                        Удалить
+                        Delete
                       </button>
                     </div>
                   </div>

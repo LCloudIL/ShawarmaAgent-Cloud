@@ -56,7 +56,7 @@ test("accept only completed Responses stream", async () => {
       lines.map((e) => "data: " + JSON.stringify(e) + "\n\n").join(""),
     ).body;
   }
-  const events = [{ type: "response.output_text.delta", delta: "Ответ" }];
+  const events = [{ type: "response.output_text.delta", delta: "Answer" }];
   await assert.rejects(completed(body(events)));
   assert.equal(
     (
@@ -67,7 +67,7 @@ test("accept only completed Responses stream", async () => {
         ]),
       )
     ).text,
-    "Ответ",
+    "Answer",
   );
 });
 test("fresh installation remains disconnected and cannot generate", async () => {

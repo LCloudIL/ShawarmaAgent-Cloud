@@ -55,24 +55,24 @@ def msg(order, role, value=None, **extra):
 
 def files():
     items = {
-        "data/folders.jsonl": record("FolderV2", id="f", name="Рабочее"),
+        "data/folders.jsonl": record("FolderV2", id="f", name="Work"),
         "data/sessions.jsonl": record(
             "SessionV2",
-            session=dict(id="s", folderId="f", title="Чат", updatedAt=STAMP),
+            session=dict(id="s", folderId="f", title="Chat", updatedAt=STAMP),
             memoryEnabled=True,
         ),
         "data/sessions-0002.jsonl": record(
             "SessionV2", id="legacy", title="Android", updatedAt=STAMP
         ),
-        "data/messages.jsonl": msg(2, "assistant", "ответ", reasoningContent="hidden")
-        + msg(1, "user", "вопрос", createdAtMs=1757584800123),
+        "data/messages.jsonl": msg(2, "assistant", "answer", reasoningContent="hidden")
+        + msg(1, "user", "question", createdAtMs=1757584800123),
         "data/messages-0002.jsonl": msg(3, "user")
-        + msg(4, "assistant", "продолжение")
+        + msg(4, "assistant", "continuation")
         + msg(5, "user", "/sh not-run"),
-        "data/memory/GLOBAL.md": "предпочтения".encode(),
-        "data/memory/день.md": b"a" * 16001,
+        "data/memory/GLOBAL.md": "preferences".encode(),
+        "data/memory/\u0434\u0435\u043d\u044c.md": b"a" * 16001,
         "data/skills.jsonl": record(
-            "SkillV2", id="linux", name="Имя", body="Текст", isEnabled=True
+            "SkillV2", id="linux", name="Name", body="Text", isEnabled=True
         ),
         "files.index.jsonl": b"",
         "secrets.json": b"not parsed",
@@ -102,7 +102,7 @@ def archive(items=None, encrypt=False, edit=None, **overrides):
     if encrypt:
         # Independent fixture encoder: RFC 5869 expand for exactly one SHA256 block.
         salt = bytes(range(16))
-        master = hashlib.pbkdf2_hmac("sha256", "тест".encode(), salt, 600000)
+        master = hashlib.pbkdf2_hmac("sha256", "test".encode(), salt, 600000)
         root = hmac.digest(b"", master, "sha256")
 
         def sub(k):
@@ -172,7 +172,7 @@ class PackageTests(unittest.TestCase):
 
     def test_crypto(self):
         src = archive(encrypt=True)
-        with patch.object(mb, "prompt_password", return_value="тест"):
+        with patch.object(mb, "prompt_password", return_value="test"):
             self.assertEqual(mb.parse(src).files, mb.parse(archive()).files)
             for edit in [
                 lambda a: a.pop("manifest.mac"),
@@ -253,7 +253,7 @@ class PackageTests(unittest.TestCase):
             with open(path, "wb") as f:
                 f.write(archive({"data/messages.jsonl": b"private_message"}).getvalue())
             self.assertEqual(mb.main([path, "--apply"]), 1)
-        for s in ("private", "вопрос", "not parsed", "ответ"):
+        for s in ("private", "question", "not parsed", "answer"):
             self.assertNotIn(s, out.getvalue())
 
 
@@ -309,14 +309,14 @@ class DatabaseTests(unittest.TestCase):
                         "SELECT title,name FROM chats JOIN spaces ON space_id=spaces.id"
                     )
                 ).one(),
-                ("Чат", "Рабочее"),
+                ("Chat", "Work"),
             )
             self.assertEqual(
                 c.execute(
                     text("SELECT prompt,result,status FROM jobs ORDER BY seq")
                 ).all(),
                 [
-                    ("вопрос", "ответ\n\nпродолжение", "done"),
+                    ("question", "answer\n\ncontinuation", "done"),
                     ("/sh not-run", "", "done"),
                 ],
             )

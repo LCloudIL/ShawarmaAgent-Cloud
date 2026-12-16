@@ -13,14 +13,14 @@ def muse_ui(m, tmp, redis):
     def fake(url, **kw):
         assert url == "https://api.meta.ai/v1/chat/completions"
         assert kw["json"]["model"] == "muse-wonder-1.0"
-        assert kw["json"]["messages"][-1]["content"] == "Контрольный вопрос"
+        assert kw["json"]["messages"][-1]["content"] == "Control question"
         return httpx.Response(
             200,
             json={
                 "choices": [
                     {
                         "finish_reason": "stop",
-                        "message": {"content": "Ответ тестового профиля Muse"},
+                        "message": {"content": "Muse test profile response"},
                     }
                 ],
                 "usage": {"prompt_tokens": 10, "completion_tokens": 4},

@@ -22,7 +22,8 @@ TIMEOUTS = (8, 60, 120)
 # Runner only claims requests up to 19 s old. Allow 3 more for cleanup/IPC.
 IPC_MARGIN = 22
 WIRE = 1048576
-LABEL = re.compile(r"[a-zA-Z0-9а-яА-ЯёЁіІїЇєЄґҐ][a-zA-Z0-9а-яА-ЯёЁіІїЇєЄґҐ_.-]{0,63}")
+# Labels may contain Latin, Cyrillic, and Ukrainian letters (ranges escaped).
+LABEL = re.compile(r"[a-zA-Z0-9\u0430-\u044f\u0410-\u042f\u0451\u0401\u0456\u0406\u0457\u0407\u0454\u0404\u0491\u0490][a-zA-Z0-9\u0430-\u044f\u0410-\u042f\u0451\u0401\u0456\u0406\u0457\u0407\u0454\u0404\u0491\u0490_.-]{0,63}")
 
 
 def names(items):
@@ -156,7 +157,7 @@ def _space(c, cid, lock=False):
         "SELECT id FROM chats WHERE id=:cid" + (" FOR UPDATE" if lock else ""),
         cid=cid,
     ).first():
-        raise HTTPException(404, "Чат не найден.")
+        raise HTTPException(404, "Chat not found.")
     row = q(
         c, "SELECT version,files FROM lab_spaces WHERE chat_id=:cid", cid=cid
     ).first()
@@ -170,7 +171,7 @@ def _space(c, cid, lock=False):
 def _current(c, cid, version):
     space = _space(c, cid, True)
     if version != space["version"]:
-        raise HTTPException(409, "Файлы изменились в другом окне. Обновите список.")
+        raise HTTPException(409, "Files changed in another window. Refresh the list.")
     return space["files"]
 
 
@@ -330,12 +331,12 @@ def install(app, db, owner):
         with db.begin() as c:
             files = checked_files(_current(c, cid, body.version))
             if not files:
-                raise HTTPException(422, "Сначала сохраните хотя бы один файл.")
+                raise HTTPException(422, "Save at least one file first.")
             records = _checkpoints(c, cid)
             if len(records) >= CHECKPOINTS:
-                raise HTTPException(409, "Уже есть 8 точек. Удалите ненужную.")
+                raise HTTPException(409, "There are already 8 checkpoints. Delete one you do not need.")
             if any(r["name"].casefold() == body.name.casefold() for r in records):
-                raise HTTPException(409, "Выберите другое имя точки.")
+                raise HTTPException(409, "Choose a different checkpoint name.")
             q(
                 c,
                 """INSERT INTO lab_checkpoints(id,chat_id,name,base_version,files)
@@ -359,7 +360,7 @@ def install(app, db, owner):
                 id=key,
             ).scalar()
             if raw is None:
-                raise HTTPException(404, "Точка не найдена. Обновите список.")
+                raise HTTPException(404, "Checkpoint not found. Refresh the list.")
             files = checked_files(json.loads(raw))
             # Never rewind the version: late writes (including sync) must conflict.
             _store(c, cid, body.version, files)
@@ -377,7 +378,7 @@ def install(app, db, owner):
                 cid=cid,
                 id=key,
             ).rowcount:
-                raise HTTPException(404, "Точка не найдена. Обновите список.")
+                raise HTTPException(404, "Checkpoint not found. Refresh the list.")
             return _checkpoints(c, cid)
 
     @api.put("")
@@ -390,12 +391,12 @@ def install(app, db, owner):
     @api.post("/runs", status_code=202)
     def submit(cid: str, body: Run):
         if os.getenv("ENABLE_COMPUTE") != "1":
-            raise HTTPException(503, "Вычислительный контейнер отключён.")
+            raise HTTPException(503, "Compute container is disabled.")
         jid = uuid4().hex
         with db.begin() as c:
             current = _current(c, cid, body.version)
             if not set(body.inputs).issubset(current):
-                raise HTTPException(422, "Проверьте имена входных файлов.")
+                raise HTTPException(422, "Check the input file names.")
             if (
                 q(
                     c,
@@ -405,7 +406,7 @@ def install(app, db, owner):
                 >= 3
             ):
                 raise HTTPException(
-                    409, "Дождитесь завершения одного из трёх запусков."
+                    409, "Wait for one of the three runs to finish."
                 )
             # No code in the dispatcher placeholder. Missing snapshot must fail closed.
             q(
@@ -450,7 +451,7 @@ def install(app, db, owner):
                 jid=jid,
             ).first()
             if not row:
-                raise HTTPException(404, "Запуск не найден.")
+                raise HTTPException(404, "Run not found.")
             return dict(
                 id=jid,
                 **_timing(row),
@@ -472,12 +473,12 @@ def install(app, db, owner):
         try:
             names([name])
         except ValueError:
-            raise HTTPException(400, "Недопустимое имя файла.")
+            raise HTTPException(400, "Invalid file name.")
         with db.connect() as c:
             files = _space(c, cid)["files"]
         encoded = files.get(name)
         if not encoded:
-            raise HTTPException(404, "Файл не найден.")
+            raise HTTPException(404, "File not found.")
         raw = base64.b64decode(encoded)
         ext = os.path.splitext(name)[1].lower()
         media = {
@@ -590,7 +591,7 @@ def _platform_gate(db, cid, tool, summary=""):
     except Exception:
         return {}
     if decision == "deny":
-        raise ValueError(f"Действие запрещено политикой разрешений ({tool})")
+        raise ValueError(f"Action denied by the permissions policy ({tool})")
     if decision == "approval":
         aid = platform_rc4.request_approval(db, cid, tool, summary)
         try:
@@ -599,8 +600,8 @@ def _platform_gate(db, cid, tool, summary=""):
         except Exception:
             pass
         raise ValueError(
-            f"Требуется подтверждение владельца ({tool}). "
-            f"Запрос {aid} — подтвердите в Платформе → Разрешения и повторите.")
+            f"Owner approval required ({tool}). "
+            f"Request {aid} — approve it in Platform → Permissions and retry.")
     env = {}
     try:
         mode = platform_rc4.effective_internet_mode(db, cid)
@@ -625,8 +626,8 @@ def _platform_gate(db, cid, tool, summary=""):
             except Exception:
                 pass
             raise ValueError(
-                "Интернет для runner требует подтверждения владельца. "
-                f"Запрос {aid} — подтвердите в Платформе → Разрешения и повторите.")
+                "Internet for the runner requires owner approval. "
+                f"Request {aid} — approve it in Platform → Permissions and retry.")
     return env
 
 
@@ -678,7 +679,7 @@ def execute(db, cid, jid, language, code):
             sent=time.time_ns() // 1_000_000,
         )
     proxy_env = _platform_gate(db, cid, {"python": "python", "js": "js", "sh": "shell"}[language],
-                               f"/{language} в чате")
+                               f"/{language} in chat")
     payload = dict(language=language, code=run.code, inputs=inputs, outputs=run.outputs)
     if run.timeout_seconds != 8:
         payload["timeout_seconds"] = run.timeout_seconds
@@ -738,17 +739,17 @@ def execute(db, cid, jid, language, code):
                 monitor.record_event(
                     c,
                     "compute",
-                    "Недостаточно ресурсов песочницы (EAGAIN/ENOMEM). Увеличьте RUNNER_PIDS / RUNNER_MEM.",
+                    "Insufficient sandbox resources (EAGAIN/ENOMEM). Increase RUNNER_PIDS / RUNNER_MEM.",
                     jid,
                 )
             except Exception:
                 pass
-    message = f"Код выхода: {rc}\n```text\n{output}\n```"
+    message = f"Exit code: {rc}\n```text\n{output}\n```"
     if not rc and run.outputs:
-        message += "\nФайлы в лаборатории: " + (", ".join(artifacts) or "нет")
+        message += "\nFiles in the Lab: " + (", ".join(artifacts) or "none")
         missing = [k for k in run.outputs if k not in artifacts]
         if missing:
-            message += "\nНе найдены или отклонены: " + ", ".join(missing)
+            message += "\nNot found or rejected: " + ", ".join(missing)
     return rc, message
 
 
@@ -770,7 +771,7 @@ def agent_read_file(db, cid, name):
     with db.connect() as c:
         files = _space(c, cid)["files"]
     if name not in files:
-        raise ValueError(f"Файл не найден: {name}")
+        raise ValueError(f"File not found: {name}")
     raw = base64.b64decode(files[name])
     return {
         "name": name,
@@ -781,13 +782,13 @@ def agent_read_file(db, cid, name):
 
 
 def agent_write_file(db, cid, name, content):
-    _platform_gate(db, cid, "files", f"запись файла {name}")
+    _platform_gate(db, cid, "files", f"writing file {name}")
     names([name])
     if not isinstance(content, str):
-        raise ValueError("Ожидается текстовое содержимое")
+        raise ValueError("Text content expected")
     raw = content.encode("utf-8")
     if len(raw) > LIMIT:
-        raise ValueError(f"Файл превышает лимит {LIMIT} байт")
+        raise ValueError(f"File exceeds the {LIMIT} byte limit")
     encoded = base64.b64encode(raw).decode("ascii")
     with db.begin() as c:
         space = _space(c, cid, True)
@@ -810,13 +811,13 @@ def run_agent_tool(
     sync=True,
 ):
     if os.getenv("ENABLE_COMPUTE") != "1":
-        raise ValueError("Вычислительный контейнер отключён (ENABLE_COMPUTE != 1)")
+        raise ValueError("Compute container is disabled (ENABLE_COMPUTE != 1)")
     if language not in ("python", "js", "sh"):
-        raise ValueError("Поддерживаются только python, sh, js")
+        raise ValueError("Only python, sh, js are supported")
     if not isinstance(code, str) or not code.strip() or "\x00" in code:
-        raise ValueError("Пустой или недопустимый код")
+        raise ValueError("Empty or invalid code")
     if len(code.encode("utf-8")) > LIMIT:
-        raise ValueError(f"Код превышает лимит {LIMIT} байт")
+        raise ValueError(f"Code exceeds the {LIMIT} byte limit")
     if timeout_seconds not in TIMEOUTS:
         timeout_seconds = 60 if timeout_seconds and int(timeout_seconds) > 8 else 8
     out_names = names(list(outputs or []))
@@ -827,7 +828,7 @@ def run_agent_tool(
         in_names = names(list(inputs))
         missing_in = [n for n in in_names if n not in current]
         if missing_in:
-            raise ValueError("Входные файлы не найдены: " + ", ".join(missing_in))
+            raise ValueError("Input files not found: " + ", ".join(missing_in))
         selected_in = {n: current[n] for n in in_names}
     else:
         selected_in = {}
@@ -840,7 +841,7 @@ def run_agent_tool(
                 selected_in[n] = current[n]
                 total_bytes += len(raw)
     proxy_env = _platform_gate(db, cid, {"python": "python", "js": "js", "sh": "shell"}[language],
-                               f"агент: {language}")
+                               f"agent: {language}")
     payload = dict(
         language=language,
         code=code,
