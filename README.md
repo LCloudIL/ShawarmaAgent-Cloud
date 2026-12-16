@@ -72,11 +72,17 @@ us, no telemetry, no lock-in — bring any provider and pay them directly.
   Studio and more — configured in the web UI, stored encrypted (AES-256-GCM),
   never sent back to the browser in plain text. Mix a flagship for reasoning
   with a cheap fast model for chores; sub-agent chains make that automatic.
+- **👁️ Sign in with your face.** Full **Passkey (WebAuthn / FIDO2)**
+  integration: register your iPhone once and unlock the platform with
+  **Face ID / Touch ID** — no password typing, nothing phishable, the private
+  key never leaves your device. Password + TOTP stay as the rock-solid base
+  and recovery path; the passkey is the fast, secure everyday door, with
+  optional 30-day remembered devices on hardware you trust.
 - **📱 A PWA that behaves like a native app.** Install it on your home screen:
   Web Push, offline send queue with deduplication, Web Share Target (share
-  into the agent from any app), password + TOTP + Passkeys (Face ID / Touch
-  ID) login, and themes — including **Retrowave**, an animated synthwave sun
-  and grid that pauses when the tab hides and respects reduced-motion.
+  into the agent from any app), and themes — including **Retrowave**, an
+  animated synthwave sun and grid that pauses when the tab hides and respects
+  reduced-motion.
 - **🎯 More than chat.** Missions with plans and verification, scheduled
   automations, long-term memory and skills (`SKILL.md`), files with OCR, a
   live agent browser, MCP servers, voice mode, encrypted backups and data
@@ -211,8 +217,12 @@ your provider under **Settings → Models & costs**.
 
 ## 🔒 Security model
 
-- **One owner, no registration.** Password + TOTP, optional Passkeys,
-  30-day remembered devices. This is a personal platform, not a public SaaS.
+- **One owner, no registration.** Sign-in is layered: password + TOTP as the
+  base, plus **Passkeys (WebAuthn / FIDO2)** for Face ID / Touch ID unlock —
+  ES256/RS256 credentials verified server-side with signature-counter replay
+  protection, manageable and revocable per device in Settings. Remembered
+  devices stay signed in for 30 days; sessions are Secure, HttpOnly,
+  SameSite=Strict cookies. This is a personal platform, not a public SaaS.
 - **Secrets stay home.** `.env` is `0600`; provider keys are encrypted at
   rest (AES-256-GCM) and never returned to the browser in plain text. Never
   commit `.env` or `secrets/`.
