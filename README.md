@@ -1,148 +1,259 @@
-# ShawarmaAgent Cloud · 2.0.0-rc.5-public
+<div align="center">
 
-> **English summary.** ShawarmaAgent Cloud is a self-hosted, single-owner AI agent
-> server with an installable Russian-language PWA. You run it on your own Ubuntu
-> 24.04 VPS with Docker Compose and your own domain; your phone is just a remote
-> control while the server keeps state and works through the queue 24/7. Bring
-> your own provider keys (OpenAI-compatible, Anthropic, Gemini, Meta Model API,
-> OpenRouter and more, configured in the web UI). Highlights: sub-agents with
-> per-agent models and fallback model chains, a forced context cap up to 1000K
-> tokens (global and per chat, with a live context indicator), a gVisor-sandboxed
-> Linux runner with persistent packages and per-chat internet modes
-> (off / packages-only / approval / full) behind an authenticated egress proxy,
-> terminal and long-running background tasks, a permissions policy with approval
-> cards, Web Push, offline queue and Web Share Target, and a Retrowave theme.
-> It is **not** a multi-user SaaS: one owner, one install, password + TOTP login.
-> Licensed under GPL-3.0. Status: release candidate — verify on your own host
-> before trusting it with real data. Quick start: see
-> [INSTALL-UBUNTU.md](INSTALL-UBUNTU.md).
+# 🌯 ShawarmaAgent Cloud
 
-Персональный серверный AI-агент с устанавливаемой русскоязычной PWA. Телефон —
-пульт управления: сервер хранит состояние и обрабатывает очередь, даже когда
-окно закрыто. Один владелец, одна установка на вашем домене; это не
-многопользовательский SaaS. Целевой хост — Ubuntu Server 24.04, Docker Compose,
-ваш домен. Лицензия [GPL-3.0](LICENSE).
+### Your own AI agent platform. On your server. Working 24/7.
 
-**Статус — кандидат в релиз (2.0.0-rc.5-public).** Автотесты и локальная сборка
-не заменяют проверку Docker, gVisor, TLS, вашего телефона и реальных
-провайдеров на вашем хосте. Сначала поднимите стек, проверьте вход, очередь и
-восстановление из резервной копии — и только потом переносите рабочие данные.
+**Not another chat window. Not a wrapper. A full cloud agent system you own** —
+sub-agents with their own models, a real Linux machine in a sandbox,
+a million-token context you control, background jobs that never sleep,
+and a phone app that is just the remote control while your server does the work.
 
-## Чем это отличается
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
+![Self-hosted](https://img.shields.io/badge/self--hosted-your%20VPS-brightgreen.svg)
+![PWA](https://img.shields.io/badge/PWA-installable-purple.svg)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED.svg)
+![gVisor](https://img.shields.io/badge/sandbox-gVisor-orange.svg)
+[![Telegram](https://img.shields.io/badge/Telegram-@lcloud__il-26A5E4.svg)](https://t.me/lcloud_il)
 
-- **Суб-агенты и цепочки моделей.** Специалисты и команды со своими моделями,
-  описаниями и инструкциями; у каждого суб-агента — цепочка запасных моделей
-  (fallback) и переключатель включения. Шесть встроенных суб-агентов из коробки,
-  свои добавляются в интерфейсе. Настройки наследуются: глобальные значения по
-  умолчанию → переопределения чата → снапшот задания.
-- **Forced-контекст до 1000K.** Лимит контекста можно задать вручную — глобально
-  и для отдельного чата — и «принудительно» (forced): он действует, даже если
-  каталог модели заявляет меньшее окно или окно неизвестно. Индикатор контекста
-  в реальном времени показывает расход, а быстрое меню контекста реально
-  обрезает историю под выбранный лимит.
-- **Runner на gVisor.** Изолированный Linux (Python/Shell/Node) прямо из чата:
-  персистентные пакеты (pip/npm переживают перезапуски), терминал, долгие и
-  круглосуточные (24/7) задачи. Интернет песочницы управляется режимами
-  **выкл / только пакеты / по подтверждению / полный** — глобально и для каждого
-  чата; трафик идёт только через аутентифицированный egress-прокси, прямого
-  выхода в сеть у песочницы нет.
-- **Политика разрешений.** Действия агента проходят через правила
-  auto / approval / deny с карточками подтверждения в интерфейсе; журнал
-  решений сохраняется.
-- **Свои ключи провайдеров.** OpenAI и OpenAI-совместимые API, Anthropic,
-  Gemini, Meta Model API (Muse), OpenRouter и другие шаблоны, локальные серверы
-  (Ollama, LM Studio). Ключи и модели настраиваются в веб-интерфейсе и хранятся
-  зашифрованными (AES-256-GCM); в `.env` ключи не обязательны
-  (`AI_PROVIDER=ui`).
-- **PWA как родное приложение.** Web Push, офлайн-очередь отправки, Share Target
-  (поделиться в приложение из других приложений), установка на домашний экран,
-  темы включая **Retrowave**, вход по паролю + TOTP, Passkeys (Face ID / Touch ID).
-- **Вокруг чата:** миссии с планом и проверкой, автоматизации по расписанию,
-  память и навыки (SKILL.md), файлы и OCR, живой браузер агента, MCP-серверы,
-  голосовой режим, резервные копии и перенос данных. Навигация — три вкладки:
-  **Чаты · Инструменты · Настройки**.
+**[Quick start](#-quick-start)** · **[Why it's different](#-why-shawarmaagent-cloud-is-different)** ·
+**[What you can do](#-what-you-can-do-with-it)** · **[Architecture](#-architecture)** ·
+**[Security](#-security-model)** · **[Contact](https://t.me/lcloud_il)**
 
-## Быстрый старт
+</div>
 
-Нужны: VPS с Ubuntu 24.04, Docker Engine + плагин Compose v2, домен с
-A-записью на сервер (AAAA — только при рабочем IPv6), открытые TCP/UDP 443.
-Для профиля Linux-песочницы (`--compute`) дополнительно нужен gVisor,
-зарегистрированный в Docker как runtime `runsc`; без него профиль не стартует
-(никакого тихого отката на runc). Подробно и по шагам —
-[INSTALL-UBUNTU.md](INSTALL-UBUNTU.md) и [CLOUD-CLI.md](CLOUD-CLI.md).
+---
+
+Most "AI agents" are a chat box with a system prompt. Close the tab — the work
+stops. ShawarmaAgent Cloud flips that: **the agent lives on your server**.
+Your phone or laptop is just the remote. Jobs queue in PostgreSQL, workers chew
+through them around the clock, sub-agents run in parallel with different
+models, code executes in an isolated Linux sandbox, and results land in your
+pocket as push notifications.
+
+One owner. One VPS. Your domain, your keys, your data. No subscriptions to
+us, no telemetry, no lock-in — bring any provider and pay them directly.
+
+> **Status: 2.0.0-rc.5-public, release candidate.** It runs in production for
+> its author every day, but treat it like an RC: bring it up on your host,
+> verify login, queue and backup restore before trusting it with real data.
+> Single-owner by design — this is a personal platform, not a multi-user SaaS.
+
+## ⚡ Why ShawarmaAgent Cloud is different
+
+- **🧠 A team, not a chatbot.** Six built-in sub-agents out of the box —
+  designer, architect, debugger, coder, QA auditor, doc digest — each with its
+  own model, instructions, description and on/off toggle. Build your own
+  specialists and teams in the UI. Every sub-agent carries a **fallback model
+  chain**: primary model down or rate-limited? The chain takes over
+  automatically, no dead jobs.
+- **📏 Context you command: up to 1000K, forced.** Set the context cap
+  globally or per chat — and *force* it. The limit applies even when the
+  provider catalog claims a smaller window or doesn't know the window at all.
+  A live context ring over the composer shows exactly what is loaded, and the
+  quick context menu really trims history to the cap you picked. No more
+  guessing what the model saw.
+- **🐧 A real Linux machine inside your agent.** Python, Shell and Node in a
+  **gVisor-sandboxed runner**: `pip install` and `npm install` once — packages
+  **persist forever** across restarts. Full terminal in the PWA, long-running
+  jobs with no 120-second leash, and **24/7 services** with a watchdog that
+  brings them back after a reboot.
+- **🌐 Internet on a leash — your leash.** Sandbox networking has four modes,
+  global and per chat: **off / packages-only / approval / full**. All traffic
+  goes through an authenticated egress proxy; the sandbox has no direct route
+  to the internet and private/metadata networks are blocked. Let the agent
+  install packages but nothing else — or open the gates when you trust the task.
+- **🛂 Permissions with receipts.** Every powerful action passes a policy:
+  **auto / approval / deny**, per tool and per chat, with approval cards in
+  the app and a journal of every decision. The agent moves fast where you
+  allowed it and stops where you didn't.
+- **🔑 Bring your own keys, bring any model.** OpenAI and OpenAI-compatible
+  APIs, Anthropic, Gemini, Meta Model API, OpenRouter, local Ollama / LM
+  Studio and more — configured in the web UI, stored encrypted (AES-256-GCM),
+  never sent back to the browser in plain text. Mix a flagship for reasoning
+  with a cheap fast model for chores; sub-agent chains make that automatic.
+- **📱 A PWA that behaves like a native app.** Install it on your home screen:
+  Web Push, offline send queue with deduplication, Web Share Target (share
+  into the agent from any app), password + TOTP + Passkeys (Face ID / Touch
+  ID) login, and themes — including **Retrowave**, an animated synthwave sun
+  and grid that pauses when the tab hides and respects reduced-motion.
+- **🎯 More than chat.** Missions with plans and verification, scheduled
+  automations, long-term memory and skills (`SKILL.md`), files with OCR, a
+  live agent browser, MCP servers, voice mode, encrypted backups and data
+  export. Three tabs — **Chats · Tools · Settings** — everything one thumb away.
+
+## 🚀 What you can do with it
+
+- **Delegate like a manager.** "Research X, draft Y, review it for holes" —
+  the architect plans, the coder writes, QA tries to break it, each on the
+  model you assigned, in parallel, while your phone is in your pocket.
+- **Run code that stays.** Install your Python stack once, then ask the agent
+  to crunch data, generate reports or scrape a site — packages, files and
+  state are still there tomorrow.
+- **Keep services alive.** A bot, a monitor, a scheduled scraper: register it
+  as a 24/7 service and the watchdog restarts it after crashes and reboots.
+- **Feed it a million tokens.** Drop a whole codebase or a stack of documents
+  into a chat, force the 1000K cap, watch the context ring, and ask questions
+  across all of it.
+- **Automate your routine.** Morning digests, inbox triage, periodic checks —
+  scheduled automations run on the server and push you the result.
+- **Control the blast radius.** Packages-only internet for untrusted tasks,
+  approval cards for anything sensitive, deny rules where the agent must
+  never go. Power with a seatbelt.
+
+## 🔬 Feature deep-dive
+
+### Sub-agents & model chains
+Specialists and teams with per-agent provider, model, description and
+instructions; enable/disable toggles; **fallback chains** so one provider
+outage doesn't kill a job. Settings inherit cleanly: global defaults →
+per-chat overrides → an immutable job snapshot taken at enqueue time, so a
+running job never changes rules mid-flight. Specialist models are really
+applied in inference, with budget and usage accounting per agent.
+See [SWARM.md](SWARM.md) and [TEAMS.md](TEAMS.md).
+
+### Forced context, up to 1000K
+`context_cap_forced` — 1,000,000 tokens or any custom value from 1K to 10M,
+globally and per chat, applied regardless of the catalog window, with a clear
+warning when you exceed what a provider claims. Live indicator, presets and
+toggles in the quick menu, and trimming that actually trims.
+
+### gVisor runner: persistent packages + internet modes
+An isolated Linux (Python/Shell/Node) behind `runsc`, read-only root, no
+direct internet, no DNS leaks. `/home/agent` persists: packages, tools and
+files survive restarts. Internet modes — **off** (default), **packages-only**,
+**approval**, **full** — enforced by an authenticated egress proxy in an
+internal network with private and cloud-metadata ranges blocked.
+See [LAB.md](LAB.md).
+
+### Terminal, long jobs, 24/7 services
+A real PTY terminal in the PWA, background jobs without artificial time
+limits, and supervised services with watchdog restarts. Close the app; the
+server keeps working and pushes you when it's done.
+
+### Permissions policy
+Auto / approval / deny rules per tool and per chat, time-boxed grants,
+approval cards, and a full decision journal. See [APPROVALS.md](APPROVALS.md).
+
+### Providers: BYOK, no middleman
+OpenAI-compatible, Anthropic, Gemini, Meta Model API, OpenRouter, local
+servers and subscription connectors (check provider terms yourself). Keys
+live encrypted on your server; the UI masks key-shaped tokens everywhere,
+including error messages and chat previews. See [MODELS.md](MODELS.md).
+
+### PWA: push, offline, share
+Installable on iOS and Android home screens, Web Push notifications, an
+offline queue that sends when you're back, Share Target from other apps,
+safe-area-correct layout on modern iPhones, and themes from minimal to full
+Retrowave. See [NOTIFICATIONS.md](NOTIFICATIONS.md).
+
+### Missions, automations, memory, MCP, browser
+Planned missions with verification steps, cron-like automations, persistent
+memory and installable skills, MCP server support, files + OCR, and a live
+Chromium the agent can drive under an SSRF-aware policy.
+See [MISSIONS-UI.md](MISSIONS-UI.md), [AUTOMATIONS.md](AUTOMATIONS.md),
+[BROWSER.md](BROWSER.md), [TOOLS.md](TOOLS.md).
+
+## 🏗 Architecture
+
+```text
+Phone / PC ── HTTPS :443 ──▶ Caddy ──▶ static PWA + FastAPI (api)
+                                         ├─ PostgreSQL: chats, queue, files, journals
+                                         ├─ Redis: job delivery, login sessions
+                                         └─ OCR: Tesseract + Poppler, local
+Celery Beat ──▶ dispatcher ──▶ worker ──▶ models, tools, notifications
+                                          ├─ pilot: Chromium (browser profile)
+                                          ├─ runner/sandbox: gVisor runsc (compute)
+                                          └─ egress: authenticated sandbox proxy
+```
+
+PostgreSQL is the source of truth for background work: jobs survive closed
+tabs and worker restarts. Base stack (`compose.yaml`): `db`, `redis`, `api`,
+`worker`, `beat`, `caddy`. Optional profiles plug in at init time:
+`browser.yaml` (live Chromium), `compute.yaml` (runner/sandbox/egress),
+`chatgpt.yaml` / `copilot.yaml` (subscription connectors).
+
+## 🛠 Quick start
+
+You need: a VPS with **Ubuntu 24.04**, Docker Engine + Compose v2, **your own
+domain** with an A record pointing at the server (AAAA only with working
+IPv6), and TCP/UDP 443 open. The Linux sandbox profile (`--compute`) also
+needs **gVisor** registered in Docker as the `runsc` runtime — without it the
+profile refuses to start; there is no silent fallback to runc.
+Full walkthrough: [INSTALL-UBUNTU.md](INSTALL-UBUNTU.md) ·
+[CLOUD-CLI.md](CLOUD-CLI.md).
 
 ```sh
-# 1. Получите код на сервер и перейдите в каталог проекта
-git clone <адрес-репозитория> shawarma-agent && cd shawarma-agent
+# 1. Get the code onto your server
+git clone <repository-url> shawarma-agent && cd shawarma-agent
 chmod 0750 cloud.sh backup.sh ops/*.sh
 
-# 2. Создайте .env: свой домен + провайдер (ui = ключи потом в интерфейсе)
+# 2. Create .env with YOUR domain (any domain works)
 sudo ./cloud.sh init --domain example.com --provider ui
-#    --compute добавляет gVisor-песочницу, --browser — живой браузер
+#    --compute adds the gVisor sandbox, --browser the live browser
 
-# 3. Привяжите второй фактор (TOTP) на доверенном компьютере — см. AUTH.md,
-#    файл secrets/owner_totp должен лежать на сервере до первого запуска
+# 3. Enroll TOTP on a trusted machine (see AUTH.md);
+#    secrets/owner_totp must exist on the server before first start
 
-# 4. Проверка конфигурации, запуск и проверка здоровья
+# 4. Validate, launch, verify
 sudo ./cloud.sh config
 sudo ./cloud.sh up
 sudo ./cloud.sh verify
 ```
 
-Замените `example.com` своим доменом: он попадёт в `.env` как `DOMAIN`, Caddy
-сам выпустит сертификат (ACME TLS-ALPN-01 через TCP 443, порт 80 не нужен).
-`init` генерирует `APP_PASSWORD`, `SECRET_KEY` и пароль PostgreSQL и не
-показывает их — сохраните `APP_PASSWORD` из `.env` в менеджер паролей в
-приватном терминале. Затем откройте `https://<ваш-домен>`, войдите с паролем и
-TOTP-кодом, установите PWA на домашний экран и добавьте провайдера в
-«Настройки → Модели и расходы».
+Replace `example.com` with your domain: it lands in `.env` as `DOMAIN`, and
+Caddy obtains the TLS certificate automatically (ACME TLS-ALPN-01 over TCP
+443 — port 80 not required). `init` generates `APP_PASSWORD`, `SECRET_KEY` and
+the PostgreSQL password without printing them; save `APP_PASSWORD` from `.env`
+into your password manager in a private terminal. Then open
+`https://<your-domain>`, log in with password + TOTP, install the PWA, and add
+your provider under **Settings → Models & costs**.
 
-## Архитектура
+## 🔒 Security model
 
-```text
-Телефон / ПК → HTTPS :443 → Caddy → статическая PWA и FastAPI (api)
-                                      ├─ PostgreSQL: чаты, очередь, файлы, журналы
-                                      ├─ Redis: доставка задач и сеансы входа
-                                      └─ OCR: Tesseract + Poppler, локальные процессы
-Celery Beat → диспетчер → worker → модели, инструменты, уведомления
-                                   ├─ pilot: Chromium (профиль browser)
-                                   ├─ runner/sandbox: gVisor runsc (профиль compute)
-                                   └─ egress: аутентифицированный прокси песочницы
-```
+- **One owner, no registration.** Password + TOTP, optional Passkeys,
+  30-day remembered devices. This is a personal platform, not a public SaaS.
+- **Secrets stay home.** `.env` is `0600`; provider keys are encrypted at
+  rest (AES-256-GCM) and never returned to the browser in plain text. Never
+  commit `.env` or `secrets/`.
+- **Sandbox by default.** gVisor isolation, read-only root, no direct
+  internet, egress only through the authenticated proxy with private ranges
+  blocked; the agent browser is SSRF-guarded. This reduces risk — it does not
+  make running untrusted code or visiting hostile sites 100% safe.
+- **Your URL is public even if your repo isn't.** Guard the password and
+  TOTP, patch the host, keep encrypted backups and test restores:
+  [RECOVERY.md](RECOVERY.md) · [SECURITY.md](SECURITY.md) · [AUTH.md](AUTH.md).
 
-База данных — источник истины для фоновой работы: задания переживают закрытие
-вкладки и перезапуск worker. Базовый стек (`compose.yaml`): `db`, `redis`,
-`api`, `worker`, `beat`, `caddy`. Опциональные профили подключаются отдельными
-файлами при `init`: `browser.yaml` (Chromium), `compute.yaml`
-(runner/sandbox/egress), `chatgpt.yaml` и `copilot.yaml` (подписочные
-подключения — проверяйте право использования и условия провайдеров сами).
+## 🗺 Roadmap teaser
 
-## Безопасность
+The platform keeps growing: richer agent regressions, deeper workspace/Git
+integration, and a platform API so other tools can call your agent. Ideas and
+contributions welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-- **Один владелец.** Нет регистрации и многопользовательского режима: вход —
-  пароль + TOTP, опционально Passkeys; «запомнить устройство» — 30 суток.
-- Секреты живут в `.env` (0600) и зашифрованном хранилище провайдеров; ключи не
-  возвращаются в браузер открытым текстом. Не коммитьте `.env` и `secrets/`.
-- Песочница работает под gVisor с read-only root и без прямого интернета;
-  браузер агента защищён от SSRF к приватным сетям (политика
-  `BROWSER_POLICY`). Это снижает риск, но не делает выполнение чужого кода или
-  посещение недоверенных сайтов безопасными на 100%.
-- Публичный адрес сайта не становится приватным от того, что репозиторий
-  приватный: держите пароль и TOTP в тайне, обновляйте хост, делайте
-  зашифрованные резервные копии и проверяйте восстановление
-  ([RECOVERY.md](RECOVERY.md), [SECURITY.md](SECURITY.md)).
+## 📚 Documentation
 
-## Документация
+[Install on Ubuntu](INSTALL-UBUNTU.md) · [cloud.sh helper](CLOUD-CLI.md) ·
+[Login & TOTP](AUTH.md) · [Models & providers](MODELS.md) ·
+[Sub-agents](SWARM.md) · [Teams & specialists](TEAMS.md) ·
+[Linux lab](LAB.md) · [Browser](BROWSER.md) ·
+[Automations](AUTOMATIONS.md) · [Approvals](APPROVALS.md) ·
+[Notifications](NOTIFICATIONS.md) · [Backups & recovery](RECOVERY.md) ·
+[Deployment](DEPLOY.md) · [Security](SECURITY.md) ·
+[Contributing](CONTRIBUTING.md)
 
-[Установка на Ubuntu](INSTALL-UBUNTU.md) · [Помощник cloud.sh](CLOUD-CLI.md) ·
-[Вход и TOTP](AUTH.md) · [Модели и провайдеры](MODELS.md) ·
-[Суб-агенты](SWARM.md) · [Команды и специалисты](TEAMS.md) ·
-[Linux-лаборатория](LAB.md) · [Браузер](BROWSER.md) ·
-[Автоматизации](AUTOMATIONS.md) · [Резервные копии](RECOVERY.md) ·
-[Развёртывание](DEPLOY.md) · [Безопасность](SECURITY.md) ·
-[Участие в разработке](CONTRIBUTING.md)
+## 💬 Contact
 
-## Лицензия
+Questions, ideas, feedback — or you just want to show off your install:
 
-[GPL-3.0](LICENSE). Программа поставляется «как есть», без гарантий; расходы
-на API провайдеров и подписки оплачивает владелец установки.
+**Telegram: [@lcloud_il](https://t.me/lcloud_il)**
+
+## 📄 License
+
+[GPL-3.0](LICENSE). Provided "as is", without warranty. Provider API and
+subscription costs are paid by the owner of each installation.
+
+<div align="center">
+
+**🌯 ShawarmaAgent Cloud — your agent, your server, working while you sleep.**
+
+</div>
